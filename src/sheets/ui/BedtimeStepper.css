@@ -1,0 +1,15 @@
+.stepper { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 14px; }
+.stepper__label { flex: 1; min-width: 0; font-size: 16px; }
+.stepper__value { min-width: 72px; font-size: 17px; font-weight: 600; text-align: center; white-space: nowrap; }
+
+.stepper button {
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-seg-thumb);
+  background: var(--s1);
+  font-size: 22px;
+  cursor: pointer;
+}

@@ -1,0 +1,27 @@
+.bed-sheet__value { margin: 0; font-size: 56px; font-weight: 500; line-height: 1; letter-spacing: var(--ls-value); }
+.bed-sheet__text { margin: 0; font-size: 16px; line-height: 1.45; }
+
+.gauge { position: relative; display: block; padding: 22px 0 4px; }
+.gauge__cursor { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; }
+.gauge__cells { display: flex; gap: 2px; }
+
+.gauge__cells > span {
+  flex: 1;
+  height: 14px;
+  border: var(--hairline) solid var(--sep);
+  border-radius: 2px;
+  background: var(--s2);
+}
+
+.gauge__cells > span[data-over] { background: transparent; }
+.gauge__cells > span[data-on] { border-color: var(--accent); background: var(--accent); }
+
+/* repère de 100 mg : aux deux tiers de l'échelle 0–150 */
+.gauge__mark { position: absolute; top: 18px; left: 66.67%; width: 2px; height: 22px; background: var(--fg); }
+.gauge__scale { position: relative; display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.gauge__marker { position: absolute; left: 66.67%; transform: translateX(-50%); font-weight: 600; color: var(--fg); white-space: nowrap; }
+
+.bed-sheet__lead { margin: 0; padding: 12px 14px; font-size: var(--fs-secondary); line-height: 1.45; color: var(--muted); }
+.bed-sheet__drink { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 14px; font-size: 16px; }
+.bed-sheet__drink > span { flex: 1; }
+.bed-sheet__drink > strong { font-size: var(--fs-body); font-weight: 600; text-align: right; }

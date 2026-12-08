@@ -1,0 +1,28 @@
+.settings__about { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.settings__about > span:last-child { display: flex; flex-direction: column; font-size: var(--fs-secondary); color: var(--muted); }
+.settings__about strong { font-size: var(--fs-wordmark); font-weight: 600; letter-spacing: var(--ls-wordmark); color: var(--fg); }
+.settings__about .logo { color: var(--accent); }
+
+.settings__dot { width: 8px; height: 8px; background: var(--accent); }
+
+.settings__coffee {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-round);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.settings__support { display: flex; flex-direction: column; min-width: 0; }
+.settings__support > span { font-size: var(--fs-secondary); line-height: 1.35; color: var(--muted); }
+
+.settings__field { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; font-size: 16px; }
+.settings__field p { margin: 0; font-size: var(--fs-secondary); line-height: 1.45; color: var(--muted); }
+
+.settings__import { position: relative; }
+.settings__import input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.settings__import:has(input:focus-visible) { outline: 2px solid var(--accent); }

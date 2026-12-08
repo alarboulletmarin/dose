@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>dose — pictogrammes des boissons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:700px;box-sizing:border-box;padding:40px 48px;background:#11110F;color:#F5EFDF;font-family:'Instrument Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <h1 style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em">Une icône par boisson</h1>
+    <p style="margin:0;font-size:15px;color:#ABA391">Grille 16 × 16 · pixels carrés · même trame Bayer que la courbe et le grain</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px">
+    <sc-for list="{{drinks}}" as="d" hint-placeholder-count="16">
+      <div style="height:236px;box-sizing:border-box;border-radius:14px;background:#1A1916;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div style="height:112px;display:flex;align-items:center;justify-content:center"><dc-import name="Drink" kind="{{d.id}}" size="96" color="#E8AC43" gap="0.12" hint-size="96px,96px"></dc-import></div>
+        <span style="font-size:16px;font-weight:600;text-align:center">{{d.name}}</span>
+        <span style="font-size:13px;color:#ABA391">{{d.mg}}</span>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:auto">
+          <span style="width:30px;height:30px;border-radius:999px;background:#25231F;display:flex;align-items:center;justify-content:center"><dc-import name="Drink" kind="{{d.id}}" size="18" color="#F5EFDF" gap="0" hint-size="18px,18px"></dc-import></span>
+          <dc-import name="Drink" kind="{{d.id}}" size="16" color="#F5EFDF" gap="0" hint-size="16px,16px"></dc-import>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;gap:40px;font-size:14px;line-height:1.5;color:#C9C1AD">
+    <p style="margin:0;flex:1">Le liquide est tramé : dense pour un espresso, à peine visible pour un déca. La silhouette suffit à reconnaître la boisson, même à 16 px dans la liste.</p>
+    <p style="margin:0;flex:1">Une boisson personnalisée prend l’icône « Perso » : une tasse marquée d’un +. On pourra ajouter des pictogrammes au fil des versions, toujours sur la même grille.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = [['esp', 'Espresso', 60], ['dbl', 'Double', 120], ['ris', 'Ristretto', 50], ['lun', 'Lungo', 80], ['fil', 'Filtre', 90], ['cap', 'Cappuccino', 60], ['lat', 'Latte', 60], ['dec', 'Déca', 2], ['noi', 'Thé noir', 50], ['ver', 'Thé vert', 22], ['mat', 'Matcha', 60], ['mte', 'Maté', 70], ['ene', 'Energy', 80], ['enl', 'Energy 50 cl', 160], ['col', 'Cola', 40], ['perso', 'Perso', null]];
+    return { drinks: L.map(x => ({ id: x[0], name: x[1], mg: x[2] == null ? 'à saisir' : x[2] + ' mg' })) };
+  }
+}
+</script>
+</body>
+</html>

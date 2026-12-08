@@ -1,0 +1,4 @@
+.card {
+  background: var(--s1);
+  border-radius: var(--r-card);
+}

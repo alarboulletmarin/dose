@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>dose — app native</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{setRootF}}" onPointerDown="{{rootDown}}" style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Instrument Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:{{c.bg}};color:{{c.fg}};-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent">
+
+<div aria-hidden="{{bgHidden}}" style="position:absolute;inset:0;display:flex;flex-direction:column;padding:54px 16px 0">
+
+  <header style="height:52px;flex:none;display:flex;align-items:flex-end;justify-content:space-between">
+    <div style="display:flex;flex-direction:column;gap:1px;min-width:0">
+      <sc-if value="{{noLogo}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;font-weight:500;color:{{c.muted}};white-space:nowrap">{{dateCaption}}</span></sc-if>
+      <sc-if value="{{withLogo}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;height:16px;font-size:13px;font-weight:600;white-space:nowrap"><dc-import name="Mark" variant="mini" size="14" color="{{c.accent}}" gap="0" hint-size="14px,14px"></dc-import><span style="letter-spacing:-0.02em">dose</span><span style="font-weight:500;color:{{c.muted}}">· {{dateShort}}</span></span></sc-if>
+      <h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;white-space:nowrap">{{title}}</h1>
+    </div>
+    <div style="display:flex;align-items:center">
+      <button aria-label="Jour précédent" onClick="{{prevDay}}" style="width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button>
+      <button aria-label="Jour suivant" aria-disabled="{{isToday}}" onClick="{{nextDay}}" style="width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;opacity:{{nextOpacity}};display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button>
+      <button aria-label="Réglages" onClick="{{openSettings}}" style="width:44px;height:44px;padding:0;margin-right:-4px;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><circle cx="6" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.6"></circle></svg></span></button>
+    </div>
+  </header>
+
+  <section aria-label="Caféine estimée" style="margin-top:12px;height:322px;flex:none;box-sizing:border-box;background:{{c.s1}};border-radius:{{r.card}};padding:12px 12px 10px;display:flex;flex-direction:column">
+    <div style="height:60px;flex:none;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:58px;font-weight:500;line-height:1;letter-spacing:-0.045em">{{readMg}}</span><span style="font-size:20px;font-weight:500;color:{{c.muted}}">mg</span></div>
+      <sc-if value="{{noSel}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{openLearn}}" aria-label="{{trendAria}}" style="width:156px;height:36px;padding:0 12px;border:0;border-radius:999px;background:{{c.s2}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:6px"><span aria-hidden="true" style="font-size:10px">{{trendGlyph}}</span>{{trendText}}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="opacity:.7"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.3"></circle><path d="M7 6.3v3.6M7 4.2v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+      </sc-if>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{addAtSel}}" style="width:156px;height:36px;padding:0 12px;border:0;border-radius:999px;background:{{c.accent}};color:{{c.onAccent}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>Ajouter à {{selTime}}</button>
+      </sc-if>
+      <sc-if value="{{markOn}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:2px;margin-right:-4px"><button data-mark="1" onClick="{{markEdit}}" aria-label="{{markEditLabel}}" style="width:44px;height:44px;padding:0;border:0;background:none;color:{{c.fg}};cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg></span></button><button data-mark="1" onClick="{{markDel}}" aria-label="{{markDelLabel}}" style="width:44px;height:44px;padding:0;border:0;background:none;color:{{c.fg}};cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="15" height="16" viewBox="0 0 14 15" aria-hidden="true"><path d="M1 3.5h12M5 3.5V1.8h4v1.7M2.6 3.5l.8 10h7.2l.8-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg></span></button></div>
+      </sc-if>
+    </div>
+    <div style="height:22px;flex:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:{{c.muted}}">
+      <span style="min-width:0;display:flex;align-items:center;gap:6px"><sc-if value="{{markOn}}" hint-placeholder-val="{{ false }}"><dc-import name="Drink" kind="{{markK}}" size="16" color="{{c.fg}}" gap="0" hint-size="16px,16px"></dc-import></sc-if><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{readCaption}}</span></span>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearSel}}" style="height:22px;padding:0;border:0;background:none;color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Maintenant</button></sc-if><sc-if value="{{markOn}}" hint-placeholder-val="{{ false }}"><button data-mark="1" onClick="{{markClose}}" style="flex:none;margin-left:12px;height:22px;padding:0;border:0;background:none;color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Fermer</button></sc-if>
+    </div>
+    <div ref="{{setChartF}}" style="position:relative;margin-top:8px;flex:none">
+      <svg viewBox="{{vb}}" shape-rendering="crispEdges" role="img" aria-label="{{chartAria}}" style="display:block;width:100%;height:auto">
+        <path d="{{grid}}" fill="{{c.grid}}"></path>
+        <path d="{{past}}" fill="{{c.past}}"></path>
+        <path d="{{fut}}" fill="{{c.fut}}"></path>
+        <path d="{{ghostFill}}" fill="{{c.ghost}}"></path>
+        <path d="{{line}}" fill="{{c.line}}"></path>
+        <path d="{{ghostLine}}" fill="{{c.ghost}}"></path>
+        <path d="{{bedP}}" fill="{{c.muted}}"></path>
+        <path d="{{nowP}}" fill="{{c.fg}}"></path>
+        <path d="{{selP}}" fill="{{c.fg}}"></path><path d="{{addP}}" fill="{{c.accent}}"></path><path d="{{markP}}" fill="{{c.fg}}"></path>
+        <path d="{{ticks}}" fill="{{c.fg}}"></path>
+        <path d="{{ghostTick}}" fill="{{c.ghost}}"></path>
+        <path d="{{freshTick}}" fill="{{c.accent}}"></path>
+      </svg>
+      <sc-for list="{{yLabels}}" as="y" hint-placeholder-count="2">
+        <span aria-hidden="true" style="position:absolute;left:0;top:{{y.top}};transform:translateY(-125%);font-size:11px;color:{{c.muted}}">{{y.label}}</span>
+      </sc-for>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position:absolute;top:-6px;left:{{bubbleLeft}};transition:{{m.bubble}};transform:translateX(-50%);padding:4px 9px;border-radius:8px;background:{{c.fg}};color:{{c.bg}};font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none">{{selTime}}</div>
+      </sc-if>
+      <input type="range" min="0" max="{{maxCol}}" step="1" value="{{selVal}}" onChange="{{onSel}}" aria-label="Choisir une heure sur la courbe" aria-valuetext="{{selAria}}" style="position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:pan-y">
+        <sc-for list="{{marks}}" as="mk" hint-placeholder-count="2">
+          <button data-mark="1" aria-label="{{mk.aria}}" onPointerDown="{{mk.down}}" onPointerMove="{{mk.move}}" onPointerUp="{{mk.up}}" onPointerCancel="{{mk.up}}" onKeyDown="{{mk.key}}" onDoubleClick="{{mk.open}}" style="position:absolute;left:{{mk.left}};bottom:-6px;transform:translateX(-50%);width:28px;height:28px;padding:0;border:0;background:none;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center">
+            <span style="width:22px;height:22px;box-sizing:border-box;border-radius:999px;background:{{mk.bg}};border:2px solid {{mk.bd}};display:flex;align-items:center;justify-content:center;transform:scale({{mk.scale}});transition:{{m.press}}"><dc-import name="Drink" kind="{{mk.k}}" size="12" color="{{mk.fg}}" gap="0" hint-size="12px,12px"></dc-import></span>
+          </button>
+        </sc-for>
+        <sc-if value="{{addMarkShow}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;top:-10px;left:{{addMarkLeft}};transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:{{c.accent}};color:{{c.onAccent}};font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none">{{addTime}}</div></sc-if>
+        <sc-if value="{{dragging}}" hint-placeholder-val="{{ false }}"><div onDragOver="{{dragOverF}}" onDragEnter="{{dragOverF}}" onDrop="{{dropF}}" onDragLeave="{{dragLeaveF}}" aria-hidden="true" style="position:absolute;inset:-8px;box-sizing:border-box;border:2px dashed {{c.accent}};border-radius:10px;pointer-events:none"></div></sc-if>
+        <sc-if value="{{dragShow}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;top:-10px;left:{{dragLeft}};transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:{{c.accent}};color:{{c.onAccent}};font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none">{{dragTime}} · +{{dragDelta}} mg au coucher</div></sc-if>
+    </div>
+    <div aria-hidden="true" style="height:16px;margin-top:4px;flex:none;display:flex;justify-content:space-between;font-size:11px;color:{{c.muted}}"><span>6h</span><span>10h</span><span>14h</span><span>18h</span><span>22h</span><span>2h</span></div>
+    <div style="height:18px;margin-top:auto;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:{{c.muted}}">{{chartHint}}</div>
+  </section>
+
+  <button onClick="{{openBed}}" aria-label="{{bedAria}}" style="margin-top:12px;height:56px;flex:none;box-sizing:border-box;border:0;border-radius:{{r.card}};background:{{c.s1}};color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0 14px 0 16px;display:flex;align-items:center;gap:12px">
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="color:{{c.muted}};flex:none"><path d="M10.5 2.2A6 6 0 1 0 13.8 9.8 4.8 4.8 0 0 1 10.5 2.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:16px;font-weight:500">Au coucher, {{bedLabel}}</span><span style="font-size:13px;color:{{c.muted}}">{{bedZoneShort}}</span></span>
+    <span style="font-size:17px;font-weight:600">≈ {{bedMg}} mg</span>
+    <svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true" style="color:{{c.muted}};flex:none"><path d="m1.5 1.5 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  </button>
+
+  <section aria-labelledby="prises-t" style="margin-top:16px;flex:none">
+    <div style="height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 4px">
+      <h2 id="prises-t" style="margin:0;font-size:17px;font-weight:600">Prises</h2>
+      <button onClick="{{openJournal}}" style="height:32px;padding:0;border:0;background:none;font:inherit;font-size:15px;color:{{c.muted}};cursor:pointer;display:flex;align-items:center;gap:4px">Tout voir<span aria-label="{{dayCount}}" style="min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:{{countBg}};color:{{countFg}};font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transform:scale({{countScale}});transition:{{m.bg}}">{{dayN}}</span><svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="m1.5 1.5 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    </div>
+    <div style="margin-top:6px;height:113px;border-radius:{{r.card}};background:{{c.s1}};overflow:hidden">
+      <sc-for list="{{recent}}" as="e" hint-placeholder-count="2">
+        <button onClick="{{e.edit}}" aria-label="{{e.aria}}" style="width:100%;height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-top:{{e.sep}};background:{{e.bg}};transition:{{m.bg}};color:inherit;font:inherit;text-align:left;cursor:pointer">
+          <span style="width:36px;height:36px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center;flex:none"><dc-import name="Drink" kind="{{e.k}}" size="20" color="{{c.fg}}" gap="0" hint-size="20px,20px"></dc-import></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:500">{{e.name}}</span><span style="font-size:13px;color:{{c.muted}}">{{e.time}}</span></span>
+          <span style="font-size:16px;font-weight:500">{{e.mg}} mg</span>
+          <svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true" style="color:{{c.muted}}"><path d="m1.5 1.5 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </sc-for>
+      <sc-if value="{{noRecent}}" hint-placeholder-val="{{ false }}"><div style="height:113px;box-sizing:border-box;padding:16px;display:flex;align-items:center;font-size:15px;line-height:1.4;color:{{c.muted}}">Aucune prise ce jour. Touche une boisson en bas, ou un point de la courbe.</div></sc-if>
+    </div>
+  </section>
+</div>
+
+<div role="status" aria-live="polite" style="position:absolute;left:{{toastInset}};right:{{toastInset}};bottom:{{toastBottom}};height:48px;box-sizing:border-box;padding:0 4px 0 {{toastPadL}};border-radius:{{r.toast}};background:{{c.fg}};color:{{c.bg}};display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:500;opacity:{{toastOp}};transform:translateY({{toastY}});pointer-events:{{toastPE}};transition:{{m.toast}}">
+    <sc-if value="{{toastStd}}" hint-placeholder-val="{{ true }}"><span style="min-width:0;display:flex;align-items:center;gap:10px"><sc-if value="{{toastIcon}}" hint-placeholder-val="{{ true }}"><dc-import name="Drink" kind="{{toastK}}" size="18" color="{{c.bg}}" gap="0" hint-size="18px,18px"></dc-import></sc-if><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{toastText}}</span></span>
+    <button onClick="{{undo}}" tabindex="{{toastTab}}" style="height:44px;padding:0 12px;border:0;background:none;color:{{c.bg}};font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px">{{toastAction}}</button></sc-if>
+    <sc-if value="{{toastUpd}}" hint-placeholder-val="{{ false }}"><span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400"><b style="font-weight:600">dose {{newVersion}}</b> est prête</span><span style="flex:none;display:flex;align-items:center"><button onClick="{{reloadF}}" tabindex="{{toastTab}}" style="height:32px;padding:0 12px;border:0;border-radius:999px;background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:13px;font-weight:600;cursor:pointer">Recharger</button><button onClick="{{openNews}}" tabindex="{{toastTab}}" style="height:44px;padding:0 8px;border:0;background:none;color:{{c.bg}};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Nouveautés</button><button onClick="{{toastClose}}" tabindex="{{toastTab}}" aria-label="Plus tard" style="width:36px;height:44px;padding:0;border:0;background:none;color:{{c.bg}};cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m1 1 8 8M9 1 1 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></button></span></sc-if>
+  </div>
+
+<sc-if value="{{hasSelDock}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:50%;bottom:110px;transform:translateX(-50%);height:34px;padding:0 4px 0 14px;box-sizing:border-box;border-radius:999px;background:{{c.s2}};border:1px solid {{c.sep}};display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="color:{{c.muted}}"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M7 3.6V7l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+    <span>Ajout à <b style="font-weight:600">{{selTime}}</b></span>
+    <button onClick="{{clearSel}}" style="height:26px;padding:0 10px;border:0;border-radius:999px;background:{{c.fg}};color:{{c.bg}};font:inherit;font-size:13px;font-weight:600;cursor:pointer">Maintenant</button>
+  </div>
+</sc-if>
+
+<nav aria-label="Ajout rapide" aria-hidden="{{bgHidden}}" style="position:absolute;left:0;right:0;bottom:0;height:102px;box-sizing:border-box;padding:12px 16px 34px;background:{{c.bg}};border-top:1px solid {{c.sep}};display:flex;align-items:center;gap:8px">
+  <sc-for list="{{favs}}" as="q" hint-placeholder-count="3">
+    <button onClick="{{q.pick}}" onPointerDown="{{q.down}}" onPointerMove="{{pMoveF}}" onPointerUp="{{pUpF}}" onPointerCancel="{{pUpF}}" aria-label="{{q.aria}}" style="touch-action:none;position:relative;flex:1;min-width:0;height:56px;padding:0 4px;border:0;transform:scale({{q.scale}});transition:{{m.press}};border-radius:{{r.chip}};background:{{c.s2}};color:{{c.fg}};font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><dc-import name="Drink" kind="{{q.k}}" size="16" color="{{c.fg}}" gap="0" hint-size="16px,16px"></dc-import><span style="font-size:14px;font-weight:600;margin-top:2px">{{q.label}}</span><span style="font-size:11px;color:{{c.muted}}">{{q.sub}}</span><sc-if value="{{q.has}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:-7px;right:-3px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid {{c.bg}};background:{{c.accent}};color:{{c.onAccent}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:scale({{q.badge}})">{{q.count}}</span></sc-if></button>
+  </sc-for>
+  <button aria-label="Ajouter une autre boisson ou voir son effet" onClick="{{openAdd}}" onPointerDown="{{fabDown}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" onPointerCancel="{{up}}" style="transform:scale({{fabScale}});transition:{{m.press}};width:56px;height:56px;flex:none;border:0;border-radius:999px;background:{{c.accent}};color:{{c.onAccent}};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
+</nav>
+
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:{{sheetPE}}">
+  <button aria-label="Fermer" tabindex="-1" onClick="{{closeSheet}}" style="position:absolute;inset:0;border:0;background:{{scrim}};opacity:{{scrimOp}};transition:{{m.scrim}};cursor:pointer"></button>
+  <div role="dialog" aria-modal="true" aria-label="{{sheetTitle}}" aria-hidden="{{sheetHidden}}" ref="{{setDlgF}}" tabindex="-1" onKeyDown="{{sheetKey}}" style="position:relative;height:{{sheetH}};max-height:calc(100% - 44px);transform:translateY({{sheetY}});visibility:{{sheetVis}};transition:{{sheetTr}};flex:none;box-sizing:border-box;background:{{c.sheet}};border-radius:{{r.sheet}} {{r.sheet}} 0 0;padding:8px 16px max(34px, calc(env(safe-area-inset-bottom) + 16px));display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;outline:none">
+    <div onPointerDown="{{sheetDownF}}" onPointerMove="{{sheetMoveF}}" onPointerUp="{{sheetUpF}}" onPointerCancel="{{sheetUpF}}" style="position:sticky;z-index:2;{{hdrBox}};background:{{c.sheet}};touch-action:none;cursor:grab;display:flex;flex-direction:column;gap:10px;flex:none">
+    <div aria-hidden="true" style="align-self:center;margin-bottom:-2px;width:36px;height:5px;flex:none;border-radius:999px;background:{{c.grabber}}"></div>
+    <div style="height:32px;flex:none;display:flex;align-items:center;justify-content:space-between">
+      <div style="min-width:0;display:flex;align-items:center;gap:10px"><sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}"><button onClick="{{backF}}" aria-label="{{backAria}}" style="height:44px;margin-left:-10px;padding:0 6px;border:0;background:none;color:{{c.fg}};font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;flex:none"><svg width="9" height="14" viewBox="0 0 9 14" aria-hidden="true"><path d="M7.5 1.5 2 7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{backLabel}}</button></sc-if><sc-if value="{{isEdit}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><dc-import name="Drink" kind="{{editK}}" size="18" color="{{c.fg}}" gap="0" hint-size="18px,18px"></dc-import></span></sc-if><h2 style="margin:0;font-size:{{titleSize}};font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{sheetTitle}}</h2></div>
+      <button aria-label="Fermer" onClick="{{closeSheet}}" style="width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:30px;height:30px;border-radius:999px;background:{{c.s2}};display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m1 1 8 8M9 1 1 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span></button>
+    </div>
+    </div>
+
+    <sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+      <div role="tablist" aria-label="Catégorie" style="position:relative;height:36px;flex:none;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:{{r.seg}};background:{{c.s2}}">
+        <span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{catLeft}};width:calc((100% - 4px) / 3);border-radius:{{r.segIn}};background:{{c.segOn}};transition:{{m.seg}}"></span>
+        <sc-for list="{{cats}}" as="k" hint-placeholder-count="3">
+          <button role="tab" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="position:relative;border:0;border-radius:{{r.segIn}};background:transparent;transition:{{m.bg}};color:{{k.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{k.label}}</button>
+        </sc-for>
+      </div>
+      <div role="group" aria-label="Boissons" style="height:64px;flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+          <button onClick="{{t.pick}}" onPointerDown="{{t.down}}" onPointerMove="{{pMoveF}}" onPointerUp="{{pUpF}}" onPointerCancel="{{pUpF}}" aria-pressed="{{t.on}}" style="touch-action:pan-x;transform:scale({{t.scale}});transition:{{m.tile}};width:84px;height:64px;flex:none;box-sizing:border-box;padding:0 4px;border:2px solid {{t.bd}};border-radius:{{r.tile}};background:{{t.bg}};color:{{t.fg}};font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><dc-import name="Drink" kind="{{t.k}}" size="20" color="{{t.fg}}" gap="0" hint-size="20px,20px"></dc-import><span style="font-size:13px;font-weight:600;white-space:nowrap">{{t.label}}</span><span style="font-size:11px;font-weight:500;color:{{t.sub}}">{{t.mark}}{{t.mg}} mg</span></button>
+        </sc-for>
+      </div>
+      <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;color:{{c.muted}}">Heure</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button aria-label="15 minutes plus tôt" onClick="{{timeMinus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s2}};color:inherit;font:inherit;font-size:22px;line-height:1;cursor:pointer">−</button>
+          <span aria-live="polite" style="width:132px;display:flex;flex-direction:column;align-items:center;line-height:1.15"><span style="font-size:17px;font-weight:600">{{addTime}}</span><span style="font-size:12px;color:{{c.muted}}">{{addRel}}</span></span>
+          <button aria-label="15 minutes plus tard" onClick="{{timePlus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s2}};color:inherit;font:inherit;font-size:22px;line-height:1;cursor:pointer">+</button>
+        </div>
+      </div>
+      <div aria-live="polite" style="height:60px;flex:none;box-sizing:border-box;border-radius:{{r.tile}};background:{{c.s2}};padding:0 14px;display:flex;flex-direction:column;justify-content:center;gap:2px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:15px"><span style="color:{{c.muted}}">Au coucher</span><span><span style="color:{{c.muted}}">{{bedMg}} mg</span>{{bedArrow}}<b style="font-weight:600;font-size:17px">{{bedWithTxt}}</b></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:{{c.muted}}"><span>{{impactLeft}}</span><span>{{impactRight}}</span></div>
+      </div>
+      <button onClick="{{confirmAdd}}" aria-disabled="{{noPick}}" style="height:52px;flex:none;border:0;border-radius:{{r.btn}};background:{{addBg}};color:{{addFg}};font:inherit;font-size:17px;font-weight:600;cursor:pointer">{{addCta}}</button>
+    </sc-if>
+
+    <sc-if value="{{isEdit}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px"><span style="font-size:16px">Quantité</span><span style="font-size:16px;font-weight:600">{{editMg}} mg</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 4px 0 14px;border-top:1px solid {{c.sep}}">
+          <span style="font-size:16px">Heure</span>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button aria-label="15 minutes plus tôt" onClick="{{editMinus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">−</button>
+            <span aria-live="polite" style="width:64px;text-align:center;font-size:17px;font-weight:600">{{editTime}}</span>
+            <button aria-label="15 minutes plus tard" onClick="{{editPlus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">+</button>
+          </div>
+        </div>
+      </div>
+      <span style="flex:none;font-size:13px;color:{{c.muted}};padding:0 4px">La courbe suit l’heure pendant que tu la changes.</span>
+      <button onClick="{{deleteEdit}}" style="height:52px;flex:none;border:1px solid {{c.sep}};border-radius:{{r.btn}};background:none;color:{{c.fg}};font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="14" height="15" viewBox="0 0 14 15" aria-hidden="true"><path d="M1 3.5h12M5 3.5V1.8h4v1.7M2.6 3.5l.8 10h7.2l.8-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>Supprimer la prise</button>
+      <button onClick="{{closeSheet}}" style="height:52px;flex:none;border:0;border-radius:{{r.btn}};background:{{c.accent}};color:{{c.onAccent}};font:inherit;font-size:17px;font-weight:600;cursor:pointer">Terminé</button>
+    </sc-if>
+
+    <sc-if value="{{isJournal}}" hint-placeholder-val="{{ false }}">
+      <div style="height:32px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+        <span style="font-size:15px;color:{{c.muted}}">{{jCaption}}</span>
+        <button onClick="{{jToggle}}" style="height:32px;padding:0 2px;border:0;background:none;color:{{c.fg}};font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px">{{jToggleLabel}}</button>
+      </div>
+      <div role="{{jRole}}" aria-label="Prises du jour" style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <sc-for list="{{jRows}}" as="e" hint-placeholder-count="3">
+          <button onClick="{{e.tap}}" role="{{e.role}}" aria-checked="{{e.on}}" aria-label="{{e.aria}}" style="width:100%;display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;border:0;border-top:{{e.sep}};background:{{e.bg}};transition:{{m.bg}};color:inherit;font:inherit;text-align:left;cursor:pointer">
+            <sc-if value="{{jEdit}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:22px;height:22px;flex:none;box-sizing:border-box;border-radius:999px;border:2px solid {{e.ring}};background:{{e.dot}};color:{{c.onAccent}};font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">{{e.check}}</span></sc-if>
+            <span style="width:50px;color:{{c.muted}};font-size:15px">{{e.time}}</span><dc-import name="Drink" kind="{{e.k}}" size="18" color="{{c.fg}}" gap="0" hint-size="18px,18px"></dc-import><span style="flex:1;font-size:16px">{{e.name}}</span><span style="font-size:16px;font-weight:500">{{e.mg}} mg</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{jEdit}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <button onClick="{{jAll}}" style="height:48px;border:1px solid {{c.sep}};border-radius:{{r.btn}};background:none;color:{{c.fg}};font:inherit;font-size:15px;font-weight:600;cursor:pointer">{{jAllLabel}}</button>
+          <button onClick="{{jDelete}}" aria-disabled="{{jNone}}" style="height:48px;border:0;border-radius:{{r.btn}};background:{{jDelBg}};color:{{jDelFg}};font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="14" height="15" viewBox="0 0 14 15" aria-hidden="true"><path d="M1 3.5h12M5 3.5V1.8h4v1.7M2.6 3.5l.8 10h7.2l.8-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>{{jDelLabel}}</button>
+        </div>
+      </sc-if>
+      <h3 style="margin:6px 0 0;font-size:17px;font-weight:600">7 derniers jours</h3>
+      <div role="img" aria-label="{{weekAria}}" style="flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:12px;border-radius:{{r.tile}};background:{{c.s2}}">
+        <sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="display:flex;flex-direction:column-reverse;gap:2px"><sc-for list="{{w.cells}}" as="k" hint-placeholder-count="20"><span style="width:18px;height:4px;background:{{k.bg}}"></span></sc-for></div>
+            <span style="font-size:12px;color:{{c.muted}}">{{w.d}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px">Moyenne {{avg}} mg par jour. Jours antérieurs : données illustratives.</span>
+    </sc-if>
+
+    <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:center;gap:14px;padding:14px">
+          <span style="width:52px;height:52px;flex:none;border-radius:13px;background:{{c.bg}};border:1px solid {{c.sep}};display:flex;align-items:center;justify-content:center"><dc-import name="Mark" variant="plein" size="36" color="{{c.accent}}" gap="0.08" hint-size="36px,36px"></dc-import></span>
+          <span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:24px;font-weight:600;letter-spacing:-0.035em;line-height:1.1">dose</span><span style="font-size:13px;color:{{c.muted}}">Version {{installed}} · Vois ce que tu bois.</span></span>
+        </div>
+        <button onClick="{{openNews}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left;border-top:1px solid {{c.sep}}"><span style="flex:1">Nouveautés</span><sc-if value="{{newsPending}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:8px;height:8px;margin-right:2px;background:{{c.accent}}"></span></sc-if><span style="color:{{c.muted}}">{{newsMeta}} ›</span></button>
+        <button onClick="{{openSources}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left;border-top:1px solid {{c.sep}}"><span style="flex:1">Méthode, études et sources</span><span style="color:{{c.muted}}">›</span></button>
+        <button onClick="{{openLegal}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left;border-top:1px solid {{c.sep}}"><span style="flex:1">Mentions légales et crédits</span><span style="color:{{c.muted}}">›</span></button>
+        <a href="https://ko-fi.com/andrealarboulletmarin" target="_blank" rel="noopener noreferrer" aria-label="Soutenir dose sur Ko-fi (nouvel onglet)" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;height:62px;padding:0 14px;border-top:1px solid {{c.sep}};color:inherit;text-decoration:none"><span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:999px;background:{{c.accent}};display:flex;align-items:center;justify-content:center"><dc-import name="Drink" kind="esp" size="18" color="{{c.onAccent}}" gap="0" hint-size="18px,18px"></dc-import></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:16px;font-weight:600">Soutenir dose</span><span style="font-size:13px;color:{{c.muted}}">Gratuit, sans pub ni compte. Offre un café sur Ko-fi.</span></span><span style="color:{{c.muted}};display:flex"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+      </div>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Ton corps</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:16px">Vitesse d’élimination</span>
+        <div role="radiogroup" aria-label="Vitesse d’élimination de la caféine" style="position:relative;height:36px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:{{r.seg}};background:{{c.s1}}"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{hlLeft}};width:calc((100% - 4px) / 3);border-radius:{{r.segIn}};background:{{c.segOn}};transition:{{m.seg}}"></span><sc-for list="{{hlOpts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="position:relative;border:0;border-radius:{{r.segIn}};background:transparent;color:{{o.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{o.label}}</button></sc-for></div>
+        <p aria-live="polite" style="margin:0;min-height:38px;font-size:13px;line-height:1.45;color:{{c.muted}}">{{hlExplain}}</p>
+        <div style="border-top:1px solid {{c.sep}};padding-top:6px"><div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">
+          <span style="font-size:16px">Heure du coucher</span>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button aria-label="30 minutes plus tôt" onClick="{{bedMinus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">−</button>
+            <span aria-live="polite" style="width:64px;text-align:center;font-size:17px;font-weight:600">{{bedLabel}}</span>
+            <button aria-label="30 minutes plus tard" onClick="{{bedPlus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">+</button>
+          </div>
+        </div></div>
+      </div>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Raccourcis du bas</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <sc-for list="{{favRows}}" as="f" hint-placeholder-count="3"><button onClick="{{f.edit}}" aria-label="{{f.aria}}" style="display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left;border-top:{{f.sep}}"><dc-import name="Drink" kind="{{f.k}}" size="18" color="{{c.fg}}" gap="0" hint-size="18px,18px"></dc-import><span style="flex:1">{{f.name}}</span><span style="color:{{c.muted}}">Modifier ›</span></button></sc-for>
+      </div>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;margin-top:-4px">Astuce : un appui long sur un raccourci en bas de l’écran permet aussi de le changer.</span>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Affichage</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:16px">Thème</span>
+        <div role="radiogroup" aria-label="Thème" style="position:relative;height:36px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:{{r.seg}};background:{{c.s1}}"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{themeLeft}};width:calc((100% - 4px) / 3);border-radius:{{r.segIn}};background:{{c.segOn}};transition:{{m.seg}}"></span><sc-for list="{{themeOpts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="position:relative;border:0;border-radius:{{r.segIn}};background:transparent;color:{{o.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{o.label}}</button></sc-for></div>
+        <span style="font-size:16px;border-top:1px solid {{c.sep}};padding-top:10px">Langue</span>
+        <div role="radiogroup" aria-label="Langue" style="position:relative;height:36px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:{{r.seg}};background:{{c.s1}}"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{langLeft}};width:calc((100% - 4px) / 3);border-radius:{{r.segIn}};background:{{c.segOn}};transition:{{m.seg}}"></span><sc-for list="{{langOpts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="position:relative;border:0;border-radius:{{r.segIn}};background:transparent;color:{{o.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{o.label}}</button></sc-for></div>
+        <span style="font-size:13px;color:{{c.muted}}">Auto suit les réglages de ton téléphone.</span>
+      </div>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Données</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <button onClick="{{exportF}}" style="display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left"><span style="flex:1">Exporter mes données</span><span style="color:{{c.muted}}">{{dataCount}} · JSON</span></button>
+        <label style="display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;box-sizing:border-box;position:relative;text-align:left;border-top:1px solid {{c.sep}}"><span style="flex:1">Importer un fichier</span><span style="color:{{c.muted}}">›</span><input type="file" accept="application/json,.json" onChange="{{importF}}" aria-label="Importer un fichier dose (JSON)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%"></label>
+      </div>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">{{exportNote}}</span>
+    </sc-if>
+
+    <sc-if value="{{isFav}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size:14px;color:{{c.muted}};padding:0 4px">Choisis la boisson à afficher en bas de l’écran.</span>
+      <div role="tablist" aria-label="Catégorie" style="position:relative;height:36px;flex:none;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:{{r.seg}};background:{{c.s2}}">
+        <span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{catLeft}};width:calc((100% - 4px) / 3);border-radius:{{r.segIn}};background:{{c.segOn}};transition:{{m.seg}}"></span>
+        <sc-for list="{{cats}}" as="k" hint-placeholder-count="3">
+          <button role="tab" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="position:relative;border:0;border-radius:{{r.segIn}};background:transparent;color:{{k.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{k.label}}</button>
+        </sc-for>
+      </div>
+      <div role="radiogroup" aria-label="{{sheetTitle}}" style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <sc-for list="{{favChoices}}" as="f" hint-placeholder-count="4">
+          <button role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 14px;border:0;border-top:{{f.sep}};background:none;color:inherit;font:inherit;text-align:left;cursor:pointer"><dc-import name="Drink" kind="{{f.k}}" size="20" color="{{c.fg}}" gap="0" hint-size="20px,20px"></dc-import><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:16px">{{f.name}}</span><span style="font-size:12px;color:{{c.muted}}">{{f.note}}</span></span><span style="font-size:15px;color:{{c.muted}}">{{f.mg}} mg</span><span aria-hidden="true" style="width:22px;text-align:right;font-size:16px;font-weight:700;color:{{c.fg}}">{{f.check}}</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isBed}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;display:flex;align-items:baseline;gap:8px"><span style="font-size:56px;font-weight:500;line-height:1;letter-spacing:-0.045em">≈ {{bedMg}}</span><span style="font-size:20px;font-weight:500;color:{{c.muted}}">mg</span></div>
+      <p style="margin:0;font-size:16px;line-height:1.45">{{bedEquiv}} Tu es <b style="font-weight:600">{{bedZoneShort}}</b>.</p>
+      <div role="img" aria-label="{{gaugeAria}}" style="flex:none;position:relative;padding:22px 0 4px">
+        <span aria-hidden="true" style="position:absolute;top:0;left:{{gaugePos}};transform:translateX(-50%);font-size:12px;font-weight:700">▼</span>
+        <div style="display:flex;gap:2px">
+          <sc-for list="{{gauge}}" as="g" hint-placeholder-count="30"><span style="flex:1;height:14px;box-sizing:border-box;border-radius:2px;background:{{g.bg}};border:1px solid {{g.bd}}"></span></sc-for>
+        </div>
+        <span aria-hidden="true" style="position:absolute;left:66.6%;top:18px;height:22px;width:2px;background:{{c.fg}}"></span>
+        <div style="position:relative;height:18px;margin-top:6px;font-size:12px;color:{{c.muted}}">
+          <span style="position:absolute;left:0">0</span>
+          <span style="position:absolute;left:66.6%;transform:translateX(-50%);color:{{c.fg}};font-weight:600;white-space:nowrap">100 mg, repère EFSA</span>
+          <span style="position:absolute;right:0">150</span>
+        </div>
+      </div>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="padding:12px 14px 4px;font-size:13px;color:{{c.muted}}">Encore un café aujourd’hui, en restant sous 100 mg pendant ta nuit :</div>
+        <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 14px"><dc-import name="Drink" kind="esp" size="18" color="{{c.fg}}" gap="0" hint-size="18px,18px"></dc-import><span style="flex:1;font-size:16px">Espresso</span><span style="font-size:15px;font-weight:600">{{limEsp}}</span></div>
+        <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-top:1px solid {{c.sep}}"><dc-import name="Drink" kind="dbl" size="18" color="{{c.fg}}" gap="0" hint-size="18px,18px"></dc-import><span style="flex:1;font-size:16px">Double</span><span style="font-size:15px;font-weight:600">{{limDbl}}</span></div>
+      </div>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:2px 6px 2px 14px"><div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">
+          <span style="font-size:16px">Heure du coucher</span>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button aria-label="30 minutes plus tôt" onClick="{{bedMinus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">−</button>
+            <span aria-live="polite" style="width:64px;text-align:center;font-size:17px;font-weight:600">{{bedLabel}}</span>
+            <button aria-label="30 minutes plus tard" onClick="{{bedPlus}}" style="width:44px;height:44px;padding:0;border:0;border-radius:{{r.seg}};background:{{c.s1}};color:inherit;font:inherit;font-size:22px;cursor:pointer">+</button>
+          </div>
+        </div></div>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">Repère EFSA : 100 mg près du coucher peuvent allonger l’endormissement chez certains adultes. La sensibilité varie beaucoup : c’est un repère, pas une limite.</span>
+    </sc-if>
+
+    <sc-if value="{{isLearn}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:14px;display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:13px;font-weight:600;color:{{c.muted}}">En ce moment</span>
+        <span style="font-size:18px;font-weight:600">{{phaseTitle}}</span>
+        <span style="font-size:15px;line-height:1.45;color:{{c.muted}}">{{phaseText}}</span>
+      </div>
+      <p style="margin:0;font-size:16px;line-height:1.5;padding:0 4px">La caféine bloque les récepteurs de l’adénosine, la molécule qui signale la fatigue. Elle ne crée pas d’énergie : elle masque la somnolence.</p>
+      <ol style="margin:0;padding:0;list-style:none;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <sc-for list="{{phases}}" as="p" hint-placeholder-count="3">
+          <li aria-current="{{p.cur}}" style="display:flex;gap:12px;padding:12px 14px;border-top:{{p.sep}}"><span aria-hidden="true" style="width:22px;height:22px;flex:none;box-sizing:border-box;border-radius:999px;border:1.5px solid {{p.dotBd}};background:{{p.dot}};color:{{p.dotFg}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.n}}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">{{p.title}}{{p.now}}</span><span style="font-size:14px;line-height:1.4;color:{{c.muted}}">{{p.text}}</span></div></li>
+        </sc-for>
+      </ol>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">Repères EFSA pour l’adulte en bonne santé : 200 mg par prise, 400 mg par jour. Ce sont des seuils de sécurité, pas des objectifs.</span>
+      <button onClick="{{openSources}}" style="flex:none;height:52px;border:0;border-radius:{{r.btn}};background:{{c.s2}};color:{{c.fg}};font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 16px">Méthode, études et sources<svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="m1.5 1.5 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    </sc-if>
+
+    <sc-if value="{{isNews}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{newsPending}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:14px;display:flex;align-items:center;gap:12px">
+          <span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:{{c.bg}};display:flex;align-items:center;justify-content:center"><dc-import name="Mark" variant="mini" size="20" color="{{c.accent}}" gap="0" hint-size="20px,20px"></dc-import></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:16px;font-weight:600">dose {{newVersion}} est prête</span><span style="font-size:13px;color:{{c.muted}}">Recharge pour l’installer. Tes données ne bougent pas.</span></span>
+          <button onClick="{{reloadF}}" style="flex:none;height:36px;padding:0 14px;border:0;border-radius:999px;background:{{c.accent}};color:{{c.onAccent}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">Recharger</button>
+        </div>
+      </sc-if>
+      <div style="flex:none;display:flex;flex-direction:column;padding:0 4px">
+        <sc-for list="{{newsRows}}" as="nr" hint-placeholder-count="8">
+          <sc-if value="{{nr.head}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:{{nr.top}};padding-bottom:6px;border-bottom:1px solid {{c.sep}}"><span style="font-size:18px;font-weight:600;letter-spacing:-0.01em">{{nr.text}}</span><span style="font-size:13px;color:{{nr.dateColor}};font-weight:{{nr.dateWeight}}">{{nr.date}}</span></div></sc-if>
+          <sc-if value="{{nr.label}}" hint-placeholder-val="{{ false }}"><span style="margin-top:12px;font-size:13px;font-weight:500;color:{{c.muted}}">{{nr.text}}</span></sc-if>
+          <sc-if value="{{nr.item}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:flex-start;gap:10px;margin-top:6px"><span aria-hidden="true" style="width:5px;height:5px;flex:none;margin-top:8px;background:{{c.accent}}"></span><span style="font-size:15px;line-height:1.45">{{nr.text}}</span></div></sc-if>
+        </sc-for>
+      </div>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">L’historique complet est dans CHANGELOG.md, sur le dépôt.</span>
+    </sc-if>
+    <sc-if value="{{isLegal}}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:{{c.muted}}">Version de travail : les champs marqués <span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span> seront remplis avant la mise en ligne.</p>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Éditeur</h3>
+      <dl style="margin:0;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;"><dt style="font-size:15px;color:{{c.muted}};flex:none">Responsable</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Andréa <span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Statut</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Particulier, projet personnel non commercial</dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Contact</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4"><span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Directeur de la publication</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Andréa</dd></div>
+      </dl>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Hébergement</h3>
+      <dl style="margin:0;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;"><dt style="font-size:15px;color:{{c.muted}};flex:none">Hébergeur</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4"><span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Adresse et téléphone</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4"><span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></dd></div>
+      </dl>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Tes données</h3>
+      <p style="margin:0;padding:14px;flex:none;border-radius:{{r.tile}};background:{{c.s2}};font-size:15px;line-height:1.5">dose ne collecte rien. Tes prises, tes réglages et tes raccourcis restent dans ton navigateur, sur cet appareil. Pas de compte, pas de cookie, pas de mesure d’audience : aucun serveur ne reçoit tes données. Effacer les données du site ou désinstaller l’app les supprime définitivement.</p>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Santé</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden"><p style="margin:0;padding:14px;font-size:15px;line-height:1.5">dose affiche des estimations calculées pour une personne moyenne. Ce n’est pas un dispositif médical et ça ne remplace pas l’avis d’un professionnel de santé.</p><button onClick="{{openSources}}" style="display:flex;align-items:center;width:100%;height:48px;padding:0 14px;border:0;border-top:1px solid {{c.sep}};background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer;text-align:left"><span style="flex:1">Méthode, études et sources</span><span style="color:{{c.muted}}">›</span></button></div>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Licence</h3>
+      <dl style="margin:0;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;"><dt style="font-size:15px;color:{{c.muted}};flex:none">Code source</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">AGPL-3.0</dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Dépôt</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4"><span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></dd></div>
+      </dl>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Crédits</h3>
+      <dl style="margin:0;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;"><dt style="font-size:15px;color:{{c.muted}};flex:none">Conception et code</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Andréa</dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Police</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Instrument Sans, <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer" style="color:{{c.fg}};font-weight:600;text-decoration:underline;text-underline-offset:3px">SIL OFL 1.1 ↗</a></dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Logo, pictogrammes, trame</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">Créations originales</dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Modèle et données</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4">IOM 2001, EFSA 2015 et autres, voir les sources</dd></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid {{c.sep}}"><dt style="font-size:15px;color:{{c.muted}};flex:none">Soutien</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.4"><a href="https://ko-fi.com/andrealarboulletmarin" target="_blank" rel="noopener noreferrer" style="color:{{c.fg}};font-weight:600;text-decoration:underline;text-underline-offset:3px">Ko-fi ↗</a></dd></div>
+      </dl>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">dose · Version 1.0 · Dernière mise à jour : <span style="display:inline-block;padding:1px 8px;border-radius:6px;border:1px dashed {{c.muted}};color:{{c.muted}};font-size:13px;font-weight:500;line-height:1.5">à compléter</span></span>
+    </sc-if>
+    <sc-if value="{{isSources}}" hint-placeholder-val="{{ false }}">
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Comment dose calcule</h3>
+      <div style="flex:none;border-radius:{{r.tile}};background:{{c.s2}};padding:14px;display:flex;flex-direction:column;gap:10px">
+        <p style="margin:0;font-size:15px;line-height:1.5">Chaque boisson suit deux temps : elle passe dans le sang (absorption), puis le foie l’élimine (demi-vie). Les boissons s’additionnent. C’est le modèle à un compartiment utilisé en pharmacologie pour une prise par la bouche.</p>
+        <div role="math" aria-label="Q de t égale D fois k a sur k a moins k e, fois exponentielle de moins k e t moins exponentielle de moins k a t" style="border-radius:8px;background:{{c.s1}};padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6">Q(t) = D · ka/(ka − ke) · (e<sup>−ke·t</sup> − e<sup>−ka·t</sup>)<br><span style="color:{{c.muted}}">ka = 4 h⁻¹ · ke = ln 2 / t½ · t½ = {{hlNow}} h</span></div>
+        <p style="margin:0;font-size:13px;line-height:1.45;color:{{c.muted}}">Contrôle : 60 mg à 8h00 et 120 mg à 10h30 donnent 99 mg à 14h20 et 30 mg à 23h00 (demi-vie 5 h). Le pic n’atteint jamais la dose bue : 100 mg plafonnent vers 89 mg, 52 min après.</p>
+      </div>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Ce que montrent les études</h3>
+      <ol style="margin:0;padding:0;list-style:none;flex:none;border-radius:{{r.tile}};background:{{c.s2}};overflow:hidden">
+        <sc-for list="{{sources}}" as="x" hint-placeholder-count="6">
+          <li style="padding:12px 14px;border-top:{{x.sep}};display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:15px;line-height:1.4;font-weight:600">{{x.finding}}</span>
+            <span style="font-size:13px;line-height:1.4;color:{{c.muted}}">{{x.ref}}</span>
+            <a href="{{x.url}}" target="_blank" rel="noopener" aria-label="{{x.aria}}" style="align-self:flex-start;min-height:28px;display:flex;align-items:center;font-size:13px;font-weight:600;color:{{c.fg}};text-decoration:underline;text-underline-offset:3px">Lire la source ↗</a>
+          </li>
+        </sc-for>
+      </ol>
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:500;color:{{c.muted}};padding:0 4px">Ce que le modèle ne sait pas</h3>
+      <ul style="margin:0;padding:12px 14px 12px 30px;flex:none;border-radius:{{r.tile}};background:{{c.s2}};font-size:14px;line-height:1.55;color:{{c.fg}}">
+        <li>Il décrit une personne moyenne : ni poids, ni génétique, ni tolérance.</li>
+        <li>Il ignore le repas (un estomac plein retarde le pic) et le temps mis à boire.</li>
+        <li>Il ignore les médicaments qui passent par le même enzyme (CYP1A2).</li>
+        <li>Il n’est pas conçu pour la grossesse, les enfants ni les adolescents.</li>
+      </ul>
+      <span style="font-size:13px;color:{{c.muted}};padding:0 4px;line-height:1.45">Les valeurs affichées sont des estimations, jamais des mesures. En cas de doute sur ta santé, parles-en à un professionnel.</span>
+    </sc-if>
+  </div>
+</div>
+
+<sc-if value="{{dragFloat}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:{{dragX}};top:{{dragY}};transform:translate(-50%,-130%);pointer-events:none;padding:7px 12px;border-radius:14px;background:{{c.fg}};color:{{c.bg}};display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap"><dc-import name="Drink" kind="{{dragK}}" size="16" color="{{c.bg}}" gap="0" hint-size="16px,16px"></dc-import>{{dragName}}</div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corners":{"editor":"enum","options":["natif","strict"],"default":"natif","section":"Style"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark","section":"Style"},"startSheet":{"editor":null,"default":null},"startPick":{"editor":null,"default":null},"startDt":{"editor":null,"default":null},"startEdit":{"editor":null,"default":null},"startScrub":{"editor":null,"default":null},"startToast":{"editor":null,"default":null},"startSelect":{"editor":null,"default":null},"logo":{"editor":"boolean","default":true,"section":"Style"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.uid = 100;
+    this.NOW = 14 + 20 / 60;
+    const entries = [
+      { id: 1, k: 'dbl', name: 'Double espresso', mg: 120, a: -24 + 8.5 },
+      { id: 2, k: 'esp', name: 'Espresso', mg: 60, a: -24 + 13 },
+      { id: 3, k: 'col', name: 'Cola', mg: 40, a: -24 + 16.5 },
+      { id: 4, k: 'esp', name: 'Espresso', mg: 60, a: 8 },
+      { id: 5, k: 'dbl', name: 'Double espresso', mg: 120, a: 10.5 }
+    ];
+    let toast = null;
+    if (props.startToast) { entries.push({ id: 6, k: 'esp', name: 'Espresso', mg: 60, a: this.NOW }); toast = { id: 6, name: 'Espresso' }; }
+    this.state = {
+      entries, view: 0, hl: 5, bed: 23, favs: ['esp', 'dbl', 'noi'], favSlot: 0, favFrom: null, jEdit: !!props.startSelect, jSel: props.startSelect ? [4, 5] : [], theme: 'auto', lang: 'auto', pendingVersion: null, installed: '1.1', stack: props.startSheet && props.startBack ? [props.startBack] : [], sdy: 0, sdrag: false, exported: false, sheet: props.startSheet || null, open: !!props.startSheet, cat: 'cafe', toast, toastShow: !!toast,
+      el: 9999, pressed: null, fresh: toast ? 6 : null, bump: toast ? 'esp' : null,
+      pick: props.startPick || null, dt: props.startDt != null ? Number(props.startDt) : 0,
+      editId: props.startEdit != null ? Number(props.startEdit) : null,
+      sel: props.startScrub != null ? Number(props.startScrub) : null
+    };
+    if (props.startUpdate || props.startNews) { this.state.toast = { kind: 'update', version: '1.1' }; this.state.toastShow = true; this.state.pendingVersion = '1.1'; this.state.installed = '1.0'; }
+    if (props.startNews) { this.state.sheet = 'news'; this.state.open = true; }
+  }
+  drinks() {
+    return {
+      cafe: [['esp', 'Espresso', 60], ['dbl', 'Double', 120], ['fil', 'Filtre', 90], ['cap', 'Cappuccino', 60], ['lun', 'Lungo', 80], ['ris', 'Ristretto', 50], ['lat', 'Latte', 60], ['dec', 'Déca', 2]],
+      the: [['noi', 'Thé noir', 50], ['ver', 'Thé vert', 22], ['mat', 'Matcha', 60], ['mte', 'Maté', 70]],
+      ene: [['ene', 'Energy', 80], ['enl', 'Energy 50 cl', 160], ['col', 'Cola', 40]]
+    };
+  }
+  find(id) {
+    const d = this.drinks();
+    for (const k in d) for (const x of d[k]) if (x[0] === id) return { id: x[0], name: x[1] === 'Double' ? 'Double espresso' : x[1], short: x[1], mg: x[2] };
+    return null;
+  }
+  // Bateman : absorption d'ordre 1 (ka = 4/h) puis élimination exponentielle
+  amt(mg, dt, ke) {
+    if (dt <= 0) return 0;
+    const ka = 4;
+    return mg * ka / (ka - ke) * (Math.exp(-ke * dt) - Math.exp(-ka * dt));
+  }
+  level(t, list, ke) {
+    let s = 0;
+    for (const e of list) s += this.amt(e.mg, t - e.a, ke);
+    return s;
+  }
+  fmt(a) {
+    const h = ((a % 24) + 24) % 24;
+    let hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    if (mm === 60) { hh = (hh + 1) % 24; mm = 0; }
+    return hh + 'h' + String(mm).padStart(2, '0');
+  }
+  dur(min) {
+    const m = Math.abs(min), h = Math.floor(m / 60), r = m % 60;
+    return (h ? h + ' h' + (r ? ' ' + String(r).padStart(2, '0') : '') : r + ' min');
+  }
+  // suppression (une ou plusieurs prises) : courbe animée + message avec Annuler
+  // glisser-déposer : une boisson lâchée sur la courbe s'ajoute à cette heure ; l'aperçu suit le survol
+  dragStart(d, e) {
+    try { e.dataTransfer.setData('text/plain', d.id); e.dataTransfer.effectAllowed = 'copy'; } catch (x) {}
+    this.setState({ drag: { id: d.id, name: d.name, mg: d.mg }, dragCol: null, toastShow: false, markSel: null });
+  }
+  dragOver(e) {
+    if (!this.state.drag) return;
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    const col = Math.max(0, Math.min(this.C - 1, Math.floor((e.clientX - r.left) / r.width * this.C)));
+    if (col !== this.state.dragCol) this.setState({ dragCol: col });
+  }
+  dragEnd() { if (this.state.drag) this.setState({ drag: null, dragCol: null }); }
+  drop(e) {
+    e.preventDefault();
+    const s = this.state;
+    if (!s.drag || this.dragA == null) { this.dragEnd(); return; }
+    const id = ++this.uid, d = s.drag, a = this.dragA, el = this.startAnim();
+    this.haptic();
+    this.setState({ entries: s.entries.concat({ id, k: d.id, name: d.name, mg: d.mg, a }), drag: null, dragCol: null, dragXY: null, open: false, pick: null, fresh: id, el, toast: this.toastFor(id, d.name, a), toastShow: true });
+  }
+  // repère d'une prise sur la courbe : glisser pour changer l'heure, Suppr pour supprimer, flèches ±15 min, Entrée pour modifier
+  // feuilles : pile de navigation (retour), focus, bouton retour du téléphone, glisser pour fermer
+  go(sheet, extra) {
+    const s = this.state, push = s.open && s.sheet && s.sheet !== sheet;
+    if (!s.open) this.openFocus();
+    this.setState(Object.assign({ sheet, open: true, stack: push ? s.stack.concat(s.sheet) : [], sdy: 0 }, extra || {}));
+  }
+  back() {
+    const st = this.state.stack;
+    if (!st.length) { this.setState({ open: false }); return; }
+    this.setState({ sheet: st[st.length - 1], stack: st.slice(0, -1), sdy: 0, favFrom: null });
+  }
+  standalone() {
+    try { return typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches; } catch (x) { return false; }
+  }
+  openFocus() {
+    if (typeof document === 'undefined') return;
+    this.lastFocus = document.activeElement;
+    setTimeout(() => { try { if (this.dlg) this.dlg.focus({ preventScroll: true }); } catch (x) {} }, 60);
+    // app installée : le retour du téléphone ferme la feuille au lieu de quitter dose
+    if (this.standalone() && !this.hOn) {
+      try {
+        history.pushState({ doseSheet: 1 }, ''); this.hOn = true;
+        if (!this.popF) { this.popF = () => this.onPop(); window.addEventListener('popstate', this.popF); }
+      } catch (x) {}
+    }
+  }
+  onPop() {
+    this.hOn = false;
+    if (!this.state.open) return;
+    if (this.state.stack.length) { this.back(); try { history.pushState({ doseSheet: 1 }, ''); this.hOn = true; } catch (x) {} }
+    else this.setState({ open: false });
+  }
+  setState(p) {
+    if (p && p.open === false && this.state && this.state.open) {
+      const f = this.lastFocus; this.lastFocus = null;
+      if (f && f.focus) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (x) {} }, 320);
+      if (this.hOn) { this.hOn = false; try { history.back(); } catch (x) {} }
+      p = Object.assign({ stack: [], sdy: 0, sdrag: false }, p);
+    }
+    return super.setState(p);
+  }
+  isDeskLay() { return this.props.layout === 'desktop' || (this.props.layout == null && this.C === 200); }
+  sheetDown(e) {
+    if (this.isDeskLay() || (e.button != null && e.button !== 0)) return;
+    const el = e.currentTarget, dlg = el.closest ? el.closest('[role=dialog]') : null;
+    const r = dlg ? dlg.getBoundingClientRect() : null;
+    this.sd = { y0: e.clientY, t0: Date.now(), id: e.pointerId, on: false, el, h: dlg ? dlg.offsetHeight : 600, k: r && dlg.offsetHeight ? r.height / dlg.offsetHeight : 1 };
+  }
+  sheetMove(e) {
+    const d = this.sd;
+    if (!d) return;
+    const dy = (e.clientY - d.y0) / d.k;
+    if (!d.on) {
+      if (dy < -6) { this.sd = null; return; }
+      if (dy < 6) return;
+      d.on = true; try { d.el.setPointerCapture(d.id); } catch (x) {}
+    }
+    this.setState({ sdy: Math.max(0, Math.round(dy)), sdrag: true });
+  }
+  sheetUp(e) {
+    const d = this.sd; this.sd = null;
+    if (!d || !d.on) return;
+    const dy = Math.max(0, (e.clientY - d.y0) / d.k), v = dy / Math.max(1, Date.now() - d.t0);
+    if (dy > d.h * 0.25 || (v > 0.6 && dy > 40)) { this.haptic(); this.setState({ open: false, sdrag: false }); }
+    else this.setState({ sdy: 0, sdrag: false });
+  }
+  sheetKey(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault(); e.stopPropagation();
+    if (this.state.stack.length) this.back(); else this.setState({ open: false });
+  }
+  // données : export JSON, import avec annulation
+  exportData() {
+    const s = this.state;
+    const data = { app: 'dose', format: 1, exportedAt: new Date().toISOString(),
+      settings: { halfLife: s.hl, bedtime: s.bed, theme: s.theme, lang: s.lang, shortcuts: s.favs },
+      entries: s.entries.map(e => ({ drink: e.k || 'perso', name: e.name, mg: e.mg, at: e.a })) };
+    try {
+      const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = 'dose-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    } catch (x) {}
+    this.haptic();
+    this.setState({ exported: true });
+  }
+  importText(txt) {
+    let d = null;
+    try { d = JSON.parse(txt); } catch (x) {}
+    const ok = !!d && d.app === 'dose' && Array.isArray(d.entries) && d.entries.every(e => e && typeof e.mg === 'number' && isFinite(e.mg) && typeof e.at === 'number' && isFinite(e.at));
+    clearTimeout(this.tt);
+    this.tt = setTimeout(() => this.setState({ toastShow: false }), 8000);
+    if (!ok) { this.setState({ open: false, toast: { kind: 'err' }, toastShow: true }); return; }
+    const s = this.state, st = d.settings || {};
+    const prev = { entries: s.entries, hl: s.hl, bed: s.bed, favs: s.favs, theme: s.theme, lang: s.lang };
+    const entries = d.entries.map(e => ({ id: ++this.uid, k: typeof e.drink === 'string' ? e.drink : 'perso', name: String(e.name || 'Boisson').slice(0, 40), mg: Math.max(0, Math.min(1000, Math.round(e.mg))), a: e.at }));
+    const pickIn = (v, ok2, dflt) => (ok2.indexOf(v) >= 0 ? v : dflt);
+    this.haptic();
+    this.setState({ el: this.startAnim(), entries, fresh: null, bump: null,
+      hl: pickIn(st.halfLife, [3, 5, 7], s.hl), bed: typeof st.bedtime === 'number' && st.bedtime >= 12 && st.bedtime < 36 ? st.bedtime : s.bed,
+      favs: Array.isArray(st.shortcuts) && st.shortcuts.length === 3 && st.shortcuts.every(x => this.find(x)) ? st.shortcuts : s.favs,
+      theme: pickIn(st.theme, ['auto', 'light', 'dark'], s.theme), lang: pickIn(st.lang, ['auto', 'fr', 'en'], s.lang),
+      open: false, toast: { kind: 'import', n: entries.length, prev }, toastShow: true });
+  }
+  importFile(e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => this.importText(String(r.result));
+    r.readAsText(f);
+    e.target.value = '';
+  }
+  // nouveautés : versions affichées dans l'app, générées depuis CHANGELOG.md au build
+  changelog() {
+    return [
+      { v: '1.1', date: '8 déc. 2026', groups: [
+        ['Nouveau', ['Exporte et importe tes données depuis les Réglages.', 'Glisse une feuille vers le bas pour la fermer.', 'Mentions légales et crédits, et un lien pour soutenir dose.']],
+        ['Amélioré', ['Le bouton retour revient à la feuille précédente.', 'L’heure choisie reste visible sur la courbe pendant l’ajout.', 'Le pictogramme de la boisson suit la prise partout.']],
+        ['Corrigé', ['Les feuilles ne dépassent plus sur les petits écrans.']]] },
+      { v: '1.0', date: '1er déc. 2026', groups: [
+        ['Première version', ['La courbe de caféine estimée, de 6h à 2h.', 'Trois raccourcis et un ajout en un toucher.', 'Ce qu’il restera au coucher, et pourquoi.']]] }
+    ];
+  }
+  markDown(id, e) {
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+    this.mdrag = { id, wasSel: this.state.markSel === id, x0: e.clientX, moved: false, rect: e.currentTarget.parentElement.getBoundingClientRect() };
+    this.setState({ markSel: id, sel: null, toastShow: false });
+  }
+  markMove(e) {
+    const m = this.mdrag;
+    if (!m) return;
+    if (!m.moved && Math.abs(e.clientX - m.x0) > 4) { m.moved = true; this.setState({ markDrag: true }); }
+    if (!m.moved) return;
+    const T0 = this.state.view * 24 + 6;
+    const a = Math.round((T0 + Math.max(0, Math.min(0.9875, (e.clientX - m.rect.left) / m.rect.width)) * 20) * 4) / 4;
+    this.setState({ entries: this.state.entries.map(x => x.id === m.id && x.a !== a ? Object.assign({}, x, { a }) : x) });
+  }
+  markUp() {
+    const m = this.mdrag; this.mdrag = null;
+    if (m && !m.moved && m.wasSel) this.setState({ markSel: null, markDrag: false });
+    else if (this.state.markDrag) this.setState({ markDrag: false });
+  }
+  rootDown(e) {
+    if (this.state.markSel == null) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('[data-mark]')) return;
+    this.dismissT = Date.now();
+    this.setState({ markSel: null });
+  }
+  markKey(id, e) {
+    const k = e.key, T0 = this.state.view * 24 + 6;
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); this.removeEntries([id]); this.setState({ markSel: null }); }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+      const dm = (k === 'ArrowLeft' ? -15 : 15) * (e.shiftKey ? 4 : 1);
+      this.setState({ markSel: id, entries: this.state.entries.map(x => x.id === id ? Object.assign({}, x, { a: Math.max(T0, Math.min(T0 + 19.75, x.a + dm / 60)) }) : x) });
+    }
+    else if (k === 'Enter') { e.preventDefault(); this.go('edit', { editId: id, markSel: null }); }
+    else if (k === 'Escape') this.setState({ markSel: null });
+  }
+  // glisser une boisson (doigt ou souris) jusqu'à la courbe : marche partout, contrairement au drag & drop natif sur iPhone
+  pDown(d, key, e, slot) {
+    this.pd = { d, x0: e.clientX, y0: e.clientY, dragging: false };
+    this.lpFired = false;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+    if (slot != null && slot >= 0) this.longPress(slot, key); else this.setState({ pressed: key });
+  }
+  pMove(e) {
+    const p = this.pd;
+    if (!p) return;
+    if (!p.dragging) {
+      if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return;
+      p.dragging = true; clearTimeout(this.lp); this.lpFired = true;
+      this.setState({ drag: { id: p.d.id, name: p.d.name, mg: p.d.mg }, pressed: null, toastShow: false, markSel: null });
+    }
+    const r = this.chartEl && this.chartEl.getBoundingClientRect(), R = this.rootEl && this.rootEl.getBoundingClientRect();
+    let col = null;
+    if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40) col = Math.max(0, Math.min(this.C - 1, Math.floor((e.clientX - r.left) / r.width * this.C)));
+    const k = R && this.rootEl.offsetWidth ? R.width / this.rootEl.offsetWidth : 1;
+    this.setState({ dragCol: col, dragXY: R ? { x: (e.clientX - R.left) / k, y: (e.clientY - R.top) / k } : null });
+  }
+  pUp() {
+    const p = this.pd;
+    this.pd = null; clearTimeout(this.lp);
+    if (p && p.dragging) { if (this.state.dragCol != null) this.drop({ preventDefault() {} }); else this.setState({ drag: null, dragCol: null, dragXY: null }); }
+    else if (this.state.pressed) this.setState({ pressed: null });
+  }
+  removeEntries(ids) {
+    const removed = this.state.entries.filter(e => ids.indexOf(e.id) >= 0);
+    clearTimeout(this.tt);
+    this.tt = setTimeout(() => this.setState({ toastShow: false }), 6000);
+    this.haptic();
+    this.setState({ el: this.startAnim(), entries: this.state.entries.filter(e => ids.indexOf(e.id) < 0), open: false, jEdit: false, jSel: [], fresh: null, bump: null,
+      toast: { kind: 'del', removed, name: removed.length === 1 ? removed[0].name : '' }, toastShow: true });
+  }
+  toastFor(id, name, at) {
+    clearTimeout(this.tt);
+    this.tt = setTimeout(() => this.setState({ toastShow: false }), 5000);
+    return { id, name, at: at != null && Math.abs(at - this.NOW) > 0.01 ? at : null };
+  }
+  // morph de la courbe et du chiffre : on part de ce qui est affiché, on arrive à la nouvelle valeur
+  startAnim() {
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cancelAnimationFrame(this.raf);
+    if (reduce || !this.dispL) { this.fromL = null; return 9999; }
+    this.fromL = this.dispL.slice(); this.fromY = this.dispY; this.fromV = this.dispV;
+    const t0 = performance.now();
+    const loop = () => { const el = performance.now() - t0; this.setState({ el }); if (el < 1600) this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    return 0;
+  }
+  // appui long sur un raccourci : ouvre directement le choix de la boisson pour cet emplacement
+  longPress(slot, key) {
+    clearTimeout(this.lp);
+    this.lpFired = false;
+    this.setState({ pressed: key });
+    this.lp = setTimeout(() => { this.lpFired = true; this.haptic(); this.go('fav', { favSlot: slot, favFrom: null, pressed: null, toastShow: false, cat: this.catOf(this.state.favs[slot]) }); }, 550);
+  }
+  catOf(id) { const d = this.drinks(); for (const k in d) if (d[k].some(x => x[0] === id)) return k; return 'cafe'; }
+  haptic() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.tt); }
+  quickAdd(d, favId) {
+    const id = ++this.uid;
+    const el = this.startAnim();
+    this.haptic();
+    // heure choisie sur la courbe si elle existe (on garde la sélection pour enchaîner), sinon maintenant
+    const at = this.selAbs != null ? this.selAbs : this.NOW;
+    const keep = this.selAbs != null ? {} : { view: 0, sel: null };
+    this.setState(Object.assign({ entries: this.state.entries.concat({ id, k: d.id, name: d.name, mg: d.mg, a: at }), toast: this.toastFor(id, d.name, at), toastShow: true, el, fresh: id, bump: favId || null }, keep));
+  }
+  renderVals() {
+    const s = this.state, C = 96, R = 46;
+    const ke = Math.LN2 / s.hl, v = s.view, T0 = v * 24 + 6, span = 20;
+    const nowA = v === 0 ? this.NOW : null;
+    const list = s.entries;
+    const pick = s.pick ? this.find(s.pick) : null;
+    const addA = this.NOW + s.dt / 60;
+    const addMode = s.open && s.sheet === 'add';
+    const dragA = s.drag && s.dragCol != null ? Math.round((T0 + (s.dragCol + 0.5) * span / C) * 4) / 4 : null;
+    this.dragA = dragA; this.C = C;
+    const gList = dragA != null ? [{ mg: s.drag.mg, a: dragA }] : (s.open && s.sheet === 'add' && pick && v === 0 ? [{ mg: pick.mg, a: addA }] : []);
+    const sysLight = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const dark = s.theme === 'auto' ? (this.props.theme ? this.props.theme === 'dark' : !sysLight) : s.theme === 'dark';
+    // surfaces = mélanges Espresso / Torréfié ; aucune teinte hors palette
+    const c = dark
+      ? { bg: '#11110F', s1: '#1A1916', s2: '#25231F', sheet: '#1A1916', sep: '#36332C', grabber: '#4A463E', fg: '#F5EFDF', muted: '#ABA391', grid: '#36332C', past: '#E8AC43', fut: '#A65D27', line: '#F4D58A', ghost: '#F5EFDF', accent: '#E8AC43', onAccent: '#11110F', segOn: '#36332C', rgb: '232,172,67' }
+      : { bg: '#F5EFDF', s1: '#EDE6D4', s2: '#E3DBC6', sheet: '#F5EFDF', sep: '#D2C8B1', grabber: '#B9AE96', fg: '#11110F', muted: '#575146', grid: '#D2C8B1', past: '#A65D27', fut: '#C48A4A', line: '#11110F', ghost: '#11110F', accent: '#8A4A1C', onAccent: '#F5EFDF', segOn: '#F5EFDF', rgb: '138,74,28' };
+    const nat = (this.props.corners ?? 'natif') === 'natif';
+    const r = nat
+      ? { card: '18px', sheet: '22px', chip: '16px', tile: '14px', btn: '16px', seg: '10px', segIn: '8px', toast: '14px' }
+      : { card: '4px', sheet: '6px', chip: '4px', tile: '4px', btn: '4px', seg: '3px', segIn: '2px', toast: '4px' };
+
+    // échelle calculée SANS l'aperçu, avec une réserve fixe : rien ne se tasse quand on choisit une boisson
+    const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    const px = (x, y) => 'M' + x + ' ' + y + 'h.8v.8h-.8z';
+    const L = [], G = [];
+    let peak = 0;
+    for (let i = 0; i < C; i++) {
+      const t = T0 + (i + 0.5) * span / C;
+      L[i] = this.level(t, list, ke);
+      G[i] = gList.length ? L[i] + this.level(t, gList, ke) : L[i];
+      peak = Math.max(peak, L[i]);
+    }
+    const ymax = Math.max(200, Math.ceil((peak + 150) / 100) * 100);
+    const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const pc = ease(s.el / 650);
+    const animating = !!this.fromL && pc < 1 && this.fromL.length === C;
+    const Ld = animating ? L.map((x, i) => this.fromL[i] + (x - this.fromL[i]) * pc) : L;
+    const yD = animating && this.fromY ? this.fromY + (ymax - this.fromY) * pc : ymax;
+    this.dispL = Ld; this.dispY = yD;
+    const clip = (n) => Math.min(n, R - 1);
+    const nowCol = nowA == null ? C : (nowA - T0) / span * C;
+    const gCol = gList.length ? (gList[0].a - T0) / span * C : C;
+    let grid = '', past = '', fut = '', line = '', ghostFill = '', ghostLine = '', ticks = '', ghostTick = '';
+    const yLabels = [];
+    for (let m = 100; m < ymax; m += 100) {
+      const y = R - 1 - Math.round(m / yD * R);
+      for (let i = 0; i < C; i += 2) grid += px(i, y);
+      yLabels.push({ label: m + ' mg', top: (y / (R + 3) * 100) + '%' });
+    }
+    for (let i = 0; i < C; i++) {
+      const h = Ld[i] / yD * R, top = Math.floor(h), isPast = i < nowCol;
+      for (let rr = 0; rr < Math.min(top, R); rr++) {
+        const I = (0.06 + 0.94 * Math.pow((rr + 0.5) / h, 1.5)) * (isPast ? 1 : 0.5);
+        if (I > (B[rr % 4][i % 4] + 0.5) / 16) { if (isPast) past += px(i, R - 1 - rr); else fut += px(i, R - 1 - rr); }
+      }
+      if (h > 0.3 && (isPast || i % 2 === 0)) line += px(i, R - 1 - clip(top));
+      if (gList.length && i >= Math.floor(gCol)) {
+        const gt = Math.floor((Ld[i] + G[i] - L[i]) / yD * R);
+        for (let rr = top + 1; rr < Math.min(gt, R); rr++) if (0.34 > (B[rr % 4][i % 4] + 0.5) / 16) ghostFill += px(i, R - 1 - rr);
+        if (i % 2 === 0 && gt > top) ghostLine += px(i, R - 1 - clip(gt));
+      }
+    }
+    for (const e of list) {
+      const x = (e.a - T0) / span * C;
+      if (x >= 0 && x < C) ticks += 'M' + Math.floor(x) + ' ' + (R + 1) + 'h.8v2h-.8z';
+    }
+    let freshTick = '';
+    const fe = s.fresh != null && s.el < 1600 ? list.find(e => e.id === s.fresh) : null;
+    if (fe) { const x = (fe.a - T0) / span * C; if (x >= 0 && x < C) freshTick = 'M' + (Math.floor(x) - 0.4) + ' ' + (R + 0.6) + 'h1.6v2.4h-1.6z'; }
+    if (gList.length) ghostTick = 'M' + Math.floor(gCol) + ' ' + (R + 1) + 'h.8v2h-.8z';
+    let bedP = '';
+    const bedA = v * 24 + s.bed, bedCol = (bedA - T0) / span * C;
+    for (let rr = 0; rr < R; rr += 2) bedP += 'M' + bedCol + ' ' + rr + 'h.3v1h-.3z';
+    const nowP = nowA == null ? '' : 'M' + nowCol + ' 0h.4v' + R + 'h-.4z';
+    let selP = '';
+    if (s.sel != null) {
+      const top = clip(Math.floor(Ld[s.sel] / yD * R));
+      selP = 'M' + (s.sel + 0.3) + ' 0h.4v' + R + 'h-.4z' + 'M' + (s.sel - 0.5) + ' ' + (R - 2.5 - top) + 'h2v2h-2z';
+    }
+
+    const addMarkOn = addMode && v === 0 && s.dt !== 0 && s.sel == null && !s.drag;
+    let addP = '';
+    const addCol = (addA - T0) / span * C;
+    if (addMarkOn) for (let rr = 0; rr < R; rr += 2) addP += 'M' + (addCol - 0.25) + ' ' + rr + 'h.5v1.2h-.5z';
+    const markE = s.markSel != null && !s.open && !s.drag ? list.find(e => e.id === s.markSel) || null : null;
+    const markP = markE && markE.a >= T0 && markE.a < T0 + span ? 'M' + ((markE.a - T0) / span * C - 0.2) + ' 0h.4v' + R + 'h-.4z' : '';
+    const markBed = markE ? Math.round(this.level(bedA, [markE], ke)) : 0;
+    const marks = list.filter(e => e.a >= T0 && e.a < T0 + span).map(e => {
+      const on = s.markSel === e.id;
+      return { id: e.id, k: e.k || 'perso', left: ((e.a - T0) / span * 100) + '%', bg: on ? c.accent : c.s2, bd: on ? c.accent : c.s1, fg: on ? c.onAccent : c.fg, scale: on ? 1.18 : 1,
+        aria: e.name + ' à ' + this.fmt(e.a) + '. Glisse pour déplacer, flèches pour décaler de 15 minutes, Suppr pour supprimer, Entrée pour modifier',
+        down: (ev) => this.markDown(e.id, ev), move: (ev) => this.markMove(ev), up: () => this.markUp(), key: (ev) => this.markKey(e.id, ev), open: () => this.go('edit', { editId: e.id, markSel: null }) };
+    });
+    // lecture
+    const selA = s.sel != null ? T0 + (s.sel + 0.5) * span / C : null;
+    const selQ = selA != null ? Math.round(selA * 4) / 4 : null;
+    const tRead = selA != null ? selA : (nowA != null ? nowA : bedA);
+    const val = this.level(tRead, list, ke), next = this.level(tRead + 0.05, list, ke);
+    const phase = val < 1 ? 'rest' : (next > val + 0.0005 ? 'up' : 'down');
+    const valD = animating && this.fromV != null ? this.fromV + (val - this.fromV) * pc : val;
+    this.dispV = valD;
+    const dayList = list.filter(e => e.a >= v * 24 && e.a < v * 24 + 24).sort((a, b) => b.a - a.a);
+    const bedMg = Math.round(this.level(bedA, list, ke));
+    const bedWith = gList.length ? Math.round(this.level(bedA, list.concat(gList), ke)) : null;
+    let pk = 0, pkT = 0;
+    if (gList.length) for (let i = 0; i < C; i++) if (G[i] > pk) { pk = G[i]; pkT = T0 + (i + 0.5) * span / C; }
+
+    const D = new Date(2026, 11, 4 + v);
+    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const cap = (x) => x.replace(/^./, m => m.toUpperCase());
+    const title = v === 0 ? 'Aujourd’hui' : (v === -1 ? 'Hier' : cap(days[D.getDay()]));
+
+    const flash = (e) => e.id === s.fresh && s.el < 1600 ? 'rgba(' + c.rgb + ',' + (0.24 * (1 - s.el / 1600)).toFixed(3) + ')' : 'transparent';
+    const mapE = (e, i) => ({ k: e.k || 'perso', time: this.fmt(e.a), name: e.name, mg: e.mg, bg: flash(e), sep: i ? '1px solid ' + c.sep : '0', aria: 'Modifier : ' + e.name + ', ' + e.mg + ' mg à ' + this.fmt(e.a), edit: () => this.go('edit', { editId: e.id, sel: null, toastShow: false }) });
+    const editE = s.editId != null ? list.find(e => e.id === s.editId) : null;
+    const toastE = !s.toast || s.toast.kind === 'update' || s.toast.kind === 'err' || s.toast.kind === 'import' ? null : s.toast.kind === 'del' ? (s.toast.removed.length === 1 ? s.toast.removed[0] : null) : (s.entries.find(e => e.id === s.toast.id) || null);
+    const moveEdit = (m) => () => this.setState({ el: this.startAnim(), entries: this.state.entries.map(e => e.id === s.editId ? Object.assign({}, e, { a: Math.max(T0, Math.min(T0 + span - 0.25, e.a + m / 60)) }) : e) });
+
+    const favIds = s.favs;
+    const todayN = (name) => list.filter(e => e.a >= v * 24 && e.a < v * 24 + 24 && e.name === name).length;
+    this.selAbs = s.sel != null ? Math.round((T0 + (s.sel + 0.5) * span / C) * 4) / 4 : null;
+    const atTxt = this.selAbs != null ? this.fmt(this.selAbs) : null;
+    const favs = favIds.map(id => {
+      const d = this.find(id), n = todayN(d.name), pop = s.bump === id && s.el < 450;
+      return { dstart: (ev) => this.dragStart(d, ev), k: id, label: d.short, mg: d.mg, sub: atTxt ? '+' + d.mg + ' · ' + atTxt : '+' + d.mg + ' mg', aria: 'Ajouter ' + d.name + (atTxt ? ' à ' + atTxt : ' maintenant') + ', ' + d.mg + ' mg' + (n ? ', ' + n + ' ce jour' : ''), pick: () => { if (this.lpFired) { this.lpFired = false; return; } this.quickAdd(d, id); }, down: (ev) => this.pDown(d, 'f' + id, ev, favIds.indexOf(id)), has: n > 0, count: n > 9 ? '9+' : String(n), badge: pop ? (1 + 0.35 * (1 - ease(s.el / 450))).toFixed(3) : 1, scale: s.pressed === 'f' + id ? 0.95 : 1 };
+    });
+    const dr = this.drinks();
+    const catNames = { cafe: 'Café', the: 'Thé', ene: 'Énergie, soda' };
+    const cats = Object.keys(catNames).map(k => ({ label: catNames[k], on: s.cat === k, fg: s.cat === k ? c.fg : c.muted, pick: () => this.setState({ cat: k }) }));
+    const tiles = dr[s.cat].map(x => { const on = s.pick === x[0]; return { dstart: (ev) => this.dragStart(this.find(x[0]), ev), k: x[0], label: x[1], mg: x[2], on, mark: on ? '✓ ' : '', bg: on ? c.accent : c.s2, fg: on ? c.onAccent : c.fg, sub: on ? c.onAccent : c.muted, bd: on ? c.accent : c.s2, scale: s.pressed === 't' + x[0] ? 0.95 : 1, down: (ev) => this.pDown(this.find(x[0]), 't' + x[0], ev, null), pick: () => { if (this.lpFired) { this.lpFired = false; return; } this.setState({ pick: on ? null : x[0] }); } }; });
+
+    const sheetH = { add: '396px', edit: '360px', journal: '640px', settings: '800px', learn: '660px', bed: '560px', fav: '560px', sources: '800px', legal: '800px', news: '640px' }[s.sheet] || '0';
+    const phaseInfo = {
+      up: ['Absorption', 'Le niveau monte : la dernière boisson passe dans le sang. Le pic arrive 30 à 60 min après la prise.'],
+      down: ['Élimination', 'Le niveau baisse : ton foie élimine environ la moitié de la caféine toutes les ' + s.hl + ' h (demi-vie simulée).'],
+      rest: ['Au repos', 'Il ne reste presque plus de caféine. Ajoute une boisson pour voir sa courbe.']
+    }[phase];
+    const phaseList = [['up', 'Absorption', 'Le niveau monte juste après la prise.'], ['peak', 'Pic, après 30 à 60 min', 'Il reste sous la dose bue : l’élimination a déjà commencé.'], ['down', 'Élimination', 'Demi-vie de 5 h environ, de 1,5 à 9,5 h selon les personnes.']];
+
+    const seed = { '-6': 240, '-5': 300, '-4': 180, '-3': 360, '-2': 220 };
+    const week = [];
+    let tot = 0;
+    for (let k = v - 6; k <= v; k++) {
+      const mg = seed[k] != null ? seed[k] : list.filter(e => e.a >= k * 24 && e.a < k * 24 + 24).reduce((n, e) => n + e.mg, 0);
+      tot += mg;
+      const n = Math.min(20, Math.round(mg / 20)), cells = [];
+      for (let i = 0; i < 20; i++) cells.push({ bg: i < n ? (k === v ? c.past : c.fut) : c.sep });
+      week.push({ d: days[new Date(2026, 11, 4 + k).getDay()].slice(0, 1).toUpperCase(), cells });
+    }
+
+    const inSheet = !!s.open;
+    const hasSel = s.sel != null;
+    const minDt = Math.round((T0 - this.NOW) * 4) * 15, maxDt = Math.round((T0 + span - this.NOW) * 4) * 15;
+    const relLabel = s.dt === 0 ? 'maintenant' : (s.dt > 0 ? 'dans ' : 'il y a ') + this.dur(s.dt);
+
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const T = (x) => reduce ? 'none' : x;
+    const spring = 'cubic-bezier(.32,.72,0,1)';
+    const m = {
+      sheet: T(s.open ? 'transform .38s ' + spring + ', visibility 0s, height .3s ease' : 'transform .3s ' + spring + ', visibility 0s linear .3s, height .3s ease'),
+      scrim: T('opacity .3s ease'), toast: T('opacity .2s ease, transform .32s ' + spring), press: T('transform .14s ease'),
+      tile: T('transform .14s ease, background-color .18s ease, border-color .18s ease, color .18s ease'), seg: T('left .26s ' + spring),
+      bg: T('background-color .3s ease, color .3s ease'), bubble: T('left .08s linear')
+    };
+    const third = (i) => 'calc(2px + ' + i + ' * (100% - 4px) / 3)';
+    const toastOn = s.toastShow && !s.open && !!s.toast;
+    const fresh = s.fresh != null && s.el < 1600;
+    const toastN = s.toast ? todayN(s.toast.name) : 0;
+    const seg3 = (opts, cur, key) => opts.map(o => ({ label: o[0], on: cur === o[1], fg: cur === o[1] ? c.fg : c.muted, pick: () => this.setState({ [key]: o[1] }) }));
+    const hlText = {
+      3: 'La moitié de la caféine disparaît en 3 h environ. C’est souvent le cas des fumeurs.',
+      5: 'La moitié de la caféine disparaît en 5 h environ. C’est la moyenne chez l’adulte : garde-la si tu ne sais pas.',
+      7: 'La moitié de la caféine disparaît en 7 h environ. Fréquent sous pilule contraceptive, ou si le café te tient éveillé longtemps.'
+    };
+    // au coucher : équivalence parlante, jauge 0–150 mg, heure limite pour rester sous 100 mg la nuit
+    const eq = bedMg / 60;
+    const bedEquiv = bedMg < 5 ? 'Il ne restera presque plus de caféine quand tu te coucheras.' : 'C’est comme s’il restait ' + (eq < 0.35 ? 'un quart d’espresso' : eq < 0.65 ? 'la moitié d’un espresso' : eq < 0.85 ? 'les trois quarts d’un espresso' : eq < 1.25 ? 'un espresso entier' : String(Math.round(eq * 2) / 2).replace('.', ',') + ' espressos') + ' dans ton corps au moment de dormir.';
+    const bedZoneShort = bedMg >= 100 ? 'au-dessus du repère de 100 mg' : 'sous le repère de 100 mg';
+    const gauge = [];
+    for (let i = 0; i < 30; i++) gauge.push(i * 5 < bedMg ? { bg: c.accent, bd: c.accent } : (i < 20 ? { bg: c.s2, bd: c.sep } : { bg: 'transparent', bd: c.sep }));
+    const gaugePos = Math.min(99, bedMg / 150 * 100) + '%';
+    const gaugeAria = 'Environ ' + bedMg + ' mg au coucher sur une échelle de 0 à 150 mg, ' + bedZoneShort;
+    const nightMax = (extra) => { let mx = 0; const l2 = list.concat(extra); for (let k = 0; k <= 12; k++) mx = Math.max(mx, this.level(bedA + k * 0.25, l2, ke)); return mx; };
+    const limitFor = (mg) => {
+      if (v !== 0) return '—';
+      if (nightMax([{ mg, a: this.NOW }]) > 100) return 'dépasserait le repère';
+      if (nightMax([{ mg, a: bedA }]) <= 100) return 'reste sous le repère';
+      let lo = this.NOW, hi = bedA;
+      for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; if (nightMax([{ mg, a: mid }]) <= 100) lo = mid; else hi = mid; }
+      return 'avant ' + this.fmt(Math.floor(lo * 4) / 4);
+    };
+    return {
+      c, r, m, title, freshTick, marks, markP, markOn: !!markE, markK: markE ? markE.k || 'perso' : 'perso',
+      editK: editE ? editE.k || 'perso' : 'perso',
+      toastK: toastE ? toastE.k || 'perso' : 'perso', toastIcon: !!toastE,
+      markEditLabel: markE ? 'Modifier ' + markE.name + ' de ' + this.fmt(markE.a) : '',
+      markDelLabel: markE ? 'Supprimer ' + markE.name + ' de ' + this.fmt(markE.a) : '',
+      markEdit: () => this.go('edit', { editId: s.markSel, markSel: null }),
+      markDel: () => { const id = s.markSel; this.haptic(); this.setState({ markSel: null }); this.removeEntries([id]); },
+      markClose: () => this.setState({ markSel: null }), rootDown: (e) => this.rootDown(e), addP, addMarkShow: addMarkOn, addMarkLeft: Math.max(10, Math.min(90, addCol / C * 100)) + '%',
+      dragging: !!s.drag, dragShow: dragA != null,
+      dragLeft: dragA != null ? Math.max(10, Math.min(90, (dragA - T0) / span * 100)) + '%' : '0%', dragTime: dragA != null ? this.fmt(dragA) : '', dragDelta: bedWith != null ? bedWith - bedMg : 0,
+      setRootF: this.setRootF || (this.setRootF = (el) => { this.rootEl = el; }), setChartF: this.setChartF || (this.setChartF = (el) => { this.chartEl = el; }),
+      pMoveF: (e) => this.pMove(e), pUpF: () => this.pUp(),
+      dragFloat: !!s.drag && !!s.dragXY, dragX: s.dragXY ? s.dragXY.x + 'px' : '0', dragY: s.dragXY ? s.dragXY.y + 'px' : '0', dragK: s.drag ? s.drag.id : 'esp', dragName: s.drag ? s.drag.name + (dragA != null ? ' · ' + this.fmt(dragA) : '') : '',
+      dragOverF: (e) => this.dragOver(e), dropF: (e) => this.drop(e), dragLeaveF: () => { if (this.state.dragCol != null) this.setState({ dragCol: null }); }, dragEndF: () => this.dragEnd(),
+      up: () => { clearTimeout(this.lp); if (this.state.pressed) this.setState({ pressed: null }); },
+      fabDown: () => this.setState({ pressed: 'fab' }), fabScale: s.pressed === 'fab' ? 0.92 : 1,
+      catLeft: third(['cafe', 'the', 'ene'].indexOf(s.cat)), hlLeft: third([3, 5, 7].indexOf(s.hl)),
+      dayN: dayList.length, toastBottom: hasSel ? '152px' : '116px', hasSelDock: hasSel && !s.open, countScale: fresh && s.el < 450 ? (1 + 0.3 * (1 - ease(s.el / 450))).toFixed(3) : 1,
+      countBg: fresh ? c.accent : c.s2, countFg: fresh ? c.onAccent : c.fg,
+      toastOp: toastOn ? 1 : 0, toastY: toastOn ? '0' : '16px', toastPE: toastOn ? 'auto' : 'none', toastTab: toastOn ? 0 : -1,
+      sheetPE: s.open ? 'auto' : 'none', scrimOp: s.open ? 1 : 0, sheetY: s.open ? (s.sdy ? s.sdy + 'px' : '0') : '100%', sheetTr: s.sdrag ? 'none' : m.sheet, sheetVis: s.open ? 'visible' : 'hidden', sheetHidden: !s.open, dateCaption: cap(days[D.getDay()] + ' ' + D.getDate() + ' ' + months[D.getMonth()]),
+      isToday: v === 0, nextOpacity: v === 0 ? 0.35 : 1, bgHidden: !!s.open,
+      prevDay: () => { this.fromL = null; this.setState({ view: s.view - 1, sel: null, open: false, toastShow: false }); },
+      nextDay: () => { if (v < 0) { this.fromL = null; this.setState({ view: v + 1, sel: null }); } },
+      openSettings: () => this.go('settings', { sel: null, toastShow: false }),
+      openLearn: () => this.go('learn', { toastShow: false }),
+      openJournal: () => this.go('journal', { jEdit: false, jSel: [], sel: null, toastShow: false }),
+      openAdd: () => this.go('add', { view: 0, pick: null, dt: hasSel && v === 0 ? Math.round((selQ - this.NOW) * 60) : 0, sel: null, toastShow: false, pressed: null }),
+      addAtSel: () => this.go('add', { view: 0, pick: null, dt: Math.round((selQ - this.NOW) * 60), sel: null, toastShow: false }),
+      clearSel: () => this.setState({ sel: null }),
+      closeSheet: () => this.setState({ open: false }),
+      readMg: markE ? markE.mg : Math.round(valD),
+      readCaption: markE ? markE.name + ' · ' + this.fmt(markE.a) + ' · ' + (markBed >= 1 ? markBed + ' mg au coucher' : 'éliminé au coucher') : hasSel ? 'Estimation à ' + this.fmt(selQ) : (nowA != null ? 'Estimation à ' + this.fmt(nowA) + ', maintenant' : 'Estimation au coucher, ' + this.fmt(bedA)),
+      noSel: !hasSel && !markE, hasSel, selTime: hasSel ? this.fmt(selQ) : '',
+      trendGlyph: phase === 'up' ? '▲' : (phase === 'down' ? '▼' : '○'), trendText: phaseInfo[0], trendAria: 'Phase : ' + phaseInfo[0] + '. Comprendre',
+      vb: '0 0 ' + C + ' ' + (R + 3), maxCol: C - 1, selVal: hasSel ? s.sel : Math.max(0, Math.floor(Math.min(nowCol, C - 1))),
+      onSel: (e) => { if (Date.now() - (this.dismissT || 0) < 400) return; this.setState({ sel: Number(e.target.value), toastShow: false, markSel: null }); },
+      bubbleLeft: Math.max(8, Math.min(92, ((s.sel ?? 0) + 0.5) / C * 100)) + '%',
+      selAria: this.fmt(tRead) + ', ' + Math.round(val) + ' mg estimés',
+      chartHint: s.drag ? (dragA != null ? 'Lâche pour ajouter ' + s.drag.name + ' à ' + this.fmt(dragA) : 'Glisse sur la courbe pour voir l’effet') : s.markSel != null ? (this.props.layout === 'desktop' || (this.props.layout == null && this.C === 200) ? 'Glisse le repère · ← → 15 min · Suppr supprime · Entrée modifie' : 'Glisse le repère pour changer l’heure') : hasSel ? 'Raccourcis et + ajouteront à ' + this.fmt(selQ) : (gList.length ? 'Pointillés : effet estimé de la boisson choisie' : 'Touche ou glisse sur la courbe pour explorer'),
+      chartAria: 'Caféine estimée de 6h à 2h. ' + Math.round(val) + ' mg à ' + this.fmt(tRead) + ', ' + bedMg + ' mg au coucher',
+      grid, past, fut, line, ghostFill, ghostLine, bedP, nowP, selP, ticks, ghostTick, yLabels,
+      bedMg, bedLabel: this.fmt(bedA),
+      bedArrow: bedWith != null ? ' → ' : '', bedWithTxt: bedWith != null ? bedWith + ' mg' : '',
+      impactLeft: pick ? '+' + (bedWith - bedMg) + ' mg au coucher' : 'Choisis une boisson pour voir son effet',
+      impactRight: pick ? 'pic ' + Math.round(pk) + ' mg vers ' + this.fmt(Math.round(pkT * 4) / 4) : '',
+      recent: dayList.slice(0, 2).map(mapE), noRecent: dayList.length === 0, dayEntries: dayList.map(mapE),
+      dayCount: dayList.length + (dayList.length > 1 ? ' prises' : ' prise'),
+      toastAction: s.toast && s.toast.kind === 'update' ? 'Recharger' : s.toast && s.toast.kind === 'err' ? 'OK' : 'Annuler',
+      toastText: !s.toast ? '' : s.toast.kind === 'update' ? 'Nouvelle version de dose' : s.toast.kind === 'err' ? 'Fichier non reconnu' : s.toast.kind === 'import' ? s.toast.n + (s.toast.n > 1 ? ' prises importées' : ' prise importée') : s.toast.kind === 'del' ? (s.toast.removed.length === 1 ? s.toast.name + ' supprimé' : s.toast.removed.length + ' prises supprimées') : s.toast.name + (s.toast.at != null ? ' ajouté à ' + this.fmt(s.toast.at) : ' ajouté · ' + (toastN === 1 ? '1er' : toastN + 'e') + ' aujourd’hui'),
+      undo: () => { clearTimeout(this.tt); const t = s.toast;
+        if (t.kind === 'update') { this.setState({ toastShow: false, toast: null }); return; } // app : registration.waiting.postMessage('SKIP_WAITING') puis rechargement
+        if (t.kind === 'err') { this.setState({ toastShow: false }); return; }
+        if (t.kind === 'import') { this.setState(Object.assign({ el: this.startAnim(), toastShow: false }, t.prev)); return; }
+        this.setState({ el: this.startAnim(), entries: t.kind === 'del' ? this.state.entries.concat(t.removed) : this.state.entries.filter(e => e.id !== t.id), toastShow: false, fresh: null, bump: null }); },
+      favs, sheetOpen: inSheet, sheetH, scrim: (s.sheet === 'add' || s.sheet === 'edit') ? 'rgba(17,17,15,.25)' : 'rgba(17,17,15,.55)',
+      sheetTitle: { news: 'Nouveautés', legal: 'Mentions légales et crédits', sources: 'Méthode et sources', fav: 'Raccourci ' + (s.favSlot + 1), bed: 'Au coucher, ' + this.fmt(bedA), add: 'Ajouter une boisson', edit: editE ? editE.name : 'Prise', journal: 'Journal', settings: 'Réglages', learn: 'Comprendre' }[s.sheet] || '',
+      isAdd: s.sheet === 'add', isEdit: s.sheet === 'edit' && !!editE, isJournal: s.sheet === 'journal', isSettings: s.sheet === 'settings', isBed: s.sheet === 'bed', isFav: s.sheet === 'fav', isSources: s.sheet === 'sources', isLegal: s.sheet === 'legal', isNews: s.sheet === 'news', isLearn: s.sheet === 'learn',
+      cats, tiles, noPick: !pick,
+      addTime: this.fmt(addA), addRel: relLabel,
+      timeMinus: () => this.setState({ dt: Math.max(minDt, s.dt - 15) }), timePlus: () => this.setState({ dt: Math.min(maxDt, s.dt + 15) }),
+      addBg: pick ? c.accent : c.s2, addFg: pick ? c.onAccent : c.muted,
+      addCta: pick ? (s.dt > 0 ? 'Prévoir · ' : 'Ajouter · ') + pick.name : 'Choisis une boisson',
+      confirmAdd: () => { if (!pick) return; const id = ++this.uid; const el = this.startAnim(); this.haptic(); this.setState({ entries: s.entries.concat({ id, k: pick.id, name: pick.name, mg: pick.mg, a: addA }), open: false, el, fresh: id, bump: favIds.indexOf(pick.id) >= 0 ? pick.id : null, toast: this.toastFor(id, pick.name), toastShow: true }); },
+      editMg: editE ? editE.mg : 0, editTime: editE ? this.fmt(editE.a) : '', editMinus: moveEdit(-15), editPlus: moveEdit(15),
+      deleteEdit: () => this.removeEntries([s.editId]),
+      jEdit: s.jEdit, jRole: s.jEdit ? 'group' : 'list', jToggleLabel: s.jEdit ? 'Terminé' : 'Sélectionner',
+      jToggle: () => this.setState({ jEdit: !s.jEdit, jSel: [] }),
+      jCaption: s.jEdit ? (s.jSel.length ? s.jSel.length + ' sélectionnée' + (s.jSel.length > 1 ? 's' : '') : 'Touche les prises à supprimer') : dayList.length + (dayList.length > 1 ? ' prises · touche pour modifier' : ' prise · touche pour modifier'),
+      jRows: dayList.map((e, i) => { const on = s.jSel.indexOf(e.id) >= 0; return { k: e.k || 'perso', time: this.fmt(e.a), name: e.name, mg: e.mg, sep: i ? '1px solid ' + c.sep : '0',
+        role: s.jEdit ? 'checkbox' : 'button', on: s.jEdit ? on : 'false', check: on ? '✓' : '', ring: on ? c.accent : c.muted, dot: on ? c.accent : 'transparent',
+        bg: s.jEdit && on ? 'rgba(' + c.rgb + ',.14)' : 'transparent',
+        aria: (s.jEdit ? 'Sélectionner ' : 'Modifier ') + e.name + ', ' + e.mg + ' mg à ' + this.fmt(e.a),
+        tap: () => s.jEdit ? this.setState({ jSel: on ? s.jSel.filter(x => x !== e.id) : s.jSel.concat(e.id) }) : this.go('edit', { editId: e.id }) }; }),
+      jAllLabel: s.jSel.length === dayList.length && dayList.length ? 'Tout désélectionner' : 'Tout sélectionner',
+      jAll: () => this.setState({ jSel: s.jSel.length === dayList.length ? [] : dayList.map(e => e.id) }),
+      jNone: !s.jSel.length, jDelBg: s.jSel.length ? c.fg : c.s2, jDelFg: s.jSel.length ? c.bg : c.muted,
+      jDelLabel: s.jSel.length ? 'Supprimer (' + s.jSel.length + ')' : 'Supprimer',
+      jDelete: () => { if (s.jSel.length) this.removeEntries(s.jSel); },
+      week, avg: Math.round(tot / 7), weekAria: 'Consommation des 7 derniers jours, moyenne ' + Math.round(tot / 7) + ' mg par jour',
+      hlOpts: [['Rapide', 3], ['Moyenne', 5], ['Lente', 7]].map(o => ({ label: o[0], on: s.hl === o[1], fg: s.hl === o[1] ? c.fg : c.muted, pick: () => this.setState({ el: this.startAnim(), hl: o[1] }) })),
+      bedMinus: () => this.setState({ bed: ((s.bed - 12 - 0.5 + 24) % 24) + 12 }), bedPlus: () => this.setState({ bed: ((s.bed - 12 + 0.5) % 24) + 12 }),
+      favRows: favIds.map((id, i) => { const d = this.find(id); return { k: id, name: d.name, mg: d.mg, sep: i ? '1px solid ' + c.sep : '0', aria: 'Raccourci ' + (i + 1) + ' : ' + d.name + '. Modifier', edit: () => this.go('fav', { favSlot: i, favFrom: 'settings', cat: this.catOf(id) }) }; }),
+      favChoices: dr[s.cat].map((x, i) => {
+        const cur = favIds[s.favSlot] === x[0], other = favIds.indexOf(x[0]);
+        return { k: x[0], name: this.find(x[0]).name, mg: x[2], on: cur, check: cur ? '✓' : '', sep: i ? '1px solid ' + c.sep : '0',
+          note: cur ? 'Raccourci actuel' : (other >= 0 ? 'Déjà en raccourci ' + (other + 1) + ', les deux seront échangés' : ''),
+          pick: () => { const f = this.state.favs.slice(), j = f.indexOf(x[0]); if (j >= 0) f[j] = f[s.favSlot]; f[s.favSlot] = x[0]; this.setState(s.favFrom === 'settings' ? { favs: f, sheet: 'settings', stack: this.state.stack.slice(0, -1) } : { favs: f, open: false }); } };
+      }),
+      themeOpts: seg3([['Auto', 'auto'], ['Clair', 'light'], ['Sombre', 'dark']], s.theme, 'theme'), themeLeft: third(['auto', 'light', 'dark'].indexOf(s.theme)),
+      langOpts: seg3([['Auto', 'auto'], ['Français', 'fr'], ['English', 'en']], s.lang, 'lang'), langLeft: third(['auto', 'fr', 'en'].indexOf(s.lang)),
+      hlExplain: hlText[s.hl],
+      openSources: () => this.go('sources'),
+      openNews: () => this.go('news'), newsRows: (() => { const out = []; const pv = s.pendingVersion, top = parseFloat(pv || s.installed), cl = this.changelog().filter(r => parseFloat(r.v) <= top); cl.forEach((r, i) => {
+        const pend = pv === r.v, cur = r.v === s.installed;
+        out.push({ head: true, label: false, item: false, text: 'Version ' + r.v, top: i ? '22px' : '4px', date: pend ? 'Prête à installer' : cur ? r.date + ' · installée' : r.date, dateColor: pend ? c.fg : c.muted, dateWeight: pend ? 600 : 400 });
+        r.groups.forEach(g => { out.push({ head: false, label: true, item: false, text: g[0] }); g[1].forEach(t => out.push({ head: false, label: false, item: true, text: t })); });
+      }); return out; })(),
+      newsPending: !!s.pendingVersion, newVersion: s.pendingVersion || '', newsMeta: s.pendingVersion ? s.pendingVersion + ' prête' : 'Version ' + s.installed, installed: s.installed,
+      toastUpd: !!s.toast && s.toast.kind === 'update', toastStd: !s.toast || s.toast.kind !== 'update',
+      toastInset: s.toast && s.toast.kind === 'update' ? '12px' : '16px', toastPadL: s.toast && s.toast.kind === 'update' ? '14px' : '16px',
+      toastClose: () => this.setState({ toastShow: false }),
+      reloadF: () => { this.haptic(); this.setState({ toastShow: false, toast: null, installed: s.pendingVersion || s.installed, pendingVersion: null, open: false }); }, // app : updateSW(true)
+      hasBack: s.open && s.stack.length > 0, backLabel: s.stack.length ? { news: 'Nouveautés', settings: 'Réglages', journal: 'Journal', learn: 'Comprendre', legal: 'Mentions', sources: 'Sources', bed: 'Coucher', add: 'Ajouter', edit: 'Prise', fav: 'Raccourci' }[s.stack[s.stack.length - 1]] : '',
+      backAria: s.stack.length ? 'Retour : ' + { news: 'Nouveautés', settings: 'Réglages', journal: 'Journal', learn: 'Comprendre', legal: 'Mentions', sources: 'Sources', bed: 'Coucher', add: 'Ajouter', edit: 'Prise', fav: 'Raccourci' }[s.stack[s.stack.length - 1]] : '', titleSize: s.stack.length ? '17px' : '20px',
+      hdrBox: 'top:-8px;margin:-8px -16px 0;padding:8px 16px 6px',
+      backF: () => this.back(), sheetKey: (e) => this.sheetKey(e), setDlgF: (el) => { this.dlg = el; },
+      sheetDownF: (e) => this.sheetDown(e), sheetMoveF: (e) => this.sheetMove(e), sheetUpF: (e) => this.sheetUp(e),
+      exportF: () => this.exportData(), importF: (e) => this.importFile(e), dataCount: s.entries.length + (s.entries.length > 1 ? ' prises' : ' prise'),
+      exportNote: s.exported ? 'Fichier enregistré dans tes téléchargements.' : 'Pas de compte : tes données ne quittent pas ce téléphone. Vider le navigateur les efface, exporte-les de temps en temps.',
+      openLegal: () => this.go('legal'),
+      hlNow: s.hl, noLogo: !(this.props.logo ?? true) || this.props.logo === 'false', withLogo: !!(this.props.logo ?? true) && this.props.logo !== 'false',
+      dateShort: days[D.getDay()].slice(0, 3) + '. ' + D.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][D.getMonth()],
+      sources: [
+        ['La caféine est éliminée de moitié en 5 h environ, de 1,5 à 9,5 h selon les personnes. Le pic sanguin arrive 15 à 120 min après la prise.', 'Institute of Medicine, Caffeine for the Sustainment of Mental Task Performance, 2001', 'https://www.ncbi.nlm.nih.gov/books/NBK223808/'],
+        ['Jusqu’à 200 mg par prise et 400 mg par jour ne posent pas de problème de sécurité chez l’adulte en bonne santé. 100 mg près du coucher peuvent gêner l’endormissement chez certains.', 'EFSA, Scientific Opinion on the safety of caffeine, EFSA Journal, 2015', 'https://efsa.europa.eu/en/efsajournal/pub/4102'],
+        ['400 mg pris 6 h avant le coucher réduisent encore le sommeil mesuré de plus d’une heure, sans que les participants s’en rendent compte.', 'Drake et al., Journal of Clinical Sleep Medicine, 2013', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807'],
+        ['Pour une boisson caféinée, la vitesse d’absorption mesurée est d’environ 2,6 h⁻¹, avec un pic vers 35 min.', 'Journal of Caffeine Research, étude de bioéquivalence, 2017', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5724581/table/T3'],
+        ['Un modèle physiologique de référence retient une vitesse d’absorption de 4,9 h⁻¹. dose utilise 4 h⁻¹, entre les deux.', 'Journal of Pharmaceutical Health Care and Sciences, 2021', 'https://jphcs.biomedcentral.com/articles/10.1186/s40780-021-00220-z/tables/2'],
+        ['Chez les fumeurs, la demi-vie tombe à 3,5 h, contre 6 h chez les non-fumeurs.', 'Parsons et Neims, Clinical Pharmacology and Therapeutics, 1978', 'https://pubmed.ncbi.nlm.nih.gov/657717/'],
+        ['Sous contraception orale, la demi-vie s’allonge : 7,9 h contre 5,4 h.', 'European Journal of Clinical Pharmacology, 1985', 'https://pubmed.ncbi.nlm.nih.gov/4029248/'],
+        ['Analyse systématique des données publiées sur la pharmacocinétique de la caféine, qui sert de base aux paramètres du modèle.', 'Grzegorzewski et al., Frontiers in Pharmacology, 2021', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8914174']
+      ].map((x, i) => ({ finding: x[0], ref: x[1], url: x[2], sep: i ? '1px solid ' + c.sep : '0', aria: 'Lire la source : ' + x[1] + ' (nouvel onglet)' })),
+      openBed: () => this.go('bed', { sel: null, toastShow: false }),
+      bedEquiv, bedZoneShort, gauge, gaugePos, gaugeAria, limEsp: limitFor(60), limDbl: limitFor(120),
+      bedAria: 'Au coucher, ' + this.fmt(bedA) + ' : environ ' + bedMg + ' mg, ' + bedZoneShort + '. Détails',
+      phaseTitle: phaseInfo[0], phaseText: phaseInfo[1],
+      phases: phaseList.map((p, i) => { const on = p[0] === phase; return { n: i + 1, title: p[1], now: on ? ' · maintenant' : '', cur: on ? 'step' : 'false', text: p[2], sep: i ? '1px solid ' + c.sep : '0', dot: on ? c.accent : 'transparent', dotBd: on ? c.accent : c.muted, dotFg: on ? c.onAccent : c.muted }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

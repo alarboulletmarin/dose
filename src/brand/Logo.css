@@ -1,0 +1,10 @@
+.logo { display: inline-flex; align-items: center; gap: 6px; }
+.logo svg { display: block; flex: none; fill: var(--past); }
+.logo--full { gap: 12px; }
+.logo__wordmark {
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: var(--ls-wordmark);
+  line-height: 1;
+}
+.logo--full .logo__wordmark { font-size: var(--fs-wordmark); }

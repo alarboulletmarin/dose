@@ -1,0 +1,62 @@
+.update-prompt {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(92px + max(12px, env(safe-area-inset-bottom)));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 2px 0 14px;
+  border-radius: var(--r-toast);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  /* vide : la zone d'annonce reste dans le DOM, sans rien peindre */
+  visibility: hidden;
+}
+
+.update-prompt--on { visibility: visible; }
+
+.update-prompt__text { flex: 1; min-width: 0; line-height: 1.25; }
+.update-prompt__text b { font-weight: 600; }
+
+.update-prompt button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.update-prompt__reload > span {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-round);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.update-prompt .update-prompt__news {
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.update-prompt .update-prompt__later { width: 36px; opacity: 0.7; }
+.update-prompt__later svg { fill: none; stroke: currentColor; stroke-linecap: round; }
+
+@media (min-width: 640px) {
+  .update-prompt { left: 50%; right: auto; width: 420px; margin-left: -210px; }
+}

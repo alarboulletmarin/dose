@@ -1,0 +1,83 @@
+/* Tokens de DESIGN.md. Thème : color-scheme sur :root (auto par défaut, forcé par data-theme). */
+:root {
+  color-scheme: light dark;
+
+  /* §2.2 couleurs : light-dark(clair, sombre) */
+  --bg: light-dark(#F5EFDF, #11110F);
+  --s1: light-dark(#EDE6D4, #1A1916);
+  --s2: light-dark(#E3DBC6, #25231F);
+  --sheet: light-dark(#F5EFDF, #1A1916);
+  --sep: light-dark(#D2C8B1, #36332C);
+  --grabber: light-dark(#B9AE96, #4A463E);
+  --fg: light-dark(#11110F, #F5EFDF);
+  --muted: light-dark(#575146, #ABA391);
+  --grid: light-dark(#D2C8B1, #36332C);
+  --past: light-dark(#A65D27, #E8AC43);
+  --fut: light-dark(#C48A4A, #A65D27);
+  --line: light-dark(#11110F, #F4D58A);
+  --ghost: light-dark(#11110F, #F5EFDF);
+  --accent: light-dark(#8A4A1C, #E8AC43);
+  --on-accent: light-dark(#F5EFDF, #11110F);
+  --seg-on: light-dark(#F5EFDF, #36332C);
+  /* voiles : léger derrière Ajouter et Modifier, plein derrière les autres feuilles */
+  --scrim-light: rgba(17, 17, 15, 0.25);
+  --scrim: rgba(17, 17, 15, 0.55);
+
+  /* §3 typographie */
+  --font: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
+  --fs-value: 58px;
+  --fs-title: 28px;
+  --fs-sheet-title: 20px;
+  --fs-sheet-title-back: 17px;
+  --fs-wordmark: 24px;
+  --fs-body: 15px;
+  --fs-secondary: 13px;
+  --fs-axis: 11px;
+  --ls-value: -0.045em;
+  --ls-title: -0.02em;
+  --ls-sheet-title: -0.01em;
+  --ls-wordmark: -0.035em;
+
+  /* §5.1 rayons (natifs) */
+  --r-card: 18px;
+  --r-sheet: 22px;
+  --r-group: 14px;
+  --r-button: 16px;
+  --r-chip: 16px;
+  --r-seg-track: 10px;
+  --r-seg-thumb: 8px;
+  --r-toast: 14px;
+  --r-round: 999px;
+
+  /* §5.5 */
+  --target: 44px;
+  --hairline: 1px;
+
+  /* §8 mouvement */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-sheet-open: 0.38s;
+  --dur-sheet-close: 0.3s;
+  --dur-scrim: 0.3s;
+  --dur-curve: 450ms;
+  --dur-toast-fade: 0.2s;
+  --dur-toast-rise: 0.32s;
+  --dur-press: 0.14s;
+  --dur-seg: 0.26s;
+  --press-scale: 0.95;
+  --press-scale-add: 0.92;
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+@media (min-width: 640px) {
+  :root {
+    --fs-value: 76px;
+    --fs-secondary: 14px;
+    --fs-axis: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root { --fs-value: 88px; }
+}

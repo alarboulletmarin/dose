@@ -1,0 +1,55 @@
+import { useTranslation } from '@/i18n';
+import { currentLang } from '@/i18n';
+import { formatTime } from '@/i18n/format';
+import { Pictogram } from '@/brand/Pictogram';
+import { ChevronSmall } from '@/ui/icons';
+import type { Intake } from '@/storage/types';
+import './RecentIntakes.css';
+
+type Props = { intakes: Intake[]; rows: number; total: number; fresh: boolean; onOpenJournal: () => void; onEdit: (intake: Intake) => void };
+
+export function RecentIntakes({ intakes, rows, total, fresh, onOpenJournal, onEdit }: Props) {
+  const { t } = useTranslation();
+  const lang = currentLang();
+  return (
+    <section className="recent" aria-labelledby="recent-title">
+      <div className="recent__head">
+        <h2 id="recent-title" className="recent__title">{t('intakes.title')}</h2>
+        <button type="button" className="recent__all" onClick={onOpenJournal}>
+          {t('intakes.seeAll')}
+          <span className={fresh ? 'recent__count recent__count--fresh' : 'recent__count'} aria-label={t('intakes.count', { n: total })}>
+            {total}
+          </span>
+          <ChevronSmall />
+        </button>
+      </div>
+      {/* hauteur fixe : autant de lignes que prévu, la liste vide en garde deux au plus */}
+      <div className="recent__list card" style={{ '--rows': intakes.length ? Math.min(rows, intakes.length) : Math.min(rows, 2) } as React.CSSProperties}>
+        {intakes.length === 0 ? (
+          <p className="recent__empty">{t('intakes.empty')}</p>
+        ) : (
+          intakes.map((i) => {
+            const time = formatTime(i.takenAt, lang);
+            return (
+              <button
+                key={i.id}
+                type="button"
+                className="recent__row"
+                aria-label={t('intakes.rowAria', { drink: i.name, mg: Math.round(i.mg), time })}
+                onClick={() => onEdit(i)}
+              >
+                <span className="recent__picto"><Pictogram id={i.drinkId} size={20} /></span>
+                <span className="recent__text">
+                  <span className="recent__name">{i.name}</span>
+                  <span className="recent__time">{time}</span>
+                </span>
+                <span className="recent__mg">{Math.round(i.mg)} {t('read.unit')}</span>
+                <span className="recent__chevron"><ChevronSmall /></span>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+}

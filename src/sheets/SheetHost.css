@@ -1,0 +1,188 @@
+.sheet-host {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  visibility: hidden;
+  pointer-events: none;
+  /* reste visible le temps de la fermeture */
+  transition: visibility 0s linear var(--dur-sheet-close);
+}
+
+.sheet-host[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+
+.sheet-host__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  touch-action: none;
+  cursor: pointer;
+  transition: opacity var(--dur-scrim) ease;
+}
+
+.sheet-host[data-scrim='light'] .sheet-host__scrim { background: var(--scrim-light); }
+.sheet-host[data-open] .sheet-host__scrim { opacity: 1; }
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 100%;
+  max-width: 640px;
+  height: var(--sheet-h);
+  max-height: calc(100dvh - 44px);
+  background: var(--sheet);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  transform: translateY(100%);
+  transition:
+    transform var(--dur-sheet-close) var(--ease-sheet),
+    height var(--dur-sheet-close) ease;
+}
+
+.sheet:focus-visible { outline: none; }
+
+.sheet-host[data-open] .sheet {
+  transform: none;
+  transition:
+    transform var(--dur-sheet-open) var(--ease-sheet),
+    height var(--dur-sheet-close) ease;
+}
+
+.sheet__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  padding: 8px 16px 6px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.sheet__grabber {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  border-radius: var(--r-round);
+  background: var(--grabber);
+}
+
+.sheet__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+}
+
+.sheet__back,
+.sheet__close {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: var(--target);
+  height: var(--target);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.sheet__back {
+  gap: 5px;
+  margin-left: -10px;
+  padding: 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sheet__close {
+  justify-content: center;
+  margin: 0 -8px 0 auto;
+  padding: 0;
+}
+
+.sheet__close > span,
+.sheet__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-round);
+  background: var(--s2);
+}
+
+.sheet__close > span { width: 30px; height: 30px; }
+.sheet__icon { width: 32px; height: 32px; flex: none; }
+
+.sheet__header svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet__title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sheet-title);
+  font-weight: 600;
+  letter-spacing: var(--ls-sheet-title);
+}
+
+.sheet__title--back { font-size: var(--fs-sheet-title-back); }
+
+.sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px max(34px, calc(env(safe-area-inset-bottom) + 16px));
+}
+
+.sheet__body > * { flex: none; }
+
+.sheet-host[data-layout='tablet'] .sheet__header,
+.sheet-host[data-layout='tablet'] .sheet__body { padding-inline: 20px; }
+
+/* Desktop : boîte de dialogue centrée en fondu */
+.sheet-host[data-layout='desktop'] { justify-content: center; }
+
+.sheet-host[data-layout='desktop'] .sheet {
+  width: 640px;
+  max-width: calc(100% - 32px);
+  height: auto;
+  max-height: 88dvh;
+  border-radius: var(--r-sheet);
+  opacity: 0;
+  transform: none;
+  transition:
+    opacity var(--dur-sheet-close) ease;
+}
+
+.sheet-host[data-layout='desktop'][data-open] .sheet {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet-host[data-layout='desktop'] .sheet__header { padding: 16px 22px 6px; cursor: auto; touch-action: auto; }
+.sheet-host[data-layout='desktop'] .sheet__body { padding: 4px 22px 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-host,
+  .sheet-host__scrim,
+  .sheet-host .sheet { transition: none !important; }
+}

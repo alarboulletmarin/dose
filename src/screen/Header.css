@@ -1,0 +1,74 @@
+.header {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.header__titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.header__caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.header__caption .logo__wordmark { font-size: 13px; letter-spacing: var(--ls-title); }
+
+.header__sep,
+.header__date {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.header__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: var(--ls-title);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header__title::first-letter { text-transform: capitalize; }
+
+.header__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+/* repli DESIGN §7 : sur un écran bas, le titre rejoint la ligne de date */
+@media (max-height: 640px) {
+  .header { min-height: 36px; align-items: center; }
+  .header__titles { flex-direction: row; align-items: baseline; gap: 8px; }
+  .header__caption .header__date { display: none; }
+  .header__caption .header__sep { display: none; }
+  .header__title { font-size: 22px; }
+}
+
+@media (max-height: 640px) and (max-width: 360px) {
+  .header__caption .logo__wordmark { display: none; }
+}
+.header__days { display: flex; align-items: center; }
+@media (min-width: 1024px) {
+  .header { position: relative; align-items: center; border-bottom: var(--hairline) solid var(--sep); }
+  .header__caption { font-size: 15px; }
+  .header__caption .logo__wordmark { font-size: var(--fs-wordmark); }
+  .header__days { position: absolute; left: 50%; transform: translateX(-50%); }
+  .header__days .header__title { font-size: 20px; min-width: 150px; max-width: 210px; text-align: center; }
+  .header__learn { padding: 0 16px; border-radius: var(--r-round); background: var(--s2); }
+}

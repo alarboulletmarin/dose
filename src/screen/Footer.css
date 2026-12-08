@@ -1,0 +1,13 @@
+.footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--target);
+  border-top: var(--hairline) solid var(--sep);
+  color: var(--muted);
+  font-size: 12px;
+}
+.footer > span:first-child { flex: 1; }
+.footer .link-button { font-size: 12px; }
+.footer a { display: flex; align-items: center; min-height: var(--target); color: var(--fg); }

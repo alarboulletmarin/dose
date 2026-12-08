@@ -1,0 +1,277 @@
+import { expect, test, type Page } from './test';
+import { amountAt } from '../src/engine/model';
+
+const SHOTS = process.env.SHOTS_DIR;
+const at = (h: number, m = 0) => new Date(2026, 11, 4, h, m);
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+async function open(page: Page, now = at(19)) {
+  await page.clock.install({ time: now });
+  await page.goto('/');
+}
+
+const slider = (page: Page) => page.getByRole('slider', { name: 'Choisir une heure sur la courbe' });
+const rows = (page: Page) => page.locator('.recent__row');
+const toast = (page: Page) => page.locator('.toast--on .toast__text');
+const shortcut = (page: Page) => page.getByRole('button', { name: /^Ajouter Espresso/ });
+const ghost = (page: Page) => page.locator('.dither-chart__ghost');
+
+/** Point du graphique à l'heure donnée (fenêtre 6h → 26h). */
+async function chartPoint(page: Page, hour: number) {
+  const r = (await page.locator('[data-drop-chart]').boundingBox())!;
+  return { x: r.x + ((hour - 6) / 20) * r.width, y: r.y + r.height / 2 };
+}
+
+async function drag(page: Page, from: ReturnType<Page['locator']>, to: { x: number; y: number }, release = true) {
+  const b = (await from.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  if (release) await page.mouse.up();
+}
+
+async function explore(page: Page, hour: number) {
+  const p = await chartPoint(page, hour);
+  await page.mouse.click(p.x, p.y);
+}
+
+test('explorer au clavier, puis revenir à maintenant', async ({ page }) => {
+  await open(page);
+  await slider(page).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', '18h45, < 1 mg estimés');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Estimation à 18h30', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ajouter à 18h30' })).toBeVisible();
+  await expect(page.locator('.dock__band')).toContainText('Ajout à 18h30');
+  await expect(page.locator('.explore__line')).toHaveCount(1);
+  // le clavier explore aussi le futur
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', /^19h45/);
+  await page.locator('.chart-card__link').click();
+  await expect(page.locator('.dock__band')).toHaveCount(0);
+  await expect(page.getByText('Estimation à 19h00, maintenant')).toBeVisible();
+});
+
+test('toucher et glisser sur la courbe, futur compris', async ({ page }) => {
+  await open(page, at(14, 20));
+  await explore(page, 10);
+  await expect(page.locator('.explore__bubble')).toHaveText('10h00');
+  const p = await chartPoint(page, 22);
+  const q = await chartPoint(page, 8);
+  await page.mouse.move(q.x, q.y);
+  await page.mouse.down();
+  await page.mouse.move(p.x, p.y, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator('.explore__bubble')).toHaveText('22h00');
+});
+
+test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', async ({ page }) => {
+  await open(page);
+  await explore(page, 17.5);
+  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(page.locator('.explore__bubble--accent')).toHaveText('17h30');
+  await expect(page.locator('.explore__add-line')).toHaveCount(1);
+  await expect(dialog.locator('.add__hour')).toHaveText('17h30');
+  await expect(dialog.locator('.add__relative')).toHaveText('il y a 90 min');
+  await expect(ghost(page)).toHaveCount(0);
+
+  await dialog.getByRole('button', { name: /Double/ }).click();
+  await expect(ghost(page).first()).toBeAttached();
+  await expect(page.getByText('Pointillés : effet estimé de la boisson choisie')).toBeVisible();
+  const delta = Math.round(amountAt([{ mg: 120, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg au coucher`);
+  await expect(dialog.locator('.add__bed strong')).toHaveText(`≈ ${delta} mg`);
+  await expect(dialog.locator('.add__detail')).toContainText(/pic ≈ \d+ mg vers 18h/);
+
+  await dialog.getByRole('button', { name: '15 minutes plus tard' }).click();
+  await expect(page.locator('.explore__bubble--accent')).toHaveText('17h45');
+  await dialog.getByRole('button', { name: '15 minutes plus tôt' }).click();
+  if (SHOTS) {
+    await page.clock.runFor(1000);
+    await page.screenshot({ path: `${SHOTS}/add-sheet-390.png` });
+  }
+  await dialog.getByRole('button', { name: 'Ajouter · 17h30' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(toast(page)).toHaveText('Double espresso ajouté à 17h30');
+  await expect(rows(page).first()).toContainText('17h30');
+  await expect(page.locator('.explore__fresh')).toHaveCount(1);
+  await expect(ghost(page)).toHaveCount(0);
+  await expect(page.locator('.dock__band')).toHaveCount(0);
+});
+
+test('Ajouter maintenant, puis prévoir : une heure à venir ne survit pas à la feuille', async ({ page }) => {
+  await open(page, at(14, 20));
+  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.add__relative')).toHaveText('maintenant');
+  await expect(dialog.getByRole('button', { name: 'Choisis une boisson' })).toHaveAttribute('aria-disabled', 'true');
+  await dialog.getByRole('button', { name: /Espresso/ }).first().click();
+  await expect(dialog.locator('.add__cta')).toHaveText('Ajouter Espresso');
+  await dialog.getByRole('button', { name: '15 minutes plus tard' }).click();
+  await expect(dialog.locator('.add__relative')).toHaveText('dans 15 min');
+  await expect(dialog.locator('.add__cta')).toHaveText('Prévoir · 14h35');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.dock__band')).toHaveCount(0);
+  await expect(ghost(page)).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test('raccourci à l’heure choisie : toast daté, heure gardée, Annuler', async ({ page }) => {
+  await open(page);
+  await explore(page, 9);
+  await shortcut(page).click();
+  await expect(toast(page)).toHaveText('Espresso ajouté à 9h00');
+  await expect(page.locator('.dock__band')).toContainText('9h00');
+  // le toast passe au-dessus du bandeau
+  await page.clock.runFor(1000);
+  const t = (await page.locator('.toast--on').boundingBox())!;
+  const band = (await page.locator('.dock__band').boundingBox())!;
+  expect(t.y + t.height).toBeLessThanOrEqual(band.y);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/scrub-toast-390.png` });
+  await page.locator('.toast__action').click();
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test('glisser un raccourci jusqu’à une heure', async ({ page }) => {
+  await open(page);
+  await drag(page, shortcut(page), await chartPoint(page, 10), false);
+  await expect(page.locator('.explore__zone')).toBeVisible();
+  await expect(page.locator('.explore__follower')).toBeAttached();
+  const delta = Math.round(amountAt([{ mg: 60, takenAt: at(10).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(page.locator('.explore__bubble--accent')).toHaveText(`10h00 · +${delta} mg au coucher`);
+  await expect(page.locator('.chart-card__hint')).toHaveText('Lâche pour ajouter Espresso à 10h00');
+  if (SHOTS) {
+    await page.clock.runFor(1000);
+    await page.screenshot({ path: `${SHOTS}/drag-390.png` });
+  }
+  await page.mouse.up();
+  await expect(toast(page)).toHaveText('Espresso ajouté à 10h00');
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText('10h00');
+  await expect(page.locator('.explore__zone')).toHaveCount(0);
+});
+
+test('lâcher hors du graphique, Échap, et dans le futur', async ({ page }) => {
+  await open(page, at(14, 20));
+  await drag(page, shortcut(page), { x: 200, y: 600 });
+  await expect(page.locator('.explore__zone')).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
+
+  await drag(page, shortcut(page), await chartPoint(page, 10), false);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.explore__zone')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(rows(page)).toHaveCount(0);
+
+  // on peut prévoir : un lâcher à 22h ajoute à 22h
+  await drag(page, shortcut(page), await chartPoint(page, 22));
+  await expect(rows(page).first()).toContainText('22h00');
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('glisser une boisson de la feuille Ajouter', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  const dialog = page.getByRole('dialog');
+  await page.clock.runFor(1000);
+  await page.waitForTimeout(500); // transition CSS de la feuille
+  await drag(page, dialog.getByRole('button', { name: /Double/ }), await chartPoint(page, 12));
+  await expect(dialog).toBeHidden();
+  await expect(toast(page)).toHaveText('Double espresso ajouté à 12h00');
+});
+
+test('appui long : change le raccourci, sans ajout ni glissement', async ({ page }) => {
+  await open(page);
+  const b = (await shortcut(page).boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.clock.runFor(600);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const p = await chartPoint(page, 10);
+  await page.mouse.move(p.x, p.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.explore__zone')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test('jour passé : toute la journée, l’ajout reste sur ce jour', async ({ page }) => {
+  await open(page, at(9));
+  await page.getByRole('button', { name: 'Jour précédent' }).click();
+  await explore(page, 22);
+  await expect(page.locator('.explore__bubble')).toHaveText('22h00');
+  await shortcut(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hier');
+  await expect(rows(page).first()).toContainText('22h00');
+  await drag(page, shortcut(page), await chartPoint(page, 25.9));
+  await expect(rows(page).first()).toContainText('1h45');
+  // changer de jour oublie l'heure ; sans heure, le raccourci ajoute maintenant
+  await page.getByRole('button', { name: 'Jour suivant' }).click();
+  await expect(page.locator('.dock__band')).toHaveCount(0);
+  await shortcut(page).click();
+  await expect(toast(page)).toHaveText('Espresso ajouté');
+});
+
+for (const [width, height] of [[390, 844], [320, 568]] as const) {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`zéro scroll, exploration et feuille en ${width} × ${height}, ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: scheme });
+      await open(page, at(19));
+      await shortcut(page).click();
+      await page.clock.runFor(6000);
+      await explore(page, 6);
+      await page.clock.runFor(1000);
+      const fits = () =>
+        page.evaluate(() => {
+          const s = document.querySelector('.screen')!;
+          const bubble = document.querySelector('.explore__bubble')!.getBoundingClientRect();
+          return s.scrollHeight <= s.clientHeight && document.documentElement.scrollWidth <= innerWidth && bubble.left >= 0 && bubble.right <= innerWidth;
+        });
+      expect(await fits()).toBe(true);
+      await explore(page, 17.5);
+      await page.clock.runFor(1000);
+      expect(await fits()).toBe(true);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/scrub-${width}-${scheme}.png` });
+      await page.locator('.chart-card__trend--add').click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: /Double/ }).click();
+      await page.clock.runFor(1000);
+      await page.waitForTimeout(500);
+      const cta = (await dialog.locator('.add__cta').boundingBox())!;
+      if (height > 600) expect(cta.y + cta.height).toBeLessThanOrEqual(height);
+      expect(await dialog.locator('.sheet__body').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/add-${width}-${scheme}.png` });
+    });
+  }
+}
+
+test.describe('anglais, 320 px, grandes valeurs', () => {
+  test.use({ locale: 'en-US', viewport: { width: 320, height: 568 } });
+
+  test('rien ne déborde avec quatre chiffres', async ({ page }) => {
+    await open(page, at(14, 20));
+    const esp = page.locator('.dock__shortcut').nth(1);
+    for (let i = 0; i < 12; i++) await esp.click();
+    await page.clock.runFor(2 * 3_600_000);
+    await explore(page, 15.5);
+    await page.clock.runFor(1000);
+    const card = (await page.locator('.chart-card').boundingBox())!;
+    const pill = (await page.locator('.chart-card__trend--add').boundingBox())!;
+    expect(pill.x + pill.width).toBeLessThanOrEqual(card.x + card.width);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-scrub.png` });
+    await page.locator('.chart-card__trend--add').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('.add__drink').nth(1).click();
+    await page.clock.runFor(1000);
+    await page.waitForTimeout(500);
+    for (const sel of ['.add__bed', '.add__detail', '.add__cats']) {
+      expect(await dialog.locator(sel).evaluate((el) => el.scrollWidth <= el.clientWidth), sel).toBe(true);
+    }
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add.png` });
+  });
+});

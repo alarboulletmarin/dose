@@ -1,0 +1,19 @@
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+.launch svg { flex: none; width: 168px; height: 168px; overflow: visible; }
+.launch rect { fill: var(--accent); animation: launch-grain 620ms var(--ease-sheet) backwards; }
+.launch__word { margin-top: 22px; font-size: 52px; font-weight: 600; letter-spacing: var(--ls-wordmark); animation: launch-word var(--dur-toast-rise) 900ms backwards; }
+.launch__tagline { margin: 12px 0 0; color: var(--muted); font-size: 16px; animation: launch-word var(--dur-toast-rise) 1100ms backwards; }
+@keyframes launch-grain { from { opacity: 0; transform: translate(var(--launch-x), var(--launch-y)); } to { opacity: 1; transform: none; } }
+@keyframes launch-word { from { opacity: 0; } to { opacity: 1; } }
+.launch[data-ready] { animation: launch-exit var(--dur-sheet-open) 2110ms forwards; }
+@keyframes launch-exit { to { opacity: 0; } }

@@ -1,0 +1,47 @@
+/* Bouton rond (DESIGN §5.5) : disque --s2 de 36 px dans une cible de 44 px */
+.round-button {
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.round-button--edge { margin-right: -4px; }
+
+.round-button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.round-button__disc {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-round);
+  background: var(--s2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-press);
+}
+
+.round-button:active:not([aria-disabled='true']) .round-button__disc { transform: scale(var(--press-scale)); }
+
+.link-button {
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

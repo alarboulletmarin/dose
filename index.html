@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Une seule theme-color, sans media : le script ci-dessous et src/lib/theme.ts l'écrivent selon le thème choisi. -->
+    <meta name="theme-color" content="#11110F" />
+    <meta name="description" content="Vois ce que tu bois." />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="application-name" content="dose" />
+    <meta name="apple-mobile-web-app-title" content="dose" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>dose</title>
+    <script>
+      (function () {
+        try {
+          var p = localStorage.getItem('dose-theme');
+          if (p === 'light' || p === 'dark') document.documentElement.dataset.theme = p;
+          var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#11110F' : '#F5EFDF');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

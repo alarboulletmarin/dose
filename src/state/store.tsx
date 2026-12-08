@@ -1,0 +1,196 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { doseDayOf } from '@/engine/daily';
+import { loadState, saveIntakes, saveSettings } from '@/storage/repository';
+import { DEFAULT_SETTINGS, type Intake, type Settings } from '@/storage/types';
+import { setLanguage } from '@/i18n';
+import { applyTheme } from '@/lib/theme';
+import type { SheetId } from '@/sheets/sheetStack';
+import { stepDay } from './dayModel';
+
+export type ToastState = {
+  key: number;
+  text: string;
+  drinkId?: string;
+  action: 'undo' | 'ok';
+  ms: number;
+  undo?: () => void;
+};
+
+/** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav)… */
+export type SheetArg = string | number | null;
+
+type Ctx = {
+  selectedIntakeId: string | null;
+  selectIntake: (id: string | null) => void;
+  restoreIntakes: (intakes: Intake[]) => void;
+  ready: boolean;
+  persistent: boolean;
+  settings: Settings;
+  intakes: Intake[];
+  now: number;
+  day: Date;
+  sheets: SheetId[];
+  sheetArg: SheetArg;
+  sheetOrigin: React.MutableRefObject<HTMLElement | null>;
+  toast: ToastState | null;
+  setDay: (day: Date) => void;
+  stepDay: (delta: number) => void;
+  goToday: () => void;
+  addIntake: (intake: Omit<Intake, 'id'>) => Intake;
+  updateIntake: (id: string, patch: Partial<Omit<Intake, 'id'>>) => void;
+  removeIntakes: (ids: string[]) => Intake[];
+  replaceAll: (settings: Settings, intakes: Intake[]) => { settings: Settings; intakes: Intake[] };
+  setIntakes: (intakes: Intake[]) => void;
+  updateSettings: (patch: Partial<Settings>) => void;
+  openSheet: (id: SheetId, arg?: SheetArg) => void;
+  pushSheet: (id: SheetId, arg?: SheetArg) => void;
+  backSheet: () => void;
+  closeSheets: () => void;
+  showToast: (toast: Omit<ToastState, 'key'>) => void;
+  dismissToast: () => void;
+};
+
+const DoseContext = createContext<Ctx | null>(null);
+
+export function useDose(): Ctx {
+  const ctx = useContext(DoseContext);
+  if (!ctx) throw new Error('useDose hors de DoseProvider');
+  return ctx;
+}
+
+// ponytail: une horloge à la minute suffit (l'affichage est à la minute) ; plus fin si une animation en dépend
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const id = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+  return now;
+}
+
+export function DoseProvider({ children }: { children: ReactNode }) {
+  const now = useNow();
+  const [selectedIntakeId, selectIntake] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [persistent, setPersistent] = useState(true);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [intakes, setIntakesState] = useState<Intake[]>([]);
+  const [day, setDay] = useState(() => doseDayOf(Date.now()));
+  const [sheets, setSheets] = useState<SheetId[]>([]);
+  const [sheetArg, setSheetArg] = useState<SheetArg>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const sheetOrigin = useRef<HTMLElement | null>(null);
+  const toastKey = useRef(0);
+  const intakesRef = useRef(intakes);
+  const settingsRef = useRef(settings);
+
+  useEffect(() => {
+    let alive = true;
+    void loadState().then((s) => {
+      if (!alive) return;
+      settingsRef.current = s.settings;
+      intakesRef.current = s.intakes;
+      setSettings(s.settings);
+      setIntakesState(s.intakes);
+      setPersistent(s.persistent);
+      applyTheme(s.settings.theme);
+      void setLanguage(s.settings.lang);
+      setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // le jour suit l'horloge tant qu'on regarde aujourd'hui (passage de 6h00)
+  const today = doseDayOf(now).getTime();
+  const lastToday = useRef(today);
+  useEffect(() => {
+    if (lastToday.current !== today) {
+      setDay((d) => (d.getTime() === lastToday.current ? new Date(today) : d));
+      lastToday.current = today;
+    }
+  }, [today]);
+
+  const commitIntakes = useCallback((next: Intake[]) => {
+    intakesRef.current = next;
+    setIntakesState(next);
+    void saveIntakes(next);
+  }, []);
+
+  const commitSettings = useCallback((next: Settings) => {
+    settingsRef.current = next;
+    setSettings(next);
+    void saveSettings(next);
+  }, []);
+
+  const value = useMemo<Ctx>(
+    () => ({
+      selectedIntakeId,
+      selectIntake,
+      restoreIntakes: (restored) => commitIntakes([...intakesRef.current.filter((i) => !restored.some((r) => r.id === i.id)), ...restored]),
+      ready,
+      persistent,
+      settings,
+      intakes,
+      now,
+      day,
+      sheets,
+      sheetArg,
+      sheetOrigin,
+      toast,
+      setDay: (next) => { selectIntake(null); setDay(next); },
+      stepDay: (delta) => { selectIntake(null); setDay((d) => stepDay(d, delta, Date.now())); },
+      goToday: () => { selectIntake(null); setDay(doseDayOf(Date.now())); },
+      addIntake: (intake) => {
+        const created = { ...intake, id: crypto.randomUUID() };
+        commitIntakes([...intakesRef.current, created]);
+        return created;
+      },
+      updateIntake: (id, patch) => commitIntakes(intakesRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i))),
+      removeIntakes: (ids) => {
+        selectIntake(null);
+        const gone = intakesRef.current.filter((i) => ids.includes(i.id));
+        commitIntakes(intakesRef.current.filter((i) => !ids.includes(i.id)));
+        return gone;
+      },
+      replaceAll: (nextSettings, nextIntakes) => {
+        const previous = { settings: settingsRef.current, intakes: intakesRef.current };
+        commitSettings(nextSettings);
+        commitIntakes(nextIntakes);
+        applyTheme(nextSettings.theme);
+        void setLanguage(nextSettings.lang);
+        return previous;
+      },
+      setIntakes: commitIntakes,
+      updateSettings: (patch) => {
+        const next = { ...settingsRef.current, ...patch };
+        commitSettings(next);
+        if (patch.theme) applyTheme(patch.theme);
+        if (patch.lang) void setLanguage(patch.lang);
+      },
+      openSheet: (id, arg = null) => {
+        selectIntake(null);
+        if (document.activeElement instanceof HTMLElement) sheetOrigin.current = document.activeElement;
+        setSheetArg(arg);
+        setSheets([id]);
+      },
+      pushSheet: (id, arg = null) => {
+        setSheetArg(arg);
+        setSheets((s) => [...s, id]);
+      },
+      backSheet: () => setSheets((s) => s.slice(0, -1)),
+      closeSheets: () => setSheets([]),
+      showToast: (t) => setToast({ ...t, key: ++toastKey.current }),
+      dismissToast: () => setToast(null),
+    }),
+    [selectedIntakeId, ready, persistent, settings, intakes, now, day, sheets, sheetArg, toast, commitIntakes, commitSettings],
+  );
+
+  return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;
+}

@@ -1,0 +1,16 @@
+.legal__list { margin: 0; }
+.legal__list > div { display: flex; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 14px; align-items: center; }
+.legal__list dt { flex: 0 1 45%; color: var(--muted); }
+.legal__list dd { flex: 0 1 55%; min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+
+.legal__list a {
+  display: inline-block;
+  min-height: var(--target);
+  line-height: var(--target);
+  margin: -10px 0;
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+.legal__todo { padding: 2px 6px; border: var(--hairline) dashed var(--muted); border-radius: 4px; background: none; color: var(--fg); }
+.legal__text { margin: 0; padding: 0 4px; font-size: var(--fs-body); line-height: 1.5; }

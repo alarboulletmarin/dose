@@ -1,0 +1,19 @@
+.dither-chart { position: relative; }
+.dither-chart svg { display: block; width: 100%; height: auto; max-height: 100%; }
+.dither-chart__overlay { position: absolute; inset: 0; will-change: transform; pointer-events: none; }
+.dither-chart__grid { fill: var(--grid); }
+.dither-chart__past { fill: var(--past); }
+.dither-chart__future { fill: var(--fut); }
+.dither-chart__ghost { fill: var(--ghost); }
+.dither-chart__line { fill: var(--line); }
+.dither-chart__bed { fill: var(--muted); }
+.dither-chart__now { fill: var(--fg); }
+.dither-chart__scale {
+  position: absolute;
+  left: 0;
+  transform: translateY(-125%);
+  font-size: var(--fs-axis);
+  line-height: 1.2;
+  color: var(--muted);
+  pointer-events: none;
+}

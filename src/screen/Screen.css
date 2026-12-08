@@ -1,0 +1,66 @@
+.screen {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.screen > .dock { margin-top: auto; }
+.screen > .recent { margin-top: 4px; }
+
+.screen__banner {
+  flex: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-group);
+  background: var(--s2);
+  font-size: 13px;
+  color: var(--fg);
+}
+
+/* repli DESIGN §7 */
+@media (max-height: 740px) {
+  .screen { gap: 8px; }
+  .screen > .recent { margin-top: 0; }
+}
+
+/* très bas (375 × 553, Safari avec ses barres) : on resserre sans passer sous 44 px de cible */
+@media (max-height: 600px) {
+  .screen { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .screen .bed-row { height: 48px; }
+  .screen .recent__head { height: 24px; }
+  .screen .dock { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .screen .dock__shortcut,
+  .screen .dock__more { height: 52px; }
+  .screen .dock__more { width: 52px; }
+}
+
+.screen__main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: inherit;
+}
+.screen__summary { display: flex; flex: none; flex-direction: column; gap: inherit; }
+.screen__summary > .recent { margin-top: 4px; }
+@media (min-width: 640px) {
+  .screen__summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px; }
+  .screen__summary > * { min-width: 0; }
+  .screen__summary .bed-row { height: 151px; flex-wrap: wrap; }
+}
+@media (min-width: 1024px) {
+  .screen { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: 64px minmax(0, 1fr) auto; gap: 20px 24px; padding: 0 32px; }
+  .screen > .header { grid-column: 1 / -1; }
+  .screen__main { grid-column: 1; grid-row: 2; gap: 20px; }
+  .screen__summary { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+  .screen__banner { position: fixed; top: 0; left: 32px; z-index: 1; }
+  .screen .chart-card__read { height: 92px; }
+}
+@media (max-height: 740px) {
+  .screen__summary > .recent { margin-top: 0; }
+}

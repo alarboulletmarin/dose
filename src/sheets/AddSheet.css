@@ -1,0 +1,192 @@
+.add__cats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--target);
+  padding: 0 2px;
+}
+
+/* piste de 36 px dans des cibles de 44 px */
+.add__cats::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  border-radius: var(--r-seg-track);
+  background: var(--s2);
+}
+
+.add__thumb {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: var(--r-seg-thumb);
+  background: var(--seg-on);
+  transform: translateX(calc(var(--cat) * 100%));
+  transition: transform var(--dur-seg) var(--ease-sheet);
+}
+
+.add__cat {
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add__cat[aria-pressed='true'] { color: var(--fg); }
+
+.add__drinks {
+  display: flex;
+  gap: 8px;
+  height: 64px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.add__drink {
+  width: 84px;
+  height: 64px;
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: var(--s2);
+  color: var(--fg);
+  cursor: pointer;
+  /* le glissement horizontal fait défiler la rangée, le vertical emporte la boisson */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-press);
+}
+
+.add__drink:active { transform: scale(var(--press-scale)); }
+.add__drink[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+.add__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.add__mg { font-size: 11px; color: var(--muted); }
+.add__drink[aria-pressed='true'] .add__mg { color: var(--on-accent); }
+
+.add__time {
+  height: var(--target);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.add__time-label { font-size: var(--fs-body); color: var(--muted); }
+.add__stepper { display: flex; align-items: center; gap: 4px; }
+
+.add__step {
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add__step > span {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-round);
+  background: var(--s2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add__step svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.add__step[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+
+.add__clock {
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.add__hour { font-size: 17px; font-weight: 600; }
+.add__relative { font-size: 12px; color: var(--muted); }
+
+.add__impact {
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: var(--r-group);
+  background: var(--s2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.add__bed,
+.add__detail {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.add__bed { font-size: var(--fs-body); }
+.add__bed > :first-child { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.add__bed strong { font-size: 17px; font-weight: 600; }
+/* à l'étroit (anglais, grandes valeurs), le pic passe à la ligne */
+.add__detail { flex-wrap: wrap; row-gap: 0; font-size: 13px; color: var(--muted); }
+
+.add__cta {
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-button);
+  background: var(--accent);
+  color: var(--on-accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add__cta[aria-disabled='true'] { background: var(--s2); color: var(--muted); cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .add__thumb,
+  .add__drink { transition: none; }
+}
+
+@media (max-width: 359px) {
+  .add__cat { font-size: 13px; }
+  .add__impact { padding-inline: 10px; }
+  .add__bed { font-size: 13px; }
+  .add__bed strong { font-size: var(--fs-body); }
+  .add__detail { font-size: 12px; }
+}

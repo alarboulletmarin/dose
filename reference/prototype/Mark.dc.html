@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>dose — grain</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<svg viewBox="{{vb}}" shape-rendering="crispEdges" role="img" aria-label="{{label}}" style="display:block;width:{{size}};height:{{size}};flex:none">
+  <path d="{{d}}" fill="{{color}}"></path>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["plein","diffusion","mini"],"default":"plein"},"size":{"editor":"int","default":240,"min":12,"max":800},"color":{"editor":"color","default":"#E8AC43","options":["#E8AC43","#F5EFDF","#11110F","#A65D27"]},"cells":{"editor":"int","default":0,"min":0,"max":48},"gap":{"editor":"range","default":0.12,"min":0,"max":0.4,"step":0.02},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+  // grain de café incliné : ellipse + sillon en S, coordonnées normalisées 0..1
+  geo(x, y, a, b) {
+    const th = -38 * Math.PI / 180, dx = x - 0.5, dy = y - 0.5;
+    const u = dx * Math.cos(th) - dy * Math.sin(th);
+    const w = dx * Math.sin(th) + dy * Math.cos(th);
+    const wc = 0.075 * Math.sin(Math.PI * u / a);
+    return { u, w, wc, re: Math.hypot(u / a, w / b) };
+  }
+  // intensité 0..1 comparée ensuite au seuil Bayer
+  field(v, x, y, N) {
+    const cl = (n) => Math.max(0, Math.min(1, n));
+    if (v === 'mini') {
+      const g = this.geo(x, y, 0.47, 0.33);
+      const crease = Math.abs(g.w - g.wc) < 0.525 / N && Math.abs(g.u) < 0.376;
+      return crease || g.re > 1 ? 0 : 1;
+    }
+    if (v === 'diffusion') {
+      const g = this.geo(x, y, 0.34, 0.235);
+      const crease = Math.abs(g.w - g.wc) < 0.034 && Math.abs(g.u) < 0.29;
+      if (crease && g.re < 1) return 0;
+      if (g.re <= 0.85) return 1;
+      const drift = cl(0.5 - g.u / 0.34 * 0.5);
+      return Math.pow(cl((1.9 - g.re) / 1.05), 1.9 - 0.7 * drift);
+    }
+    const g = this.geo(x, y, 0.46, 0.32);
+    const crease = Math.abs(g.w - g.wc) < 0.034 && Math.abs(g.u) < 0.396;
+    if (crease || g.re > 1) return 0;
+    if (g.w < g.wc) return 1;
+    return 1 - 0.55 * Math.pow(cl((g.w - g.wc) / (0.32 - g.wc)), 1.2);
+  }
+  renderVals() {
+    const v = this.props.variant ?? 'plein';
+    const dflt = { plein: 24, diffusion: 28, mini: 16 };
+    const N = Number(this.props.cells) || dflt[v] || 24;
+    const g = Number(this.props.gap ?? 0.12), s = 1 - g;
+    const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    let d = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (this.field(v, (x + 0.5) / N, (y + 0.5) / N, N) > (B[y % 4][x % 4] + 0.5) / 16) d += 'M' + (x + g / 2) + ' ' + (y + g / 2) + 'h' + s + 'v' + s + 'h-' + s + 'z';
+    }
+    const names = { plein: 'plein', diffusion: 'en diffusion', mini: 'minimal' };
+    return { d, vb: '0 0 ' + N + ' ' + N, size: Number(this.props.size ?? 240) + 'px', color: this.props.color ?? '#E8AC43', label: 'Grain de café dose, ' + (names[v] || v) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+import { useRef } from 'react';
+import { useTranslation, currentLang } from '@/i18n';
+import { formatTime } from '@/i18n/format';
+import { useDrinkDrag } from '@/chart/useDrinkDrag';
+import { Pictogram } from '@/brand/Pictogram';
+import { getBeverage } from '@/data/beverages';
+import { Clock, Plus } from '@/ui/icons';
+import './Dock.css';
+
+type Props = {
+  shortcuts: readonly string[];
+  counts: Record<string, number>;
+  bump: string | null;
+  onAdd: (drinkId: string) => void;
+  onLongPress: (slot: number) => void;
+  onMore: () => void;
+  pickedAt: number | null;
+  onNow: () => void;
+};
+
+export const LONG_PRESS_MS = 550;
+export const badgeLabel = (n: number) => (n > 9 ? '9+' : String(n));
+
+export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pickedAt, onNow }: Props) {
+  const { t } = useTranslation();
+  const timer = useRef<number | null>(null);
+  const longPressed = useRef(false);
+  const { handlers, abort, swallowsClick } = useDrinkDrag();
+  const cancel = () => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  };
+
+  return (
+    <nav className="dock" aria-label={t('dock.label')}>
+      {pickedAt !== null && (
+        <div className="dock__band">
+          <Clock />
+          <span>{t('dock.addAt', { time: formatTime(pickedAt, currentLang()) })}</span>
+          <button type="button" className="dock__now" onClick={onNow}>
+            {t('read.now')}
+          </button>
+        </div>
+      )}
+      {shortcuts.map((id, slot) => {
+        const drink = getBeverage(id);
+        if (!drink) return null;
+        const name = t(`drink.${id}`);
+        const short = t(`drink.${id}Short`, { defaultValue: name });
+        const n = counts[id] ?? 0;
+        return (
+          <button
+            key={slot}
+            type="button"
+            className="dock__shortcut"
+            aria-label={t('dock.shortcutAria', { drink: name, mg: drink.mg })}
+            data-drink={id}
+            {...handlers}
+            onPointerMove={(e) => {
+              if (handlers.onPointerMove(e)) cancel();
+            }}
+            onPointerDown={(e) => {
+              longPressed.current = false;
+              cancel();
+              handlers.onPointerDown(e);
+              if (!e.isPrimary || e.button !== 0) return;
+              timer.current = window.setTimeout(() => {
+                longPressed.current = true;
+                abort(); // l'appui long a gagné : plus de glissement
+                navigator.vibrate?.(8);
+                onLongPress(slot);
+              }, LONG_PRESS_MS);
+            }}
+            onPointerUp={(e) => {
+              cancel();
+              handlers.onPointerUp(e);
+            }}
+            onPointerLeave={cancel}
+            onPointerCancel={() => {
+              cancel();
+              handlers.onPointerCancel();
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => {
+              if (longPressed.current || swallowsClick(e)) return;
+              onAdd(id);
+            }}
+          >
+            <Pictogram id={id} size={16} />
+            <span className="dock__name">{short}</span>
+            <span className="dock__mg">+{drink.mg} {t('read.unit')}</span>
+            {n > 0 && (
+              <span className={bump === id ? 'dock__badge dock__badge--pop' : 'dock__badge'} aria-label={t('dock.badge', { n })}>
+                {badgeLabel(n)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+      <button type="button" className="dock__more" aria-label={t('dock.more')} onClick={onMore}>
+        <Plus />
+      </button>
+    </nav>
+  );
+}

@@ -1,0 +1,83 @@
+.explore { position: relative; }
+.explore:has(.explore__range:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.explore__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: none;
+}
+
+/* pouce d'1 px : la position touchée et l'heure coïncident */
+.explore__range::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 44px; }
+.explore__range::-moz-range-thumb { width: 1px; height: 44px; border: 0; }
+
+.explore__line { fill: var(--fg); }
+.explore__add-line { fill: var(--accent); }
+.explore__fresh { fill: var(--accent); animation: explore-fade 1.6s ease-in forwards; }
+
+@keyframes explore-fade {
+  to { opacity: 0; }
+}
+
+.explore__bubble {
+  position: absolute;
+  top: -8px;
+  padding: 4px 9px;
+  border-radius: var(--r-seg-thumb);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.explore__bubble--accent { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+.explore__zone {
+  position: absolute;
+  inset: -8px -6px -22px; /* l'axe des heures est dans la zone */
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-seg-track);
+  pointer-events: none;
+}
+
+.explore__follower {
+  /* calque à part : le suivre ne redessine pas la trame en dessous */
+  will-change: transform;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* au-dessus du doigt, pour rester visible */
+.explore__follower > span {
+  position: absolute;
+  left: -22px;
+  top: -56px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-round);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore__fresh { animation: none; }
+}

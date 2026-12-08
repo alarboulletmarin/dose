@@ -1,0 +1,44 @@
+# Porte de qualité : rien n'entre sur main sans typecheck, lint (règles absolues comprises), tests et build.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      # ESLint, puis gradient / ombre / flou / monospace / uppercase (scripts/check-forbidden.ts)
+      - name: Lint et règles absolues
+        run: pnpm lint
+      - name: Parité i18n FR / EN (clés et paramètres ICU)
+        run: pnpm check:i18n
+      - name: Icônes à jour de src/brand/bean.ts
+        run: pnpm check:icons
+      - name: Changelog de l'app à jour de CHANGELOG.md
+        run: pnpm check:changelog
+      - name: Tests
+        run: pnpm test
+      - name: Build PWA
+        run: pnpm build
+      # Chrome est préinstallé sur ubuntu-latest (channel: 'chrome')
+      - name: PWA installable, hors ligne, thème, langue
+        run: pnpm e2e

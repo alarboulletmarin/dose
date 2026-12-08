@@ -1,0 +1,60 @@
+# CLAUDE.md — dose
+
+PWA qui rend visible la caféine dans l'organisme. Front-only, offline, sans compte. Ce fichier va à la racine du dépôt.
+
+## Lire avant de coder
+
+| Document | Rôle | Fait foi pour |
+|---|---|---|
+| `docs/SPEC.md` | Fonctionnel : interactions, feuilles, données, états, critères de recette | Le comportement |
+| `docs/DESIGN.md` | Design system : tokens, rayons, typo, graphique, composants, mouvement | Le visuel |
+| `docs/SCIENCE.md` | Modèle de Bateman, paramètres, valeurs de contrôle, sources | Les chiffres |
+| `src/i18n/fr.json`, `en.json` | Les 253 textes de l'interface | Les mots |
+| `reference/prototype/` | Prototype jouable (Claude Design). Voir `reference/README.md`. | En cas de doute sur un geste |
+
+En cas de conflit : SCIENCE.md tranche les chiffres, DESIGN.md le visuel, SPEC.md le comportement. Le prototype ne départage que si les docs se taisent.
+
+Prototype en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn (page « v3 · Natif »).
+
+## Stack
+
+- Vite + React + TypeScript strict, pnpm, `vite-plugin-pwa` en mode `prompt`.
+- CSS pur et variables CSS. **Aucune** bibliothèque de style ou de composants.
+- IndexedDB via `idb-keyval`. Aucune autre dépendance de données.
+- Vitest pour le moteur, la trame, l'i18n et le stockage. Playwright pour le zéro scroll, les feuilles et les gestes.
+- Instrument Sans en woff2 auto-hébergé. Jamais de Google Fonts à l'exécution.
+
+## Règles non négociables
+
+- **Aucun dégradé CSS**, aucune ombre, aucun flou, aucune police monospace, aucun `text-transform: uppercase`. Un `grep` en CI le vérifie.
+- **Zéro scroll** sur l'écran principal (SPEC §13). Seules les feuilles défilent.
+- La trame Bayer 4×4 sert au graphique, aux pictogrammes et au grain du logo. Le reste de l'interface est en aplats.
+- Jamais d'information portée par la couleur seule. Cibles de 44 px minimum. WCAG 2.2 AA.
+- « dose » toujours en minuscules, sans point final.
+- Chaque valeur issue du modèle est dite « estimée ». Les repères EFSA sont des seuils, jamais des objectifs.
+- **Aucune phrase assemblée par morceaux dans le code** : tout passe par `t('clé', { params })` (ICU).
+- Ni emoji, ni bibliothèque d'icônes. SVG maison et pictogrammes en pixels (`src/brand/pictograms.json`).
+
+## Code
+
+- Code en anglais. Commentaires en français, rares et brefs.
+- `src/engine/` et `src/chart/dither.ts` sont **purs** (ni DOM ni React) et testés à 100 %.
+- Petits composants, un fichier CSS par composant, tokens dans `src/styles/tokens.css`.
+- Toutes les animations passent par les valeurs de DESIGN.md §8 et respectent `prefers-reduced-motion`.
+- `CHANGELOG.md` mis à jour à chaque version. Les sections Nouveau, Amélioré et Corrigé s'affichent dans l'app (feuille Nouveautés) : on les écrit pour la personne qui utilise dose, au tutoiement, une phrase par entrée. Le technique va dans Interne.
+
+## Commandes
+
+```bash
+pnpm dev        # serveur de dev
+pnpm test       # Vitest
+pnpm e2e        # Playwright (zéro scroll, feuilles, gestes)
+pnpm lint       # ESLint et greps interdits (gradient, monospace, uppercase)
+pnpm build      # build PWA, icônes générées depuis src/brand/bean.ts
+```
+
+## Façon de travailler
+
+- Avancer **jalon par jalon** (HANDOFF.md §4). Chaque jalon finit vert : tests, lint, et la recette du jalon.
+- Avant de livrer un écran, le comparer à l'artboard correspondant du prototype.
+- Si une règle des docs gêne l'implémentation, le signaler plutôt que la contourner.

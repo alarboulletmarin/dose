@@ -1,0 +1,36 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-group);
+  background: var(--s2);
+}
+
+.group > * + * { border-top: var(--hairline) solid var(--sep); }
+
+.group-heading { margin: 8px 4px -2px; font-size: var(--fs-secondary); font-weight: 600; color: var(--muted); }
+.group-note { margin: 0; padding: 0 4px; font-size: var(--fs-secondary); line-height: 1.45; color: var(--muted); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* le groupe rogne : le focus se dessine à l'intérieur */
+.row:focus-visible,
+.row:focus-within { outline-offset: -2px; }
+
+.row__label { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.row__meta { display: flex; flex: none; align-items: center; gap: 8px; font-size: var(--fs-body); color: var(--muted); }
+.row svg:not(.pictogram) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }

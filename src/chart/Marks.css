@@ -1,0 +1,8 @@
+.marks { position: absolute; inset: 0; pointer-events: none; }
+.marks__target { position: absolute; bottom: -16px; width: var(--target); height: var(--target); padding: 0; border: 0; background: none; color: var(--fg); transform: translateX(-50%); display: grid; place-items: center; pointer-events: auto; touch-action: none; cursor: grab; }
+.marks__target:active { cursor: grabbing; }
+.marks__dot { width: 22px; height: 22px; border-radius: var(--r-round); background: var(--s2); display: grid; place-items: center; transition: transform var(--dur-press); }
+.marks__target[aria-pressed='true'] .marks__dot { background: var(--accent); color: var(--on-accent); transform: scale(1.18); }
+.marks__target:focus-visible { z-index: 1; }
+.marks__target:focus-visible .marks__dot { outline: 2px solid var(--fg); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .marks__dot { transition: none; } }
