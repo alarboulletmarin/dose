@@ -46,7 +46,7 @@ export function Header() {
           <span className="round-button__disc"><ChevronRight /></span>
         </button>
         </nav>
-        {desktop && <button className="link-button header__learn" onClick={() => openSheet('learn')}>{t('header.learn')}</button>}
+        {desktop && <button className="text-action header__learn" onClick={() => openSheet('learn')}>{t('header.learn')}</button>}
         <button type="button" className="round-button round-button--edge" aria-label={t('header.settings')} onClick={() => openSheet('settings')}>
           <span className="round-button__disc"><Sliders /></span>
         </button>

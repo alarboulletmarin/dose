@@ -36,17 +36,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.2s ease-out;
 }
 
 .recent__count--fresh {
   background: var(--accent);
   color: var(--on-accent);
-  animation: recent-pop 450ms ease-out;
-}
-
-@keyframes recent-pop {
-  from { transform: scale(1.3); }
-  to { transform: scale(1); }
 }
 
 .recent__list {

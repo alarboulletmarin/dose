@@ -116,18 +116,40 @@ test('double toucher, quantité bornée, heure, suppression puis Annuler à l’
   await open(page);
   await page.getByRole('button', { name: /^Espresso à 8h00/ }).dblclick();
   await expect(dialog(page)).toBeVisible();
-  const amount = dialog(page).getByRole('spinbutton', { name: /Quantité/ });
-  await amount.fill('1001');
-  await expect(amount).toHaveValue('1000');
-  await amount.fill('-5');
-  await expect(amount).toHaveValue('0');
-  await amount.fill('75');
+  const amount = dialog(page).locator('.edit__amount > span');
+  const less = dialog(page).getByRole('button', { name: '10 mg de moins' });
+  const more = dialog(page).getByRole('button', { name: '10 mg de plus' });
+  await expect(dialog(page).getByRole('spinbutton')).toHaveCount(0);
+  const before = await page.locator('.dither-chart__past').getAttribute('d');
+  await more.tap();
+  await expect(amount).toHaveText('70 mg');
+  await page.clock.runFor(1000);
+  expect(await page.locator('.dither-chart__past').getAttribute('d')).not.toBe(before);
+  await less.tap();
+  await expect(amount).toHaveText('60 mg');
+  for (let i = 0; i < 6; i++) await less.tap();
+  await expect(amount).toHaveText('5 mg');
+  await expect(less).toBeDisabled();
+  await less.dispatchEvent('click');
+  await expect(amount).toHaveText('5 mg');
+  for (let i = 0; i < 50; i++) await more.tap();
+  await expect(amount).toHaveText('500 mg');
+  await expect(more).toBeDisabled();
+  await more.dispatchEvent('click');
+  await expect(amount).toHaveText('500 mg');
+  for (const button of [less, more]) {
+    const box = (await button.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  for (let i = 0; i < 50; i++) await less.tap();
+  for (let i = 0; i < 7; i++) await more.tap();
   await dialog(page).getByRole('button', { name: '15 minutes plus tard' }).click();
-  await expect(dialog(page).locator('.edit__stepper')).toContainText('8h15');
+  await expect(dialog(page).locator('.edit__stepper').last()).toContainText('8h15');
   await dialog(page).getByRole('button', { name: 'Terminé', exact: true }).click();
   await expect(dialog(page)).toBeHidden();
   await page.getByRole('button', { name: /^Modifier : Espresso,/ }).click();
-  await expect(amount).toHaveValue('75');
+  await expect(amount).toHaveText('75 mg');
   await dialog(page).getByRole('button', { name: 'Supprimer la prise' }).click();
   await expect(dialog(page)).toBeHidden();
   await expect(marks(page)).toHaveCount(1);
@@ -145,7 +167,7 @@ test('Journal, retour depuis Modifier, sélection multiple et Annuler, au clavie
   await expect(row).toContainText('10h30');
   await row.focus();
   await page.keyboard.press('Enter');
-  await expect(dialog(page).getByRole('spinbutton')).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: '10 mg de moins' })).toBeVisible();
   await expect(dialog(page).getByRole('button', { name: /Journal/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog(page).locator('.journal__row')).toHaveCount(2);
@@ -173,7 +195,7 @@ test('Journal, retour depuis Modifier, sélection multiple et Annuler, au clavie
   await fits(page);
 });
 
-test('prises superposées accessibles au clavier, quantité zéro et présent borné', async ({ page }) => {
+test('prises superposées accessibles au clavier, quantité minimale et présent borné', async ({ page }) => {
   await page.clock.install({ time: at(14, 20) });
   await page.goto('/');
   const shortcut = page.getByRole('button', { name: /^Ajouter Espresso/ });
@@ -188,12 +210,13 @@ test('prises superposées accessibles au clavier, quantité zéro et présent bo
   }
   await page.keyboard.press('Enter');
   await expect(dialog(page).getByRole('button', { name: '15 minutes plus tard' })).toBeDisabled();
-  await dialog(page).getByRole('spinbutton').fill('0');
+  for (let i = 0; i < 6; i++) await dialog(page).getByRole('button', { name: '10 mg de moins' }).tap();
+  await expect(dialog(page).locator('.edit__amount > span')).toHaveText('5 mg');
   await page.keyboard.press('Escape');
   // la prise modifiée est la dernière parcourue
   await page.locator(`[data-mark="${ids.at(-1)}"]`).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(caption(page)).toContainText('éliminé au coucher');
+  await expect(caption(page)).toContainText('au coucher');
 });
 
 for (const [width, height] of [[390, 844], [320, 568]] as const) {
@@ -219,3 +242,135 @@ for (const [width, height] of [[390, 844], [320, 568]] as const) {
     });
   }
 }
+
+test('actions texte : pastilles et cibles de 44 px, liens du footer conservés', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const learn = page.getByRole('button', { name: 'Comprendre', exact: true });
+  const support = page.locator('.footer a');
+  for (const action of [learn, support]) {
+    await expect(action).toHaveClass(/text-action/);
+    const target = await action.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const pseudo = getComputedStyle(el, '::after');
+      return { width: box.width, height: box.height - parseFloat(pseudo.top) - parseFloat(pseudo.bottom), visibleHeight: box.height, radius: style.borderRadius, decoration: style.textDecorationLine };
+    });
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    expect(target.visibleHeight).toBe(32);
+    expect(target.radius).toBe('999px');
+    expect(target.decoration).toBe('none');
+  }
+  await expect(page.locator('.footer .link-button')).toHaveCount(1);
+  await expect(support).toHaveAttribute('href', 'https://ko-fi.com/andrealarboulletmarin');
+  const box = (await learn.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y - 5);
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.recent__all').click();
+  const select = dialog(page).getByRole('button', { name: 'Sélectionner', exact: true });
+  await expect(select).toHaveClass('text-action');
+  const selectBox = (await select.boundingBox())!;
+  await page.mouse.click(selectBox.x + selectBox.width / 2, selectBox.y - 5);
+  await expect(dialog(page).getByRole('checkbox')).toHaveCount(2);
+});
+
+test('glisser un repère : transform par ref, l’état et la courbe ne bougent qu’au pas de 15 min', async ({ page }) => {
+  await open(page);
+  const mark = page.getByRole('button', { name: /^Espresso à 8h00/ });
+  const box = (await mark.boundingBox())!;
+  const rect = (await page.locator('[data-drop-chart]').boundingBox())!;
+  const px = (minutes: number) => (minutes * rect.width) / 1200;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, cy);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + px(30), cy);
+  await expect(caption(page)).toContainText('8h30');
+  await page.clock.runFor(600);
+  await page.evaluate(() => {
+    const w = window as unknown as { muts: number };
+    w.muts = 0;
+    new MutationObserver((m) => { w.muts += m.length; }).observe(document.querySelector('.dither-chart__past')!, { attributes: true, attributeFilter: ['d'] });
+  });
+  const transforms = new Set<string>();
+  for (const m of [28, 29, 31, 32]) {
+    await page.mouse.move(box.x + box.width / 2 + px(m), cy);
+    transforms.add(await page.locator('[data-mark][aria-pressed="true"]').evaluate((el) => (el as HTMLElement).style.transform));
+    expect(await page.locator('[data-mark][aria-pressed="true"]').evaluate((el) => (el as HTMLElement).style.willChange)).toBe('transform');
+  }
+  await page.clock.runFor(200);
+  // même pas de 15 min : le bouton suit le doigt, mais ni l'heure ni la courbe ne changent
+  expect([...transforms].every((t) => t.startsWith('translate3d('))).toBe(true);
+  expect(transforms.size).toBeGreaterThan(1);
+  await expect(caption(page)).toContainText('8h30');
+  expect(await page.evaluate(() => (window as unknown as { muts: number }).muts)).toBe(0);
+  // le pas suivant change l'heure
+  await page.mouse.move(box.x + box.width / 2 + px(40), cy);
+  await expect(caption(page)).toContainText('8h45');
+  await page.mouse.up();
+  await expect(page.locator('[data-mark][aria-pressed="true"]')).toHaveCSS('will-change', 'auto');
+  expect(await page.locator('[data-mark][aria-pressed="true"]').evaluate((el) => (el as HTMLElement).style.transform)).toBe('');
+});
+
+test('le chiffre principal rejoint sa valeur en 350 ms, tout de suite si mouvement réduit', async ({ page }) => {
+  await open(page);
+  const mg = () => page.locator('.chart-card__mg').textContent().then((t) => Number(t!.replace(/\D/g, '')));
+  const before = await mg();
+  await page.getByRole('button', { name: /^Espresso à 8h00/ }).focus();
+  await page.keyboard.press('Delete');
+  await page.clock.runFor(120);
+  const mid = await mg();
+  await page.clock.runFor(600);
+  const end = await mg();
+  expect(end).toBeLessThan(before);
+  expect(mid).toBeLessThan(before);
+  expect(mid).toBeGreaterThan(end);
+  await page.clock.runFor(2000);
+  expect(await mg()).toBe(end);
+});
+
+test('mouvement réduit : valeur finale immédiate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const mg = () => page.locator('.chart-card__mg').textContent().then((t) => Number(t!.replace(/\D/g, '')));
+  const before = await mg();
+  await page.getByRole('button', { name: /^Espresso à 8h00/ }).focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(mg).toBeLessThan(before);
+  const end = await mg();
+  await page.clock.runFor(2000);
+  expect(await mg()).toBe(end);
+});
+
+test('Modifier : le pictogramme de l’en-tête reste en pixels pleins, sans trait', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Espresso à 8h00/ }).dblclick();
+  const icon = dialog(page).locator('.sheet__icon .pictogram');
+  await expect(icon).toBeVisible();
+  const style = await icon.evaluate((el) => { const s = getComputedStyle(el); return { stroke: s.stroke, fill: s.fill }; });
+  expect(style.stroke).toBe('none');
+  expect(style.fill).not.toBe('none');
+});
+
+test('une prise importée dont l’id contient un guillemet se glisse sans erreur', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.install({ time: at(14, 20) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const file = { app: 'dose', format: 1, exportedAt: new Date().toISOString(),
+    settings: { halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'] },
+    intakes: [{ id: 'a"b]', drinkId: 'esp', name: 'Espresso', mg: 60, takenAt: at(8).getTime() }] };
+  await page.getByLabel('Importer un fichier dose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.keyboard.press('Escape');
+  const mark = page.getByRole('button', { name: /^Espresso à 8h00/ });
+  const box = (await mark.boundingBox())!;
+  const rect = (await page.locator('[data-drop-chart]').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (const m of [10, 20, 40]) await page.mouse.move(box.x + box.width / 2 + (m * rect.width) / 1200, box.y + box.height / 2);
+  await page.mouse.up();
+  expect(errors).toEqual([]);
+  await expect(page.getByRole('button', { name: /^Espresso à 8h(30|45)/ })).toBeVisible();
+});

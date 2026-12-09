@@ -13,7 +13,7 @@ async function open(page: Page, now = at(19)) {
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Choisir une heure sur la courbe' });
 const rows = (page: Page) => page.locator('.recent__row');
-const toast = (page: Page) => page.locator('.toast--on .toast__text');
+const toast = (page: Page) => page.locator('.toast--on .toast__text').last(); // le toast de devant
 const shortcut = (page: Page) => page.getByRole('button', { name: /^Ajouter Espresso/ });
 const ghost = (page: Page) => page.locator('.dither-chart__ghost');
 
@@ -49,7 +49,7 @@ test('explorer au clavier, puis revenir à maintenant', async ({ page }) => {
   // le clavier explore aussi le futur
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', /^19h45/);
-  await page.locator('.chart-card__link').click();
+  await page.locator('.chart-card__caption .text-action').click();
   await expect(page.locator('.dock__band')).toHaveCount(0);
   await expect(page.getByText('Estimation à 19h00, maintenant')).toBeVisible();
 });
@@ -128,7 +128,8 @@ test('raccourci à l’heure choisie : toast daté, heure gardée, Annuler', asy
   await expect(page.locator('.dock__band')).toContainText('9h00');
   // le toast passe au-dessus du bandeau
   await page.clock.runFor(1000);
-  const t = (await page.locator('.toast--on').boundingBox())!;
+  await page.waitForTimeout(500); // la transition d'entrée (.4 s) tourne en temps réel
+  const t = (await page.locator('.toast--on').last().boundingBox())!;
   const band = (await page.locator('.dock__band').boundingBox())!;
   expect(t.y + t.height).toBeLessThanOrEqual(band.y);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/scrub-toast-390.png` });

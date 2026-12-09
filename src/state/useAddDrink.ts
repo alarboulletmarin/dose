@@ -3,6 +3,7 @@ import { formatTime } from '@/i18n/format';
 import { drinkName, getBeverage } from '@/data/beverages';
 import { useDose } from './store';
 import { setDraft } from './addDraft';
+import { toast } from '@/toast';
 
 /** Durée du tick accent sur la nouvelle prise. */
 const FRESH_MS = 1600;
@@ -24,8 +25,11 @@ export function useAddDrink() {
     setDraft({ fresh: { drinkId, at: takenAt, key: ++key } });
     clearTimeout(timer);
     timer = setTimeout(() => setDraft({ fresh: null }), FRESH_MS);
-    dose.showToast({
-      text: at === null ? t('toast.added', { drink: name }) : t('toast.addedAt', { drink: name, time: formatTime(at, currentLang()) }),
+    const text = at === null ? t('toast.added', { drink: name }) : t('toast.addedAt', { drink: name, time: formatTime(at, currentLang()) });
+    toast({
+      text,
+      // la même prise de suite : un seul toast « ×n »
+      group: `${drinkId}|${text}`,
       drinkId,
       action: 'undo',
       ms: 5000,

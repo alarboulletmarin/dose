@@ -21,11 +21,8 @@
 
 .explore__line { fill: var(--fg); }
 .explore__add-line { fill: var(--accent); }
-.explore__fresh { fill: var(--accent); animation: explore-fade 1.6s ease-in forwards; }
-
-@keyframes explore-fade {
-  to { opacity: 0; }
-}
+.explore__fresh { fill: var(--accent); transition: opacity 0.28s ease-out 1.2s; }
+.explore__fresh[data-gone] { opacity: 0; }
 
 .explore__bubble {
   position: absolute;

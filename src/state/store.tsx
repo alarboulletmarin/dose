@@ -7,15 +7,6 @@ import { applyTheme } from '@/lib/theme';
 import type { SheetId } from '@/sheets/sheetStack';
 import { stepDay } from './dayModel';
 
-export type ToastState = {
-  key: number;
-  text: string;
-  drinkId?: string;
-  action: 'undo' | 'ok';
-  ms: number;
-  undo?: () => void;
-};
-
 /** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav)… */
 export type SheetArg = string | number | null;
 
@@ -32,7 +23,6 @@ type Ctx = {
   sheets: SheetId[];
   sheetArg: SheetArg;
   sheetOrigin: React.MutableRefObject<HTMLElement | null>;
-  toast: ToastState | null;
   setDay: (day: Date) => void;
   stepDay: (delta: number) => void;
   goToday: () => void;
@@ -46,8 +36,6 @@ type Ctx = {
   pushSheet: (id: SheetId, arg?: SheetArg) => void;
   backSheet: () => void;
   closeSheets: () => void;
-  showToast: (toast: Omit<ToastState, 'key'>) => void;
-  dismissToast: () => void;
 };
 
 const DoseContext = createContext<Ctx | null>(null);
@@ -83,9 +71,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
   const [day, setDay] = useState(() => doseDayOf(Date.now()));
   const [sheets, setSheets] = useState<SheetId[]>([]);
   const [sheetArg, setSheetArg] = useState<SheetArg>(null);
-  const [toast, setToast] = useState<ToastState | null>(null);
   const sheetOrigin = useRef<HTMLElement | null>(null);
-  const toastKey = useRef(0);
   const intakesRef = useRef(intakes);
   const settingsRef = useRef(settings);
 
@@ -143,7 +129,6 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       sheets,
       sheetArg,
       sheetOrigin,
-      toast,
       setDay: (next) => { selectIntake(null); setDay(next); },
       stepDay: (delta) => { selectIntake(null); setDay((d) => stepDay(d, delta, Date.now())); },
       goToday: () => { selectIntake(null); setDay(doseDayOf(Date.now())); },
@@ -186,10 +171,8 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       },
       backSheet: () => setSheets((s) => s.slice(0, -1)),
       closeSheets: () => setSheets([]),
-      showToast: (t) => setToast({ ...t, key: ++toastKey.current }),
-      dismissToast: () => setToast(null),
     }),
-    [selectedIntakeId, ready, persistent, settings, intakes, now, day, sheets, sheetArg, toast, commitIntakes, commitSettings],
+    [selectedIntakeId, ready, persistent, settings, intakes, now, day, sheets, sheetArg, commitIntakes, commitSettings],
   );
 
   return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;

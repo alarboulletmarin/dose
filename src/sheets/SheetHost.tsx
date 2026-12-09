@@ -99,10 +99,11 @@ export function SheetHost({ stack, onBack, onCloseAll, render, layout }: SheetHo
     drag.current = null;
     panel.current?.style.removeProperty('transform');
     panel.current?.style.removeProperty('transition');
+    panel.current?.style.removeProperty('will-change');
   };
 
   const onPointerDown = (e: PointerEvent) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || layout === 'desktop' || !e.isPrimary || e.button !== 0) return;
+    if (layout === 'desktop' || !e.isPrimary || e.button !== 0) return;
     drag.current = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, on: false };
   };
 
@@ -117,10 +118,13 @@ export function SheetHost({ stack, onBack, onCloseAll, render, layout }: SheetHo
       if (!isDrag(dy)) return;
       d.on = true;
       e.currentTarget.setPointerCapture(d.id);
+      // geste direct : pas de transition, will-change le temps du geste seulement
+      if (panel.current) {
+        panel.current.style.transition = 'none';
+        panel.current.style.willChange = 'transform';
+      }
     }
-    if (!panel.current) return;
-    panel.current.style.transition = 'none';
-    panel.current.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    if (panel.current) panel.current.style.transform = `translate3d(0, ${Math.max(0, dy)}px, 0)`;
   };
 
   const onPointerUp = (e: PointerEvent) => {

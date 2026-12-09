@@ -81,9 +81,11 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
     await page.getByRole('button', { name: 'Réglages', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    expect(await page.evaluate(() => Array.from(document.querySelectorAll('*')).every((el) => {
+    // sauf les toasts : en mouvement réduit le fondu reste (DESIGN §5.4)
+    expect(await page.evaluate(() => Array.from(document.querySelectorAll('*')).filter((el) => !el.closest('.toast')).every((el) => {
       const css = getComputedStyle(el);
-      return css.animationName === 'none' && css.transitionDuration.split(',').every((s) => parseFloat(s) === 0);
+      // on garde les fondus d'opacité (décision V4-1) : plus aucun déplacement animé
+      return css.animationName === 'none' && css.transitionProperty.split(',').every((s) => ['opacity', 'visibility'].includes(s.trim()));
     }))).toBe(true);
   });
 });

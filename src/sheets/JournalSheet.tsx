@@ -24,7 +24,7 @@ export function JournalSheet() {
   return <>
     <div className="journal__head">
       <span>{t(selecting ? 'journal.tapToDelete' : 'journal.day')}</span>
-      <button type="button" className="link-button" onClick={() => { setSelecting(!selecting); setSelected([]); }}>{t(selecting ? 'journal.done' : 'journal.select')}</button>
+      <button type="button" className="text-action" onClick={() => { setSelecting(!selecting); setSelected([]); }}>{t(selecting ? 'journal.done' : 'journal.select')}</button>
     </div>
     <Group>
       <div role="group" aria-label={t('journal.day')}>

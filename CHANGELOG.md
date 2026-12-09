@@ -12,6 +12,21 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Amélioré
+
+- Les confirmations s'empilent : touche-les pour les déplier, glisse-les vers le bas pour les fermer, et plusieurs ajouts d'une même boisson se regroupent en un seul message.
+- Dans Modifier, la quantité se règle par 10 mg avec − et +, sans clavier.
+- Une feuille ou un repère que tu glisses suit ton doigt sans à-coups.
+
+### Corrigé
+
+- Le délai d'une confirmation s'arrête tant qu'une feuille la cache.
+- Le pictogramme de la boisson s'affiche bien en haut de Modifier.
+
+### Interne
+
+- Durées et courbes d'animation alignées sur le design, sans animation en boucle.
+
 ## [1.0.0] - AAAA-MM-JJ
 
 ### Première version

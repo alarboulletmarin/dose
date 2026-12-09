@@ -27,7 +27,8 @@ select { font: inherit; color: inherit; }
   *,
   *::before,
   *::after {
-    transition: none !important;
+    /* on coupe les déplacements, on garde les fondus d'opacité */
+    transition-property: opacity, visibility !important;
     animation: none !important;
   }
 }

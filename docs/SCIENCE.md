@@ -153,7 +153,7 @@ Sommeil : dans l'étude de Drake et al. (2013), 400 mg pris **6 h** avant le cou
 **Règles d'affichage des repères** (complètent SPEC.md) :
 
 - Ce sont des **seuils de sécurité, pas des objectifs**. Jamais de barre qui « se remplit vers » 400, jamais de « il te reste X mg », jamais de couleur de réussite.
-- 400 mg n'apparaît que sous forme de mention neutre, « au-delà du repère EFSA ». Jamais de jauge.
+- 400 mg n'apparaît que sous forme de mention neutre, « au-delà du repère EFSA ». Jamais de jauge. Seule exception, le Suivi (SPEC §7 bis) : un trait pointillé « 400 mg, repère EFSA » et la légende « 400 mg et plus » servent de repère de lecture ; ce ne sont ni une barre qui se remplit, ni une couleur.
 - Le résiduel au coucher reste un nombre neutre. Aucun score de sommeil, aucun « mauvais » ou « bon ».
 - Pas de scores inventés (concentration %, qualité du sommeil %) : sans mesure physiologique, ils seraient trompeurs.
 
@@ -206,8 +206,8 @@ Bornes de saisie : 0–500 mg par portion et 1–2000 ml.
 
 **Correspondance avec le prototype v3**, qui utilise des ids courts : `espresso`→`esp`, `double`→`dbl`, `ristretto`→`ris`, `lungo`→`lun`, `filter`→`fil`, `cappuccino`→`cap`, `latte`→`lat`, `decaf`→`dec`, `black-tea`→`noi`, `green-tea`→`ver`, `matcha`→`mat`, `mate`→`mte`, `energy`→`ene`, `energy-large`→`enl`, `cola`→`col`. `americano` n'a pas de pictogramme : on le retire de la v1, ou on lui dessine un pictogramme.
 
-`data/beverages.json` contient pour chaque boisson : `id`, `name: {fr, en}`, `volumeMl`, `mg`, `status`, `sourceId`.
-`data/references.json` contient : `id`, `label`, `url`, `year`.
+`src/data/beverages.ts` contient pour chaque boisson : `id`, `category`, `volumeMl`, `mg`, `status`, `sourceId` (facultatif pour les valeurs « à vérifier »). Les noms affichés viennent de l'i18n (`drink.*`), qui fait foi pour les mots.
+`src/data/references.ts` contient : `id`, `label`, `url`, `year` (facultatif pour une page web sans date).
 
 ## 8. Limites du modèle (à afficher dans « Comprendre › Limites »)
 

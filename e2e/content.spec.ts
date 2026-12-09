@@ -297,7 +297,7 @@ for (const [width, height] of SIZES) {
       await page.reload();
       site.publish();
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()).then(() => {}));
-      const toast = page.locator('.update-prompt--on');
+      const toast = page.locator('.toast--update.toast--on');
       await expect(toast).toContainText('est prête');
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-toast-${width}.png` });
       await expect(toast.locator('b')).toHaveText('dose 1.1');
@@ -305,13 +305,13 @@ for (const [width, height] of SIZES) {
       await toast.getByRole('button', { name: 'Nouveautés' }).click();
       await expect(page.locator('.news__ready')).toContainText('dose 1.1 est prête');
       await expect(page.locator('.news__release')).toContainText(['Prête à installer']);
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-news-${width}.png` });
       await close(page);
       await expect(toast).toBeVisible();
 
       await toast.getByRole('button', { name: 'Plus tard' }).click();
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
       await openSettings(page);
       await expect(row(page, /^Nouveautés/)).toContainText('1.1 prête');
       await expect(page.locator('.settings__dot')).toBeVisible();
@@ -322,7 +322,7 @@ for (const [width, height] of SIZES) {
       await row(page, 'Recharger').click();
       await reloaded;
       await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting))).toBe(false);
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
     } finally {
       site.stop();
     }

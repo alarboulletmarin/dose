@@ -72,7 +72,6 @@
 }
 
 .chart-card__caption-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chart-card__link { min-height: var(--target); flex: none; }
 
 /* la trame garde des cellules carrées : la largeur suit la place, bornée par la hauteur disponible */
 .chart-card__plot {

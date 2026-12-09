@@ -33,7 +33,7 @@ Les pages v3, v2 et v1 sont archivées.
 5. **ABSOLU — Un seul écran.** Aucune route. Tout le reste s'ouvre en **feuille** (mobile, tablette) ou en **boîte de dialogue** (desktop).
 6. **ABSOLU — Zéro scroll** sur l'écran principal, de 320 × 568 au desktop. Seules les feuilles défilent.
 7. **ABSOLU — La couleur ne porte jamais l'information seule.** Passé et projection : densité et trait continu ou pointillé. Sélection : couleur **et** taille, ou trait. Zone au coucher : texte « sous » ou « au-dessus du repère ».
-8. **Un seul accent** (`--accent`) : les actions et « Maintenant ». Rien d'autre.
+8. **Un seul accent** (`--accent`) : les actions, « Maintenant » et la phase en cours de Comprendre (§5.4 bis). Rien d'autre.
 9. Ni ombre, ni flou, ni glassmorphism. Rayons **natifs** (§5.1). Filets de 1 px.
 10. Ni emoji, ni bibliothèque d'icônes. Icônes SVG maison et pictogrammes en pixels (§6).
 11. Tout chiffre de caféine issu du modèle est dit **« estimé »**, ou préfixé « ≈ ».
@@ -145,7 +145,7 @@ Voile : `rgba(13,10,8,.25)` derrière Ajouter et Modifier, pour garder la courbe
 
 ### 2.4 Thèmes
 
-Auto (`prefers-color-scheme`), Clair, Sombre. Le sombre est la référence. Une balise `<meta name="theme-color">` par thème.
+Auto (`prefers-color-scheme`), Clair, Sombre. Le sombre est la référence. Une seule balise `<meta name="theme-color">`, réécrite par script selon le thème actif : des balises par `media` ne suivraient pas un thème forcé dans les Réglages.
 
 ## 3. Typographie
 
@@ -207,7 +207,7 @@ Pour une colonne de hauteur `h`, la cellule de la ligne `r` a l'intensité `(0,0
 
 ### 4.3 Échelle
 
-`yMax = max(200, ceil((pic + 150) / 100) × 100)`. Graduations tous les 100 mg. L'échelle est calculée **sans l'aperçu**, pour que choisir une boisson ne fasse pas sauter le graphique.
+`yMax = max(200, ceil((pic + 150) / 100) × 100)`. Graduations tous les 100 mg ; quand elles seraient trop serrées pour la hauteur du graphique, le pas passe à 200, 500 puis 1 000 mg. L'échelle est calculée **sans l'aperçu**, pour que choisir une boisson ne fasse pas sauter le graphique.
 
 ### 4.4 Ce qui se superpose
 
@@ -242,7 +242,7 @@ Pour une colonne de hauteur `h`, la cellule de la ligne `r` a l'intensité `(0,0
 De haut en bas :
 
 1. **En-tête.**
-   - À gauche : le grain minimal 14 px et `dose · ven. 4 déc.`, avec le titre `Aujourd'hui` en dessous, en 28 px.
+   - À gauche : le grain minimal 14 px et `dose · ven. 4 déc.`, avec le titre `Aujourd'hui` en dessous (taille au §3 : 24 px sur mobile).
    - À droite : jour précédent, jour suivant, **Suivi** (icône à trois barres), Réglages, en ronds de 36 px dans des cibles de 44 px.
 2. **Carte du graphique**, hauteur fixe de 322 px.
    - Ligne de lecture : la valeur en grand, et à droite une pastille. Selon l'état, la pastille affiche :
@@ -250,7 +250,7 @@ De haut en bas :
      - `+ Ajouter à 17h30` en accent, quand une heure est choisie ;
      - deux boutons ronds Modifier et Supprimer, quand une prise est sélectionnée.
    - Légende, à gauche : `Estimation à 14h20, maintenant`, ou pour une prise sélectionnée : pictogramme + `Espresso · 8h00 · 8 mg au coucher`.
-   - Légende, à droite : `Maintenant` ou `Fermer`, en lien souligné.
+   - Légende, à droite : `Maintenant` ou `Fermer`, en pastille « action texte » de 24 px (§5.5).
    - En dessous : le graphique, l'axe des heures, puis une ligne d'aide.
 3. **Rangée Coucher**, carte de 56 px : `Au coucher, 23h00`, zone en texte, `≈ 30 mg`, chevron. Elle ouvre la feuille Coucher.
 4. **Prises** : les 2 dernières prises (pictogramme, nom, heure, mg), plus `Tout voir` avec le nombre du jour.
@@ -265,7 +265,7 @@ De haut en bas :
 
 Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout moment, et la relancer depuis Réglages (« Revoir la prise en main »).
 
-- **Projecteur** : un seul voile `rgba(17,17,15,.66)`, découpé par `clip-path: path(evenodd, écran + zone arrondie)`, et un contour accent de 2 px découpé de la même façon. La zone éclairée reste utilisable, car le découpage laisse passer les touchers ; le voile bloque le reste. Le projecteur glisse d'une zone à l'autre en .28 s, et ne bouge pas si « réduire les animations » est activé.
+- **Projecteur** : un seul voile `rgba(13,10,8,.66)`, découpé par `clip-path: path(evenodd, écran + zone arrondie)`, et un contour accent de 2 px découpé de la même façon. La zone éclairée reste utilisable, car le découpage laisse passer les touchers ; le voile bloque le reste. Le projecteur glisse d'une zone à l'autre en .28 s, et ne bouge pas si « réduire les animations » est activé.
 - **Carte** : fond `--sheet`, filet `--sep`, rayon 16 px, placée au-dessus ou en dessous de la zone.
   - En haut : « Prise en main · 2 sur 5 » (13 px `--muted`) et le lien `Passer`.
   - Titre en 18 px 600, texte en 15 px `--muted`.
@@ -291,7 +291,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   | Feuille | Hauteur |
   |---|---|
   | Ajouter | 396 px |
-  | Modifier | 360 px |
+  | Modifier | 540 px |
   | Journal | 640 px |
   | Coucher, Raccourci | 560 px |
   | Comprendre | 660 px |
@@ -317,7 +317,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   - texte 14 px : « **dose 1.1** est prête », la version en 600 ;
   - pastille `Recharger` de 32 px, inversée (fond `--bg`, texte `--fg`), 13 px 600 ;
   - lien `Nouveautés` 13 px souligné ;
-  - `×` à 70 % d'opacité, dans une cible de 36 × 44 px.
+  - `×` à 70 % d'opacité, dans une cible de 44 × 44 px.
 - **Feuille Suivi** (800 px), ouverte par l'icône de l'en-tête ou par le Journal :
   - un segmenté `Semaine | Mois`, puis la période avec des chevrons ronds (`Cette semaine`, `La semaine dernière`, `Novembre 2026`) ;
   - **semaine** : 7 barres au grain stochastique (§4.2), d'une seule couleur `--past`, plus denses en haut comme la courbe. La barre sélectionnée passe en `--line`, et son jour en gras. La ligne pointillée des 400 mg porte l'étiquette « 400 mg, repère EFSA ». Sous les barres, l'initiale et le numéro du jour ; les jours à venir sont à 45 % ;
@@ -397,6 +397,7 @@ Règles (d'après Emil Kowalski) :
 - `ease-out` pour entrer et sortir, la courbe `cubic-bezier(.32,.72,0,1)` pour ce qui glisse. Jamais `ease-in`, jamais depuis `scale(0)`.
 - Rien n'est animé pendant un geste direct (doigt, flèches du clavier) : l'élément colle au doigt.
 - L'action la plus fréquente est la moins animée.
+- **Exceptions** : les animations image par image (morphing de la courbe, frisson, pixels qui volent, schéma de Comprendre) écrivent l'attribut `d` de leurs `<path>` dans une boucle `requestAnimationFrame` ; c'est le seul cas où l'on anime autre chose que `transform`, `opacity` et `clip-path`. L'écran de lancement, joué une fois et jamais interrompu, peut suivre une chronologie (`@keyframes` ou Web Animations).
 
 | Mouvement | Valeur |
 |---|---|
@@ -418,7 +419,7 @@ Règles (d'après Emil Kowalski) :
 
 **Ce qui ne bouge jamais au repos** : le panache du dock, la tête de lecture, le logo d'en-tête, la courbe. Un mouvement continu en bordure d'écran attire l'œil en permanence ; dose ne fait pas ça.
 
-`prefers-reduced-motion: reduce` coupe toutes les transitions. La courbe saute alors directement à sa valeur, sans vol de pixels ni frisson.
+`prefers-reduced-motion: reduce` coupe tous les déplacements (transform, clip-path, vol, frisson, schéma animé) ; les fondus d'opacité restent. La courbe saute alors directement à sa valeur, sans vol de pixels ni frisson.
 
 ### 8.1 Écran de lancement
 

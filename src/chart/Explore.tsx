@@ -1,5 +1,5 @@
 // Ce qui se superpose au graphique (DESIGN §4.4) : heure choisie, heure d'ajout, dépôt, nouvelle prise.
-import { useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Pictogram } from '@/brand/Pictogram';
 import { STEP_MS, snap, type Bounds } from './pick';
@@ -35,10 +35,22 @@ export function ExploreMarks({ cols, rows, values, yMax, from, to, exploreAt, ad
       {explore && <path className="explore__line" d={explore} />}
       {add && <path className="explore__add-line" d={add} />}
       {fresh && inside(fresh.at) && (
-        <path key={fresh.key} className="explore__fresh" d={`M${Math.floor(col(fresh.at)) - 0.4} ${rows + 0.6}h1.6v2.4h-1.6z`} />
+        <FreshTick key={fresh.key} d={`M${Math.floor(col(fresh.at)) - 0.4} ${rows + 0.6}h1.6v2.4h-1.6z`} />
       )}
     </>
   );
+}
+
+/** Tick de nouvelle prise : fondu en transition CSS, déclenché après le montage. */
+function FreshTick({ d }: { d: string }) {
+  const ref = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.getBoundingClientRect(); // fige l'état de départ avant le fondu
+    el.setAttribute('data-gone', '');
+  }, []);
+  return <path ref={ref} className="explore__fresh" d={d} />;
 }
 
 /** Bulle au-dessus du graphique ; elle glisse avec l'heure sans jamais déborder. */
@@ -108,7 +120,7 @@ export function Scrubber({ bounds, value, label, valueText, onPick, onDeselect }
 /** Le pictogramme suit le doigt, au-dessus de tout (feuille comprise). */
 export function DragFollower({ drinkId, x, y }: { drinkId: string; x: number; y: number }) {
   return createPortal(
-    <div className="explore__follower" aria-hidden="true" style={{ transform: `translate(${x}px, ${y}px)` }}>
+    <div className="explore__follower" aria-hidden="true" style={{ transform: `translate3d(${x}px, ${y}px, 0)` }}>
       <span>
         <Pictogram id={drinkId} size={24} />
       </span>

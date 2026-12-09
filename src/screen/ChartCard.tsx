@@ -4,7 +4,7 @@ import { formatMg, formatTime } from '@/i18n/format';
 import { DitherChart, FOOT_ROWS } from '@/chart/DitherChart';
 import { Axis } from '@/chart/Axis';
 import { yMax } from '@/chart/dither';
-import { useAnimatedValues } from '@/chart/useAnimatedValues';
+import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
 import { Info, Plus, Pencil, Trash } from '@/ui/icons';
 import { Bubble, DragFollower, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
@@ -20,6 +20,7 @@ import { Marks } from '@/chart/Marks';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import './ChartCard.css';
 import { useLayout } from '@/ui/useLayout';
+import { dismissAll } from '@/toast';
 
 const TREND: Record<Trend, { key: string; glyph: string }> = {
   rising: { key: 'read.trend.up', glyph: '▲' },
@@ -60,7 +61,19 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
   const desktop = useLayout() === 'desktop';
   const adding = dose.sheets.at(-1) === 'add' || (desktop && dose.sheets.length === 0 && drinkId !== null);
 
-  const [read] = useAnimatedValues([picked === null ? model.readMg : amountAt(intakes, picked, params)], picked === null ? 450 : 0);
+  // le chiffre suit la courbe par la même boucle : le nœud texte est écrit par ref, sans rendu
+  const mgNode = useRef<HTMLSpanElement>(null);
+  const prefix = useRef('');
+  const write = (v: number) => {
+    if (mgNode.current) mgNode.current.textContent = prefix.current + formatMg(v);
+  };
+  const read = useAnimatedValues([picked === null ? model.readMg : amountAt(intakes, picked, params)], (v) => write(v[0] ?? 0), { ms: picked === null ? MORPH_MS : 0 });
+  // le préfixe « ≈ » (prise sélectionnée) change sans animation
+  const approx = Boolean(selected);
+  useLayoutEffect(() => {
+    prefix.current = approx ? '≈ ' : '';
+    write(read.current[0] ?? 0);
+  }, [approx, read]);
   const trend = TREND[model.trend];
   const readTime = formatTime(model.readAt, lang);
   const caption =
@@ -104,7 +117,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
     <section className="chart-card card" aria-label={t('chart.label', { summary: '' }).trim()}>
       <div className="chart-card__read">
         <p className="chart-card__value">
-          <span className="chart-card__mg">{selected ? `≈ ${formatMg(read ?? 0)}` : formatMg(read ?? 0)}</span>
+          <span className="chart-card__mg" ref={mgNode}></span>
           <span className="chart-card__unit">{t('read.unit')}</span>
         </p>
         {selected && selectedParams ? (
@@ -130,7 +143,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
       <div className="chart-card__caption">
         <span className="chart-card__caption-text">{selected && <Pictogram id={selected.drinkId} size={14} />}<span>{caption}</span></span>
         {(selected || !model.isToday || picked !== null) && (
-          <button type="button" className="link-button chart-card__link" data-mark-actions onClick={selected ? () => dose.selectIntake(null) : onNow}>
+          <button type="button" className="text-action text-action--small" data-mark-actions onClick={selected ? () => dose.selectIntake(null) : onNow}>
             {t(selected ? 'read.close' : 'read.now')}
           </button>
         )}
@@ -169,7 +182,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
               onDeselect={selected ? () => dose.selectIntake(null) : undefined}
               onPick={(time) => {
                 dose.selectIntake(null);
-                dose.dismissToast();
+                dismissAll();
                 setDraft({ at: time });
               }}
             />

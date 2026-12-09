@@ -18,6 +18,7 @@ import { useLayout } from '@/ui/useLayout';
 import './Card.css';
 import '@/ui/RoundButton.css';
 import './Screen.css';
+import { dismissAll } from '@/toast';
 
 function useWidth() {
   const [w, setW] = useState(() => window.innerWidth);
@@ -83,7 +84,7 @@ export function Screen() {
   };
   const openAdd = () => {
     if (getDraft().at === null) dose.goToday();
-    dose.dismissToast();
+    dismissAll();
     if (desktop) document.querySelector<HTMLElement>('.add-panel .add__cat')?.focus();
     else dose.openSheet('add');
   };

@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/changelog.ts && tsc -b && vite build && node scripts/changelog.ts --sw",
+    "build": "node scripts/generate-icons.ts --check && node scripts/changelog.ts && tsc -b && vite build && node scripts/changelog.ts --sw",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",

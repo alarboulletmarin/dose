@@ -1,6 +1,6 @@
 # SPEC.md — dose
 
-Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'apparence), **SCIENCE.md** (les calculs) et **i18n/** (tous les textes). En cas de conflit, SCIENCE.md tranche les chiffres, DESIGN.md le visuel, et le prototype du canevas (page v3 · Natif) le comportement.
+Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'apparence), **SCIENCE.md** (les calculs) et **i18n/** (tous les textes). En cas de conflit, SCIENCE.md tranche les chiffres, DESIGN.md le visuel, et cette spec le comportement. Le prototype du canevas (page v4 · Mona Sans, ambre poussé) ne départage que si les docs se taisent.
 
 > Une chose, bien faite : rendre visible la caféine dans l'organisme.
 
@@ -86,7 +86,7 @@ Voir DESIGN.md §5.2. Un seul écran, sans scroll. Il comprend :
 - l'en-tête, avec le bouton Suivi ;
 - la carte du graphique, avec la tête de lecture « Maintenant » (colonne de pixels accent et étiquette) à l'heure actuelle ;
 - la rangée Coucher ;
-- les 2 dernières prises ;
+- les dernières prises : 2 en 390 × 844, de 1 à 4 selon la hauteur sur mobile, 2 sur tablette et desktop ;
 - le dock.
 
 Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
@@ -304,7 +304,7 @@ Les champs non remplis sont marqués `à compléter` dans le prototype, et **doi
 - Nombres : `Intl.NumberFormat`. Virgule décimale en français (`3,5 h`), point en anglais.
 - Option Auto : `navigator.language` commence par `fr` → français, sinon anglais.
 - Test : les deux fichiers ont les mêmes clés et les mêmes paramètres.
-- Le prototype est **en français seulement** : il n'applique pas le réglage de langue. Le catalogue `i18n/` contient les 305 chaînes en FR et en EN, dont les mentions légales, Ko-fi, l'export et l'import, la mise à jour et les sources.
+- Le prototype est **en français seulement** : il n'applique pas le réglage de langue. Le catalogue `i18n/` contient les 309 chaînes en FR et en EN, dont les mentions légales, Ko-fi, l'export et l'import, la mise à jour et les sources.
 
 ## 13. Responsive
 

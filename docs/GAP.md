@@ -19,13 +19,15 @@ Aucun seuil de couverture n'est configuré : le « testé à 100 % » de CLAUDE.
 
 ## Résumé par état
 
+État après V4-1 (au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
+
 | Tranche | Lignes | fait | partiel | absent | différent | bug |
 |---|---|---|---|---|---|---|
-| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 220 | 44 | 41 | 22 | 1 |
-| SPEC §5 à §8 | 147 | 95 | 13 | 30 | 9 | 0 |
-| SPEC §4, §9 à §14 | 244 | 185 | 27 | 21 | 9 | 2 |
-| DESIGN §0 à §8 | 254 | 105 | 30 | 69 | 48 | 2 |
-| **Total** | **973** | **605** | **114** | **161** | **88** | **5** |
+| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 242 | 41 | 36 | 9 | 0 |
+| SPEC §5 à §8 | 147 | 106 | 10 | 30 | 1 | 0 |
+| SPEC §4, §9 à §14 | 248 | 209 | 25 | 12 | 2 | 0 |
+| DESIGN §0 à §8 | 254 | 134 | 25 | 62 | 33 | 0 |
+| **Total** | **977** | **691** | **101** | **140** | **45** | **0** |
 
 Une même exigence peut apparaître dans deux tranches (par exemple la pile de toasts, dans SPEC §9.1, §15 et DESIGN §5.4) : chaque source est auditée à part.
 
@@ -47,6 +49,68 @@ Lecture : le socle v3 tient (moteur, feuilles, pile, historique, ajout, glisser-
 | 10 | **Mention neutre EFSA absente** au-delà de 200 mg par prise ou de 400 mg par jour. | SPEC §9 ; SCIENCE §5 | absent | aucun traitement : `rg 'au-delà' src --glob '*.tsx'` : 0 résultat | V4-2 |
 
 Juste après ces dix : la cible « Plus tard » du toast de mise à jour fait 36 px de large (`UpdatePrompt.css:57`) ; des phrases sont assemblées (`≈` + valeur + unité dans `format.ts:34`, `Dock.tsx:91`) ; le minuteur d'appui long du dock n'est pas nettoyé au démontage (`Dock.tsx:67`) ; il n'y a aucune mesure Lighthouse ; le test de zéro scroll lit `.dock` sans garde en desktop (`e2e/screen.spec.ts:99-121`).
+
+## Journal des étapes
+
+### V4-1 — Corrections (2026-12-09)
+
+Fait :
+- **Toasts** : store observable hors React et un seul `<Toaster />` (la mise à jour y est fondue), clé = id, pile de 3, « ×n » pour une même boisson, Annuler par toast, dépliage au toucher, au survol et au clavier, glisser vers le bas pour fermer, minuteurs en pause (pile dépliée, toucher, feuille, onglet caché), placement et mouvement de DESIGN §5.4, × de 44 × 44.
+- **Mouvement** : valeurs de DESIGN §8 (courbe 350 ms, appui .97 en .12 s, segmenté .24 s, voile .30 / .24 s `ease-out`), plus de transition de hauteur sur les feuilles, plus de `@keyframes` ni d'`ease-in` hors du lancement ; le mouvement réduit garde les fondus.
+- **Gestes et graphique** : feuille, repère et boisson suivent le doigt en `translate3d` par ref ; le morphing et le chiffre sont écrits par ref dans une boucle rAF, sans rendu React par image ; l'état d'un repère déplacé ne change qu'au pas de 15 min (pour que la courbe suive).
+- **Modifier** : quantité par − / + 10 mg, de 5 à 500, sans clavier.
+- **Actions texte** : pastilles `.text-action` (Maintenant, Fermer, Comprendre, Sélectionner, Ko-fi) ; le lien souligné est réservé aux vrais liens.
+- **Divers** : pictogramme de Modifier rendu plein (défaut trouvé au rendu), `CSS.escape` sur les ids de prise, minuteur d'appui long nettoyé, build qui vérifie les icônes.
+- **Docs** : contradictions tranchées (voir plus haut), SPEC, DESIGN et SCIENCE corrigés.
+
+Vérifié : `pnpm test` 286 tests, `pnpm lint`, `pnpm build`, `pnpm e2e` 113 tests ; captures en 390 × 844 (sombre et clair) et 320 × 568 regardées : pile repliée et dépliée, « ×3 », légende en pastilles, Modifier.
+
+Reste en `différent` ou `bug` (45 lignes) : ce sont des lignes d'étapes suivantes.
+- v4 — La tête de lecture est une colonne de pixels accent (SPEC §15)
+- v4 — Mona Sans variable est auto-hébergée (SPEC §15)
+- v4 — Les tailles suivent DESIGN §3 (SPEC §15)
+- v4 — Tokens sombres de DESIGN §2.2 (SPEC §15)
+- v4 — Tokens clairs de DESIGN §2.2 (SPEC §15)
+- v4 — Le suivi utilise le grain stochastique (SPEC §15)
+- v4 — Aucun damier régulier dans le graphique (SPEC §15)
+- v4 — Les moyennes du suivi sont recalculées par le moteur (SPEC §15)
+- Le grain de lancement se défait et rejoint la courbe (SPEC §15)
+- « · maintenant » dans le titre de la phase courante — v4 (SPEC §7)
+- v4 — Crédit Mona Sans de GitHub (SPEC §11)
+- Clés v3 hors catalogue v4 encore utilisées (14) (SPEC §12, i18n)
+- v4 `--bg` `#0D0A08` / `#F7EEDC` (DESIGN §2.2)
+- v4 `--s1` `#1A1410` / `#EEE1C6` (DESIGN §2.2)
+- v4 `--s2` `#2A211A` / `#E3D2B2` (DESIGN §2.2)
+- v4 `--sheet` `#1A1410` / `#F7EEDC` (DESIGN §2.2)
+- v4 `--sep` `#3A2E24` / `#D2BF9C` (DESIGN §2.2)
+- v4 `--grabber` `#55463A` / `#B7A27E` (DESIGN §2.2)
+- v4 `--fg` `#F8EEDB` / `#120D09` (DESIGN §2.2)
+- v4 `--muted` `#B8A88D` / `#54473A` (DESIGN §2.2)
+- v4 `--grid` `#3A2E24` / `#D2BF9C` (DESIGN §2.2)
+- v4 `--past` `#F7A928` / `#B4560E` (DESIGN §2.2)
+- v4 `--fut` `#B9661C` / `#C77A33` (DESIGN §2.2)
+- v4 `--line` `#FFD68A` / `#120D09` (DESIGN §2.2)
+- v4 `--ghost` `#F8EEDB` / `#120D09` (DESIGN §2.2)
+- v4 `--accent` `#F7A928` / `#9B4A0C` (DESIGN §2.2)
+- v4 `--on-accent` `#0D0A08` / `#F7EEDC` (DESIGN §2.2)
+- v4 `--seg-on` `#3A2E24` / `#F7EEDC` (DESIGN §2.2)
+- Voile `rgba(13,10,8,.25)` derrière Ajouter et Modifier (DESIGN §2.2)
+- Voile `rgba(13,10,8,.55)` derrière les autres feuilles (DESIGN §2.2)
+- `THEME_COLOR` aux valeurs v4 (`#0D0A08` / `#F7EEDC`) (DESIGN §2.4)
+- Préchargement de la police ((vite))
+- v4 Valeur principale : 50 px mobile, 66 / 76 px tablette / desktop (DESIGN §3)
+- v4 Valeur principale : −0,025em, `line-height: .92`, graisse 760 (DESIGN §3)
+- Wordmark en-tête 20 px, 125, 760, −0,02em (DESIGN §3)
+- Wordmark lancement 44 px (DESIGN §3, §8.1)
+- Titre d'écran 24 px mobile, 30 px tablette / desktop, graisse 620, −0,015em (DESIGN §3)
+- v4 Tête de lecture : colonne `--accent` d'une cellule, pixel 0,8, toutes les lignes, aujourd'hui seulement (DESIGN §4.4)
+- Titre `Aujourd'hui` sous la date, 28 px (DESIGN §5.2)
+- v4 Dock : filet de pixels en bord haut (pixel `--fut` 2 × 2 px tous les 6 px, `background-image` SVG) (DESIGN §5.2)
+- Hauteur 540 px (contre 360 en §5.3) (DESIGN §5.4)
+- v4 Colonne de barres de pixels 22 px (remplace les pastilles numérotées) (DESIGN §5.4 bis)
+- v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) (DESIGN §8.1)
+- 1 520–1 940 ms : fond espresso s'efface (DESIGN §8.1)
+- 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms (DESIGN §8.1)
 
 ## Contradictions des docs : à trancher
 
@@ -100,13 +164,13 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Un double à 16:00 donne 77 mg au coucher | SPEC §15 | fait | src/engine/series.test.ts:21,30,32 |  |
 | Un toucher sur un raccourci ajoute une prise | SPEC §15 | fait | src/screen/Dock.tsx:84-86 ; src/state/useAddDrink.ts:21 |  |
 | Un ajout reste annulable 5 s | SPEC §15 | fait | src/state/useAddDrink.ts:31-34 ; e2e/screen.spec.ts:29,42 |  |
-| Dix ajouts rapides de la même boisson produisent un toast ×10 | SPEC §15 | absent | src/state/useAddDrink.ts:27-35 crée un toast par ajout ; src/state/store.tsx:189 remplace le toast ; recherche rg '×10' src : aucun résultat | Regrouper les ajouts consécutifs de la même boisson. |
-| Annuler le toast ×10 supprime les dix prises | SPEC §15 | absent | src/state/useAddDrink.ts:33 ne conserve que created.id | Conserver et annuler tous les identifiants du groupe. |
-| Trois ajouts rapides empilent trois toasts | SPEC §15 | différent | src/screen/Toast.tsx:8-10 ; src/state/store.tsx:189 : toast unique | Implémenter la pile de trois toasts visibles. |
-| La pile de toasts se déplie | SPEC §15 | absent | src/screen/Toast.tsx:27-48 : un seul bloc sans commande de dépliage | Ajouter le dépliage de la pile. |
-| Annuler chaque toast ne retire que les prises de ce toast | SPEC §15 | partiel | src/state/useAddDrink.ts:32-34 : annulation ciblée, mais toast précédent remplacé | Garder les annulations indépendantes dans la pile. |
-| Un glissement vers le bas ferme un toast | SPEC §15 | absent | src/screen/Toast.tsx:27-48 : aucun gestionnaire de glissement | Ajouter le geste de fermeture. |
-| Les minuteurs sont suspendus quand la pile est dépliée | SPEC §15 | absent | src/screen/Toast.tsx:16-20 : délai inconditionnel | Suspendre et reprendre chaque délai selon l’état de la pile. |
+| Dix ajouts rapides de la même boisson produisent un toast ×10 | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Annuler le toast ×10 supprime les dix prises | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Trois ajouts rapides empilent trois toasts | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| La pile de toasts se déplie | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Annuler chaque toast ne retire que les prises de ce toast | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Un glissement vers le bas ferme un toast | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Les minuteurs sont suspendus quand la pile est dépliée | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | L’heure choisie reste visible pendant tout l’ajout | SPEC §15 | fait | src/screen/Dock.tsx:36-43 ; src/screen/ChartCard.tsx:177-180 ; e2e/add.spec.ts:70 |  |
 | v4 — La tête de lecture est positionnée à maintenant | SPEC §15 | fait | src/state/dayModel.ts:53 ; src/chart/DitherChart.tsx:56 |  |
 | v4 — La tête de lecture est une colonne de pixels accent | SPEC §15 | différent | src/chart/DitherChart.tsx:56 : rectangle continu ; src/chart/DitherChart.css:10 : var(--fg) | Dessiner la colonne de pixels avec --accent. |
@@ -152,7 +216,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 — Le préréglage remplace la boisson | SPEC §15 | absent | src/sheets/EditSheet.tsx:25,31-33 ne change jamais drinkId | Remplacer drinkId lors du choix. |
 | v4 — Le préréglage remplace le nom | SPEC §15 | absent | src/sheets/EditSheet.tsx:25,31-33 ne change jamais name | Copier le nom traduit du préréglage. |
 | v4 — Le préréglage remplace la dose | SPEC §15 | absent | src/sheets/EditSheet.tsx:23-25 : saisie manuelle seulement | Copier les mg du préréglage. |
-| v4 — La quantité se règle par pas de 10 mg | SPEC §15 | différent | src/sheets/EditSheet.tsx:23 : input step=5 | Fournir les commandes de quantité par 10 mg. |
+| v4 — La quantité se règle par pas de 10 mg | SPEC §15 | fait | `EditSheet.tsx` ; `e2e/intakes.spec.ts` |  |
 | Le grain de lancement se défait et rejoint la courbe | SPEC §15 | différent | src/screen/Launch.tsx:29-31 ; src/screen/Launch.css:16 : pixels arrivent vers le logo | Inverser le mouvement et cibler la courbe. |
 | L’app entre par blocs pendant le lancement | SPEC §15 | absent | src/screen/Launch.css:18-19 : fondu global du voile | Animer l’entrée des blocs de l’app. |
 | Le lancement dure au plus 2,5 s | SPEC §15 | partiel | src/screen/Launch.tsx:18-21 : 2490 ms, mais !ready prolonge le voile | Vérifier et borner la durée dans les scénarios de chargement lent. |
@@ -161,7 +225,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Le glisser-déposer fonctionne au doigt sur Android | SPEC §15 | partiel | src/screen/Dock.tsx:58-81 ; playwright.config.ts:9 : aucun appareil Android | Vérifier les gestes sur Android réel. |
 | Une prise se sélectionne sans clavier | SPEC §15 | fait | e2e/intakes.spec.ts:34 : sélection au toucher |  |
 | Une prise se déplace sans clavier | SPEC §15 | fait | e2e/intakes.spec.ts:60 : déplacement par glissement |  |
-| Une prise se modifie sans clavier | SPEC §15 | partiel | src/screen/ChartCard.tsx:112 ; src/sheets/EditSheet.tsx:23,31-33 : heure par boutons mais mg par input | Ajouter les boutons de quantité par 10 mg. |
+| Une prise se modifie sans clavier | SPEC §15 | fait | `EditSheet.tsx` (− / +), heure par pas ; `e2e/intakes.spec.ts` |  |
 | Une prise se supprime sans clavier | SPEC §15 | fait | src/screen/ChartCard.tsx:113 ; src/sheets/EditSheet.tsx:38 ; e2e/intakes.spec.ts:115-137 |  |
 | Les feuilles se ferment en glissant | SPEC §15 | partiel | src/sheets/SheetHost.tsx:104-136 ; e2e/sheets.spec.ts:56 ; ligne 105 désactive aussi le geste en mouvement réduit | Conserver le geste direct en mouvement réduit et vérifier sur téléphone. |
 | Retour ramène à la feuille précédente | SPEC §15 | fait | src/sheets/SheetHost.tsx:163-168 ; e2e/content.spec.ts:68 |  |
@@ -243,15 +307,15 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 — Le vol des pixels vit dans son propre composant | CLAUDE code | absent | src/screen/Dock.tsx:84-95 ; rg -i 'flight\\|pixelFlight' src : aucun résultat | Isoler l’animation de vol dans un composant. |
 | v4 — Le frisson vit dans son propre composant | CLAUDE code | absent | rg 'frisson\\|noise' src --glob '!*.json' : aucun résultat | Isoler l’animation de frisson dans un composant. |
 | v4 — Le schéma animé vit dans son propre composant | CLAUDE code | absent | src/sheets/LearnSheet.tsx:32-68 : aucun schéma | Isoler le schéma animé. |
-| Les animations image par image écrivent un attribut d | CLAUDE code | différent | src/chart/useAnimatedValues.ts:23-28 appelle setShown ; src/chart/DitherChart.tsx:25,51-55 reconstruit les paths par React | Écrire le chemin SVG via ref dans les composants animés v4. |
-| Les animations ne rendent pas l’écran entier à chaque image | CLAUDE code | partiel | src/screen/ChartCard.tsx:63 anime read avec état local ; src/chart/DitherChart.tsx:25-28 anime le graphique localement | Isoler aussi la valeur principale pour éviter de rendre ChartCard à chaque image. |
+| Les animations image par image écrivent un attribut d | CLAUDE code | fait | `DitherChart.tsx` (rAF, attribut `d` par ref) ; `e2e/intakes.spec.ts` « 0 mutation de d dans un même pas » |  |
+| Les animations ne rendent pas l’écran entier à chaque image | CLAUDE code | fait | `DitherChart.tsx`, `ChartCard.tsx` : écriture par ref, aucun rendu React par image |  |
 | Chaque requestAnimationFrame est nettoyé | CLAUDE code | fait | src/chart/useAnimatedValues.ts:23-31 : cancelAnimationFrame au nettoyage |  |
-| Chaque minuteur est nettoyé | CLAUDE code | bug | src/screen/Dock.tsx:26-32,67-72 : pas d’effet de démontage ; src/state/useAddDrink.ts:10,25-26 : minuteur au niveau module | Nettoyer les délais à la destruction du propriétaire du geste ou de l’animation. |
+| Chaque minuteur est nettoyé | CLAUDE code | fait | `Dock.tsx` : minuteur d’appui long nettoyé au démontage ; toasts : minuteurs du store, pauses levées au démontage (`Toaster.tsx`) |  |
 | Chaque écouteur est nettoyé | CLAUDE code | fait | src/sheets/SheetHost.tsx:94-95 ; src/sheets/useSheetHistory.ts:54-55 |  |
 | Les composants restent petits | CLAUDE code | partiel | src/screen/ChartCard.tsx:34-196 et src/sheets/SheetHost.tsx:30-195 regroupent plusieurs responsabilités ; critère sans seuil chiffré | Garder les nouveaux effets v4 isolés sans refonte hors périmètre. |
 | Un fichier CSS par composant | CLAUDE code | partiel | src/screen/ChartCard.tsx:21 ; src/screen/Dock.tsx:8 ; src/ui/icons.tsx sans CSS dédié ; plusieurs exports dans Group.tsx | Clarifier la granularité attendue pour les composants utilitaires partageant un CSS. |
 | Tokens centralisés dans src/styles/tokens.css | CLAUDE code | fait | src/styles/tokens.css:2-68 ; src/styles/base.css:9-13 |  |
-| Les animations suivent les valeurs de DESIGN §8 | CLAUDE code | différent | src/styles/tokens.css:61-67 : courbe 450 ms, appui .14 s/.95, segmenté .26 s ; DESIGN §8 : 350 ms, .12 s/.97, .24 s | Aligner les durées, courbes et échelles v4. |
+| Les animations suivent les valeurs de DESIGN §8 | CLAUDE code | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` |  |
 | CHANGELOG est mis à jour à chaque version | CLAUDE code | partiel | CHANGELOG.md:13-25 : Unreleased vide, version 1.0.0 sans date réelle ; package.json : 1.0.0 | Renseigner la version publiée et ses changements au moment de la release. |
 | Nouveau s’affiche dans Nouveautés | CLAUDE code | fait | scripts/changelog.ts:14 ; src/sheets/NewsSheet.tsx:11,57-67 |  |
 | Amélioré s’affiche dans Nouveautés | CLAUDE code | fait | scripts/changelog.ts:16 ; src/sheets/NewsSheet.tsx:11,57-67 |  |
@@ -265,7 +329,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | pnpm lint lance ESLint | CLAUDE commandes | fait | package.json:13 |  |
 | pnpm lint lance les greps interdits | CLAUDE commandes | fait | package.json:13 ; scripts/check-forbidden.ts:31-37 |  |
 | pnpm build produit une PWA | CLAUDE commandes | fait | package.json:9 ; vite.config.ts:14-42 |  |
-| pnpm build génère les icônes depuis bean.ts | CLAUDE commandes | différent | package.json:9 n’appelle pas generate-icons ; scripts/generate-icons.ts:8,55-58 existe séparément | Ajouter `check:icons` (ou la génération) au build ou à la CI. |
+| pnpm build génère les icônes depuis bean.ts | CLAUDE commandes | fait | `package.json` build : `generate-icons.ts --check` |  |
 | Le grep détecte gradient | CLAUDE règles ; scripts/check-forbidden.ts | fait | scripts/check-forbidden.ts:9 ; scripts/check-forbidden.test.ts:6 |  |
 | Le grep détecte les ombres box/text/drop | CLAUDE règles ; scripts/check-forbidden.ts | fait | scripts/check-forbidden.ts:10 |  |
 | Le grep détecte blur et backdrop-filter | CLAUDE règles ; scripts/check-forbidden.ts | fait | scripts/check-forbidden.ts:11 |  |
@@ -401,28 +465,28 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Boissons personnalisées réservées à v1.1 | SCIENCE §7 | fait | src/data/beverages.ts:7-10 : catalogue fermé ; src/sheets/EditSheet.tsx:19-39 sans création de boisson |  |
 | L’app rappelle la variabilité réelle du café | SCIENCE §7 | partiel | src/sheets/LearnSheet.tsx:60-63 affiche sources.limit1..4 (src/i18n/fr.json:194-197) ; rg '45 mg\\|100 mg.*espresso\\|mouture\\|extraction' src/i18n : aucun résultat | Ajouter le rappel explicite des teneurs variables et de l’écart EFSA/USDA. |
 | Correspondance des identifiants courts avec le prototype | SCIENCE §7 | fait | src/data/beverages.ts:7-10,32-46 ; src/data/data.test.ts:9-16 |  |
-| Catalogue stocké dans data/beverages.json | SCIENCE §7 | différent | src/data/beverages.ts:31 ; rg --files src/data : beverages.ts, pas beverages.json | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
+| Catalogue stocké dans data/beverages.json | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
 | Chaque boisson porte id, volumeMl, mg, status | SCIENCE §7 | fait | src/data/beverages.ts:12-18,28 |  |
-| Chaque boisson porte name.fr et name.en | SCIENCE §7 | différent | src/data/beverages.ts:12-19,54-55 ; src/data/data.test.ts:14-15 : noms dans i18n | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
+| Chaque boisson porte name.fr et name.en | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
 | Chaque boisson possède sourceId | SCIENCE §7 | partiel | src/data/beverages.ts:18 : facultatif ; lignes 35-39,42-43 sans source | Renseigner les sources manquantes ou préciser leur caractère facultatif pour les estimations. |
-| Références stockées dans data/references.json | SCIENCE §7 | différent | src/data/references.ts:5 ; rg --files src/data : references.ts, pas references.json | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
+| Références stockées dans data/references.json | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
 | Chaque référence possède id, label, url | SCIENCE §7 | fait | src/data/references.ts:3,7-9 ; src/data/data.test.ts:43-46 |  |
 | Chaque référence possède year | SCIENCE §7 | partiel | src/data/references.ts:3 : year facultatif ; lignes 13-16 et 24-26 sans année | Préciser le caractère facultatif des années de pages web ou compléter les données. |
-| Noms FR/EN du catalogue : Espresso | SCIENCE §7 | fait | src/i18n/fr.json:289 ; src/i18n/en.json:289 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Double espresso | SCIENCE §7 | fait | src/i18n/fr.json:290 ; src/i18n/en.json:290 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Café filtre / Filter coffee | SCIENCE §7 | différent | src/i18n/fr.json:292 ; src/i18n/en.json:292 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Cappuccino | SCIENCE §7 | fait | src/i18n/fr.json:293 ; src/i18n/en.json:293 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Lungo | SCIENCE §7 | fait | src/i18n/fr.json:294 ; src/i18n/en.json:294 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Ristretto | SCIENCE §7 | fait | src/i18n/fr.json:295 ; src/i18n/en.json:295 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Latte | SCIENCE §7 | fait | src/i18n/fr.json:296 ; src/i18n/en.json:296 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Décaféiné / Decaf | SCIENCE §7 | différent | src/i18n/fr.json:297 ; src/i18n/en.json:297 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Thé noir / Black tea | SCIENCE §7 | fait | src/i18n/fr.json:298 ; src/i18n/en.json:298 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Thé vert / Green tea | SCIENCE §7 | fait | src/i18n/fr.json:299 ; src/i18n/en.json:299 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Matcha | SCIENCE §7 | fait | src/i18n/fr.json:300 ; src/i18n/en.json:300 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Maté | SCIENCE §7 | fait | src/i18n/fr.json:301 ; src/i18n/en.json:301 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Energy drink (canette) | SCIENCE §7 | différent | src/i18n/fr.json:302 ; src/i18n/en.json:302 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Energy drink (grande canette) | SCIENCE §7 | différent | src/i18n/fr.json:303 ; src/i18n/en.json:303 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
-| Noms FR/EN du catalogue : Cola (canette) | SCIENCE §7 | différent | src/i18n/fr.json:304 ; src/i18n/en.json:304 | Doc : aligner SCIENCE §7 sur le code (catalogue TS, noms dans i18n). Pas de changement de code proposé. |
+| Noms FR/EN du catalogue : Espresso | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Double espresso | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Café filtre / Filter coffee | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Cappuccino | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Lungo | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Ristretto | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Latte | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Décaféiné / Decaf | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Thé noir / Black tea | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Thé vert / Green tea | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Matcha | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Maté | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Energy drink (canette) | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Energy drink (grande canette) | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
+| Noms FR/EN du catalogue : Cola (canette) | SCIENCE §7 | fait | SCIENCE §7 corrigée : catalogue TS, noms dans l’i18n, qui fait foi |  |
 
 ### SPEC §5 à §8 (écran, interactions, Comprendre, Suivi, feuilles)
 
@@ -434,7 +498,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Carte du graphique | SPEC §5 | fait | `src/screen/ChartCard.tsx:232-323` |  |
 | Tête de lecture « Maintenant » : colonne de pixels accent + étiquette — v4 | SPEC §5 | partiel | Colonne : `DitherChart.tsx:56` (`dither-chart__now`, rectangle plein 0,4 de large). `rg 'now' src/i18n/fr.json` : pas d'étiquette portée sur le graphique | Passer la colonne en pixels (noise/dither) et ajouter l'étiquette « Maintenant » (DESIGN §5.2). |
 | Rangée Coucher | SPEC §5 | fait | `src/screen/BedRow.tsx`, `Screen.tsx:113` |  |
-| 2 dernières prises (nombre variable selon la hauteur sur mobile) | SPEC §5 | différent | `Screen.tsx:33-36` : 1 à 4 lignes selon la hauteur, 2 dès 640 px | Décision attendue : 2 fixes (SPEC §5) ou repli adaptatif 1 à 4 (code v3). DESIGN §7 ne prévoit que de retirer une ligne. |
+| 2 dernières prises (nombre variable selon la hauteur sur mobile) | SPEC §5 | fait | Décision : repli adaptatif gardé (`Screen.tsx:33-36`) ; SPEC §5 corrigée |  |
 | Dock | SPEC §5 | fait | `src/screen/Dock.tsx:34-103` |  |
 | Dock : filet et panache de grain — v4 | SPEC §5 (DESIGN) | absent | `rg -il 'noise\|stochast\|panache' src` : 0 fichier ; pas de `src/chart/noise.ts` | Créer `noise.ts` puis le filet et le panache du dock. |
 | Desktop : panneau d'ajout permanent | SPEC §5 | fait | `Screen.tsx:124` (`AddPanel`), `e2e/formats.spec.ts:43` |  |
@@ -444,7 +508,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Ajout rapide : la courbe se transforme puis le grain frissonne et se fige — v4 | SPEC §6 | partiel | Transformation : `useAnimatedValues.ts:10-35` (rAF, 450 ms). Frisson : `rg -i 'shiver\|frisson' src` : 0 | Garder la transformation ; ajouter le frisson (nécessite `noise.ts`). |
 | Ajout rapide : pas de vol au clavier ni en mouvement réduit — v4 | SPEC §6 | absent | pas de vol, donc pas de garde | Prévoir la garde en écrivant le vol (`e.detail === 0`, `prefers-reduced-motion`). |
 | Ajout rapide : toast `Espresso ajouté · Annuler` pendant 5 s | SPEC §6 | fait | `useAddDrink.ts:62-70` (`ms: 5000`), `e2e/screen.spec.ts:42` |  |
-| Morphing de la courbe : 350 ms (SPEC §8.4 bis) | SPEC §8.4 bis | différent | `ChartCard.tsx:192` et `useAnimatedValues.ts:10` : 450 ms par défaut | Régler à 350 ms (ou corriger la spec : voir contradictions). |
+| Morphing de la courbe : 350 ms (SPEC §8.4 bis) | SPEC §8.4 bis | fait | `useAnimatedValues.ts` `MORPH_MS = 350` ; `e2e/intakes.spec.ts` |  |
 | Autre boisson : bouton + ouvre la feuille Ajouter | SPEC §6 | fait | `Dock.tsx:100`, `Screen.tsx:84-89` |  |
 | Feuille Ajouter : catégories | SPEC §6, §8 | fait | `AddSheet.tsx:69-77` |  |
 | Feuille Ajouter : grille de boissons | SPEC §6 | fait | `AddSheet.tsx:79-105` |  |
@@ -459,13 +523,13 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Glisser-déposer : prise ajoutée à l'heure du lâcher | SPEC §6 | fait | `useDrinkDrag.ts:80-90`, `e2e/add.spec.ts:139` |  |
 | Glisser-déposer : jamais après « maintenant » | SPEC §6 | partiel | `dropTime` utilise `exploreBounds` (`useDrinkDrag.ts:15`) ; `e2e/add.spec.ts:158` « dans le futur ». Vérifier si `exploreBounds` autorise le futur (prévoir) | Lire `src/chart/pick.ts` : si le futur est permis au dépôt, borner à `now`. |
 | Glisser-déposer : Pointer Events | SPEC §6 | fait | `useDrinkDrag.ts:1,38-93` |  |
-| Glisser : `translate3d` écrit sur l'élément par ref, sans état React, `will-change` — v4 | SPEC §8.4 bis | partiel | Suiveur : `translate(...)` (pas `translate3d`) par ref (`useDrinkDrag.ts:74`) mais `setDraft` (état) dès que l'heure change (l.77). `will-change` : `Explore.css:56` | Passer à `translate3d`, ne jamais passer par l'état pendant le geste. |
+| Glisser : `translate3d` écrit sur l'élément par ref, sans état React, `will-change` — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
 | Sélectionner une prise : toucher son repère | SPEC §6 | fait | `Marks.tsx:34-41`, `e2e/intakes.spec.ts:34` |  |
 | En-tête en mode prise : pictogramme, nom, heure, reste au coucher | SPEC §6 | fait | `ChartCard.tsx:195-198,260` (`mark.caption`) |  |
 | Mode prise : propose Modifier et Supprimer | SPEC §6 | fait | `ChartCard.tsx:239-243` |  |
 | Déplacer une prise : glisser, pas de 15 min, jamais après maintenant | SPEC §6 | fait | `Marks.tsx:42-49` (`snap` + `pickBounds`), `e2e/intakes.spec.ts:60` |  |
 | Déplacer une prise : la courbe suit | SPEC §6 | fait | `Marks.tsx:48` (`updateIntake`) |  |
-| Déplacer une prise : `translate3d` via ref, sans état React — v4 | SPEC §8.4 bis | différent | `Marks.tsx:48` passe par `dose.updateIntake` (état) à chaque pas | Écrire le transform sur le repère par ref pendant le geste, commit au relâchement. |
+| Déplacer une prise : `translate3d` via ref, sans état React — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
 | Désélectionner : toucher ailleurs | SPEC §6 | fait | `Screen.tsx:105-107`, `e2e/intakes.spec.ts:34` |  |
 | Désélectionner : retoucher le repère | SPEC §6 | fait | `Marks.tsx:57` |  |
 | Désélectionner : bouton `Fermer` | SPEC §6 | fait | `ChartCard.tsx:261-265` (`read.close`) |  |
@@ -474,7 +538,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Modifier : crayon | SPEC §6 | fait | `ChartCard.tsx:241` |  |
 | Modifier : ligne de la liste | SPEC §6 | fait | `Screen.tsx:120` (`onEdit`), `JournalSheet.tsx:35` |  |
 | Feuille Modifier : catégories et boissons préréglées (remplace boisson, nom, dose) — v4 | SPEC §6 | absent | `EditSheet.tsx` (41 lignes) : pas de catégories ni de grille. `rg 'edit.drink' src --glob '!*.json'` : 0 | Ajouter catégories et grille ; choisir remplace `drinkId`, `name`, `mg`. |
-| Modifier : quantité ±10 mg, bornée 5 à 500 — v4 | SPEC §6 | différent | `EditSheet.tsx:23` : champ numérique 0–1000, pas 5 ; `edit.less`/`edit.more` : 0 usage dans le code | Remplacer par stepper ±10, borné 5–500 (clés `edit.less`/`edit.more`). |
+| Modifier : quantité ±10 mg, bornée 5 à 500 — v4 | SPEC §6 | fait | `EditSheet.tsx` : − / + 10 mg, bornes 5 et 500 ; `e2e/intakes.spec.ts` |  |
 | Modifier : heure ±15 min | SPEC §6 | fait | `EditSheet.tsx:28-35` |  |
 | Modifier : supprimer | SPEC §6 | fait | `EditSheet.tsx:38` |  |
 | Modifier : la courbe suit chaque changement | SPEC §6 | fait | `updateIntake` immédiat `EditSheet.tsx:24,31,33` |  |
@@ -548,7 +612,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Glissement vers le bas ferme tout | SPEC §8.1 | fait | `SheetHost.tsx:134-137` (`onCloseAll`) |  |
 | Choisir un raccourci depuis Réglages revient aux Réglages | SPEC §8.1 | fait | `FavSheet.tsx:13` (`backSheet`), `e2e/content.spec.ts:163` |  |
 | Glisser pour fermer depuis la poignée ou l'en-tête | SPEC §8.2 | fait | `SheetHost.tsx:154-161` |  |
-| La feuille suit le doigt | SPEC §8.2 | partiel | `SheetHost.tsx:123` : `translateY` par ref, pas `translate3d`, et `will-change` absent de `SheetHost.css` (`rg will-change src/sheets` : 0) | Passer à `translate3d` + `will-change: transform` le temps du geste. |
+| La feuille suit le doigt | SPEC §8.2 | fait | `SheetHost.tsx` : `translate3d` par ref, `will-change` le temps du geste ; `e2e/motion.spec.ts` |  |
 | Fermeture si > 25 % de la hauteur, ou > 0,6 px/ms et > 40 px | SPEC §8.2 | fait | `gesture.ts:6-8`, `src/sheets/gesture.test.ts`, `e2e/sheets.spec.ts:56,63` |  |
 | Sinon la feuille revient en place | SPEC §8.2 | fait | `SheetHost.tsx:98-102`, `e2e/sheets.spec.ts:63` |  |
 | Geste vers le haut ou < 6 px n'est pas un glissement | SPEC §8.2 | fait | `SheetHost.tsx:116-117`, `gesture.ts:2`, `e2e/sheets.spec.ts:72` |  |
@@ -562,11 +626,11 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Fermeture par l'interface consomme l'entrée (`history.back()`) | SPEC §8.4 | fait | `useSheetHistory.ts:22,41` |  |
 | Actif seulement en `display-mode: standalone` | SPEC §8.4 | fait | `useSheetHistory.ts:51,59` |  |
 | Test automatisé du retour téléphone | SPEC §8.4 | partiel | `src/sheets/useSheetHistory.test.ts` couvre `historyStep` ; pas d'e2e en standalone | À vérifier sur téléphone (voir section). |
-| Performance : `translate3d` direct par ref, `will-change` le temps du geste (feuille) — v4 | SPEC §8.4 bis | différent | `SheetHost.tsx:122-123` : `translateY` | Remplacer par `translate3d`, poser/retirer `will-change`. |
-| Performance : repère de prise sans état React — v4 | SPEC §8.4 bis | différent | `Marks.tsx:48` | Voir ligne « Déplacer une prise ». |
-| Performance : boisson tirée vers la courbe — v4 | SPEC §8.4 bis | partiel | `useDrinkDrag.ts:69-77` | Voir ligne « Glisser : translate3d ». |
-| Morphing : boucle rAF qui écrit sur les `<path>` sans re-rendre l'écran — v4 | SPEC §8.4 bis | différent | `useAnimatedValues.ts:27` : `setShown` à chaque image, re-rendu de `DitherChart` (et `ChartCard` pour `read`, `ChartCard.tsx:192`) | Écrire l'attribut `d` par ref depuis la boucle rAF. |
-| Le chiffre principal suit par la même boucle — v4 | SPEC §8.4 bis | différent | `ChartCard.tsx:192` : `useAnimatedValues` séparé (état) | Le mettre dans la même boucle rAF, écriture par ref. |
+| Performance : `translate3d` direct par ref, `will-change` le temps du geste (feuille) — v4 | SPEC §8.4 bis | fait | `SheetHost.tsx` ; `e2e/motion.spec.ts` |  |
+| Performance : repère de prise sans état React — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
+| Performance : boisson tirée vers la courbe — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
+| Morphing : boucle rAF qui écrit sur les `<path>` sans re-rendre l'écran — v4 | SPEC §8.4 bis | fait | `DitherChart.tsx` écrit `d` par ref dans une boucle rAF ; `e2e/intakes.spec.ts` |  |
+| Le chiffre principal suit par la même boucle — v4 | SPEC §8.4 bis | fait | `ChartCard.tsx` : chiffre écrit par ref dans la même boucle |  |
 | Transitions interruptibles : nouvel ajout repart de l'affichage courant | SPEC §8.4 bis | fait | `useAnimatedValues.ts:19,26` (`from = current.current`) |  |
 | `role="dialog"`, `aria-modal="true"` | SPEC §8.5 | fait | `SheetHost.tsx:151`, `e2e/sheets.spec.ts:16` |  |
 | Fond avec `aria-hidden` | SPEC §8.5 | fait | `SheetHost.tsx:60-61` (aussi `inert`) |  |
@@ -625,31 +689,31 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Dépassement EFSA : aucune alerte ni couleur rouge | SPEC §9 | fait | src/state/useAddDrink.ts:27 ; src/sheets/EditSheet.tsx:23 |  |
 | Stockage indisponible : bandeau Les données ne seront pas conservées | SPEC §9 | partiel | src/screen/Screen.tsx:108 ; src/storage/repository.ts:16 ; src/state/store.tsx:123 | Propager les échecs d’écriture aussi : persistent n’est renseigné qu’au chargement. |
 | Stockage indisponible : fonctionnement en mémoire | SPEC §9 | fait | src/storage/repository.ts:16 ; src/state/store.tsx:120 |  |
-| Pile de trois toasts visibles au plus avec conservation des précédents | SPEC §9.1 | différent | src/state/store.tsx:86 ; src/state/store.tsx:189 ; src/screen/Toast.tsx:10 | Remplacer le toast unique par une pile limitée à trois. |
-| Pile dépliable | SPEC §9.1 | absent | src/screen/Toast.tsx:27 (aucun gestionnaire pointer ou de dépliage) | Ajouter le geste et la gestion de pile correspondants. |
-| Fermeture d’un toast en glissant vers le bas | SPEC §9.1 | absent | src/screen/Toast.tsx:27 (aucun gestionnaire pointer ou de dépliage) | Ajouter le geste et la gestion de pile correspondants. |
-| Minuteur individuel de chaque toast | SPEC §9.1 | partiel | src/screen/Toast.tsx:16 ; src/screen/Toast.tsx:40 | Conserver les minuteurs et actions de tous les toasts de la pile. |
-| Annuler individuel de chaque toast | SPEC §9.1 | partiel | src/screen/Toast.tsx:16 ; src/screen/Toast.tsx:40 | Conserver les minuteurs et actions de tous les toasts de la pile. |
-| Annuler un toast arrière ne retire que ses prises | SPEC §9.1 | absent | src/state/store.tsx:189 (écrase le précédent) | Associer chaque toast à ses propres identifiants de prises. |
-| Pause du minuteur quand la pile est dépliée | SPEC §9.1 | absent | src/screen/Toast.tsx:16 (setTimeout seul) | Suspendre les minuteurs et conserver leur temps restant dans cet état. |
-| Pause du minuteur pendant le toucher | SPEC §9.1 | absent | src/screen/Toast.tsx:16 (setTimeout seul) | Suspendre les minuteurs et conserver leur temps restant dans cet état. |
-| Pause du minuteur en arrière-plan | SPEC §9.1 | absent | src/screen/Toast.tsx:16 (setTimeout seul) | Suspendre les minuteurs et conserver leur temps restant dans cet état. |
-| Pause du minuteur quand une feuille masque les toasts | SPEC §9.1 | bug | src/screen/Toast.tsx:16 ; src/screen/Toast.tsx:25 | Suspendre le minuteur tant que hidden vaut true. |
+| Pile de trois toasts visibles au plus avec conservation des précédents | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Pile dépliable | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Fermeture d’un toast en glissant vers le bas | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Minuteur individuel de chaque toast | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Annuler individuel de chaque toast | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Annuler un toast arrière ne retire que ses prises | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Pause du minuteur quand la pile est dépliée | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Pause du minuteur pendant le toucher | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Pause du minuteur en arrière-plan | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Pause du minuteur quand une feuille masque les toasts | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | Toasts cachés pendant une feuille | SPEC §9.1 | fait | src/App.tsx:42 ; src/screen/UpdatePrompt.tsx:70 |  |
-| Chaque toast garde son nœud DOM avec clé React id | SPEC §9.1 | différent | src/screen/Toast.tsx:28 ; src/state/store.tsx:189 | Rendre les toasts avec une clé id : le nœud unique actuel change de contenu. |
-| Store observable sans Context React | SPEC §9.1 | différent | src/state/store.tsx:53 ; src/state/store.tsx:189 | Extraire un store observable indépendant de useDose. |
-| Fonction toast appelable de partout | SPEC §9.1 | différent | src/state/store.tsx:53 ; src/state/store.tsx:189 | Extraire un store observable indépendant de useDose. |
-| Un seul Toaster | SPEC §9.1 | différent | src/App.tsx:42 ; src/App.tsx:43 | Réunir les notifications et la variante mise à jour dans le même Toaster. |
-| Positions et glissement par transform sur chaque toast | SPEC §9.1 | partiel | src/screen/Toast.css:17 | Ajouter les transforms individuels de pile et glissement. |
-| Montage avec data-mounted après premier rendu ou starting-style | SPEC §9.1 | absent | src/screen/Toast.tsx:28 ; src/screen/Toast.css:25 | Distinguer le montage pour animer l’entrée de chaque toast. |
-| Région Notifications | SPEC §9.1 | absent | src/screen/Toast.tsx:28 ; rg 'toast.region' src --glob '!*.json' : 0 résultat | Ajouter role region et son nom accessible. |
+| Chaque toast garde son nœud DOM avec clé React id | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Store observable sans Context React | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Fonction toast appelable de partout | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Un seul Toaster | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Positions et glissement par transform sur chaque toast | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Montage avec data-mounted après premier rendu ou starting-style | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
+| Région Notifications | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | Chaque toast role status | SPEC §9.1 | fait | src/screen/Toast.tsx:28 ; src/screen/UpdatePrompt.tsx:73 |  |
 | Contenu des toasts masqués hors tabulation | SPEC §9.1 | fait | src/screen/Toast.tsx:38 ; src/screen/UpdatePrompt.tsx:74 |  |
 | Ajout : texte simple | SPEC §9.1 | fait | src/state/useAddDrink.ts:28 |  |
 | Ajout : texte avec heure | SPEC §9.1 | fait | src/state/useAddDrink.ts:28 |  |
-| Ajouts répétés : regroupement ×n si même toast devant | SPEC §9.1 | absent | src/state/useAddDrink.ts:27 ; src/state/store.tsx:189 | Regrouper les ajouts successifs de la même boisson. |
+| Ajouts répétés : regroupement ×n si même toast devant | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | Ajouts répétés : minuteur relancé | SPEC §9.1 | fait | src/state/store.tsx:189 ; src/screen/Toast.tsx:16 |  |
-| Ajout : Annuler retire toutes les prises regroupées | SPEC §9.1 | partiel | src/state/useAddDrink.ts:33 | Retirer tous les ids du toast regroupé, au lieu de la dernière prise seule. |
+| Ajout : Annuler retire toutes les prises regroupées | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | Ajout : durée cinq secondes | SPEC §9.1 | fait | src/state/useAddDrink.ts:31 |  |
 | Suppression : texte singulier | SPEC §9.1 | fait | src/state/useDeleteIntakes.ts:13 ; src/i18n/fr.json:70 |  |
 | Suppression : texte pluriel | SPEC §9.1 | fait | src/state/useDeleteIntakes.ts:13 ; src/i18n/fr.json:70 |  |
@@ -772,7 +836,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Tous les champs complétés avant mise en ligne | SPEC §11 | partiel | src/sheets/LegalSheet.tsx:39 ; src/sheets/LegalSheet.tsx:48 ; src/sheets/LegalSheet.tsx:81 | Compléter les champs avant publication. |
 | Coordonnées transmises à l’hébergeur en cas d’anonymat particulier | SPEC §11 | partiel | src/sheets/LegalSheet.tsx:48 (hébergeur encore inconnu) | Faire confirmer cette démarche par le responsable : elle ne se prouve pas par le code. |
 | Vérification humaine des mentions avant publication | SPEC §11 | partiel | src/sheets/LegalSheet.tsx:35 ; src/i18n/fr.json:259 | Faire vérifier les mentions complètes par la personne responsable. |
-| Aucune phrase assemblée par morceaux | SPEC §12 | différent | src/i18n/format.ts:34 ; src/sheets/BedSheet.tsx:30 ; src/screen/ChartCard.tsx:68 | Utiliser des messages ICU complets pour unités, équivalences et valeurs préfixées. |
+| Aucune phrase assemblée par morceaux | SPEC §12 | partiel | `format.ts:34`, `Dock.tsx:91` : valeur et unité dans deux éléments (DESIGN §3, `mg` plus petit) ; `bed.equiv` est un emplacement ICU prévu par le catalogue | À confirmer : unité hors phrase acceptée ; sinon il faut des clés « {mg} mg » que le catalogue n’a pas. |
 | Chaque phrase via clé avec paramètres | SPEC §12 | partiel | src/screen/ChartCard.tsx:74 ; src/sheets/NewsSheet.tsx:63 ; src/sheets/LegalSheet.tsx:73 | Internationaliser aussi les contenus encore écrits directement dans les composants ou données françaises. |
 | Pluriels via ICU | SPEC §12 | fait | src/i18n/fr.json:70 ; src/i18n/fr.json:71 ; src/i18n/index.ts:18 |  |
 | Gras via balise ICU, sans découper la phrase | SPEC §12 | fait | src/screen/UpdatePrompt.tsx:78 ; src/i18n/fr.json:73 |  |
@@ -783,7 +847,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | FR et EN ont les mêmes clés | SPEC §12 | fait | src/i18n/i18n.test.ts:13 ; scripts/check-i18n-parity.ts:34 ; node scripts/check-i18n-parity.ts : i18n parity: ok |  |
 | FR et EN ont les mêmes paramètres | SPEC §12 | fait | src/i18n/i18n.test.ts:13 ; scripts/check-i18n-parity.ts:34 ; node scripts/check-i18n-parity.ts : i18n parity: ok |  |
 | Catalogue bilingue : mentions, soutien, import/export, mise à jour et sources | SPEC §12 | fait | src/i18n/fr.json:65 ; src/i18n/fr.json:139 ; src/i18n/fr.json:259 ; parité FR/EN exécutée |  |
-| Nombre annoncé de 305 chaînes | SPEC §12 | différent | src/i18n/fr.json:324 ; lecture JSON : 323 clés FR et 323 EN | Doc : SPEC §12 → 309. |
+| Nombre annoncé de 305 chaînes | SPEC §12 | fait | SPEC §12 corrigée : 309 |  |
 | Mobile sous 640 px | SPEC §13 | fait | src/ui/useLayout.ts:5 ; src/screen/Screen.css:1 |  |
 | Tablette 640–1023 px : écran élargi | SPEC §13 | fait | src/ui/useLayout.ts:6 ; src/screen/Screen.css:51 |  |
 | Tablette : feuille large de 640 px | SPEC §13 | fait | src/sheets/SheetHost.css:40 |  |
@@ -820,10 +884,14 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Focus piégé dans la feuille | SPEC §14 ; §8.5 | fait | src/sheets/SheetHost.tsx:86 |  |
 | Focus rendu au bouton d’origine | SPEC §14 ; §8.5 | fait | src/sheets/SheetHost.tsx:54 ; e2e/screen.spec.ts:86 (test lu) |  |
 | Échap retourne ou ferme les feuilles | SPEC §14 ; §8.5 | fait | src/sheets/SheetHost.tsx:82 |  |
-| Cibles de 44 px minimum | SPEC §14 | bug | src/styles/tokens.css:53 ; src/screen/UpdatePrompt.css:57 | Augmenter Plus tard de 36 à 44 px de large et contrôler toutes les cibles. |
+| Cibles de 44 px minimum | SPEC §14 | partiel | × de la mise à jour en 44 × 44 (`src/toast/Toast.css`) ; pastilles `.text-action` avec cible de 44 px (`src/ui/RoundButton.css`), test `e2e/intakes.spec.ts` « actions texte » ; mesure globale en V4-5 | Mesurer toutes les cibles en recette (V4-5). |
 | Aucune information portée par la couleur seule | SPEC §14 | partiel | src/screen/ChartCard.tsx:118 ; src/chart/Marks.tsx:33 ; src/chart/DitherChart.tsx:41 | Contrôler chaque état au rendu et avec lecteur d’écran : texte et glyphes existent déjà pour la tendance. |
 | Clés i18n v4 sans usage dans le code (58) | SPEC §12, i18n | absent | 0 occurrence hors JSON : `toast.region`, `toast.count`, `chart.nowTag`, `tour.step`, `tour.skip`, `tour.prev`, `tour.next`, `tour.done`, `tour.again`, `tour.1.title`, `tour.1.text`, `tour.2.title`, `tour.2.text`, `tour.3.title`, `tour.3.text`, `tour.4.title`, `tour.4.text`, `tour.5.title`, `tour.5.text`, `intakes.emptyFirst`, `header.stats`, `sheet.title.stats`, `sheet.backShort.stats`, `stats.week`, `stats.month`, `stats.thisWeek`, `stats.lastWeek`, `stats.range`, `stats.prevWeek`, `stats.nextWeek`, `stats.prevMonth`, `stats.nextMonth`, `stats.refLine`, `stats.legendLow`, `stats.legendHigh`, `stats.pickDay`, `stats.dayDetail`, `stats.dayNone`, `stats.openDay`, `stats.dayAria`, `stats.dayFuture`, `stats.avgDay`, `stats.avgBed`, `stats.avgLast`, `stats.avgLastSub`, `stats.nights`, `stats.nightsValue`, `stats.nightsSub`, `stats.daysCounted`, `stats.note`, `journal.stats`, `edit.drink`, `edit.less`, `edit.more`, `learn.diagram.drink`, `learn.diagram.blood`, `learn.diagram.half`, `learn.diagram.aria` | Brancher avec les écrans v4 (prise en main, Suivi, Modifier, Comprendre, toasts, tête de lecture). |
 | Clés v3 hors catalogue v4 encore utilisées (14) | SPEC §12, i18n | différent | `journal.week`, `journal.weekAria`, `storage.unavailable`, `bed.tooLate`, `bed.anytime`, `learn.now`, `learn.halfLife`, `sources.formulaAria`, `toast.updateGeneric`, `learn.phase.rising`, `learn.phase.falling`, `learn.phase.current`, `learn.phase.risingText`, `learn.phase.fallingText` (consommateurs : `JournalSheet.tsx:46-47`, `Screen.tsx:108`, `BedSheet.tsx:34`, `LearnSheet.tsx`, `SourcesSheet.tsx:30`, `UpdatePrompt.tsx:80`, `NewsSheet.tsx:37`) | Migrer chaque consommateur vers les clés v4, puis retirer ces clés (cible : 309). |
+| Pictogramme de l’en-tête de Modifier en pixels pleins (trouvé au rendu) | DESIGN §5.3, §6 | fait | `SheetHost.css` : `.sheet__header svg:not(.pictogram)` ; `e2e/intakes.spec.ts` « pictogramme de l’en-tête » |  |
+| Id importé avec guillemet : glisser le repère sans erreur (relecture) | SPEC §9.3 | fait | `Marks.tsx` : `CSS.escape` ; `e2e/intakes.spec.ts` « guillemet » |  |
+| Pile atteignable au clavier : le focus la déplie (relecture) | SPEC §9.1, §14 | fait | `Toaster.tsx` (`onFocus` en `:focus-visible`) ; `e2e/toasts.spec.ts` « au clavier » |  |
+| Pause « toucher » levée même si le relâchement a lieu hors de la pile (relecture) | SPEC §9.1 | fait | `Toaster.tsx` (écoute `pointerup` sur la fenêtre) ; `e2e/toasts.spec.ts` « relâché hors » |  |
 
 ### DESIGN §0 à §8
 
@@ -886,7 +954,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 Contrastes WCAG des 9 paires du tableau | DESIGN §2.3 | absent | aucun test de contraste : `rg 'contrast\|luminance' src scripts e2e` : 0 résultat | Ajouter un test Vitest qui calcule les 9 paires sur les 2 thèmes |
 | Texte ≥ 4,5:1, graphiques ≥ 3:1 | DESIGN §2.3 | partiel | non vérifiable avant le passage aux tokens v4 ; `--past` clair v4 = 3,8 sur `--s1` | Vérifier après les tokens |
 | Thèmes Auto / Clair / Sombre | DESIGN §2.4 | fait | `theme.ts:3` ; `tokens.css:71-72` |  |
-| Une balise `<meta name="theme-color">` par thème | DESIGN §2.4 | différent | `index.html:6` une seule balise sans `media`, réécrite par script (commentaire `index.html:5`) ; `theme.ts:7` | Choix v3 assumé. Soit ajouter 2 balises avec `media`, soit corriger la spec (voir contradictions) |
+| Une balise `<meta name="theme-color">` par thème | DESIGN §2.4 | fait | Décision : une balise réécrite par script (`theme.ts`) ; DESIGN §2.4 corrigée | Valeurs v4 en V4-3. |
 | `THEME_COLOR` aux valeurs v4 (`#0D0A08` / `#F7EEDC`) | DESIGN §2.4 | différent | `theme.ts:7` et `index.html:6,19` valeurs v3 | Mettre à jour aux deux endroits |
 | v4 Mona Sans seule, variable largeur 75–125 et graisse 200–900, woff2 auto-hébergé | DESIGN §3 | absent | `public/fonts/` ne contient que `instrument-sans-*.woff2` ; `fonts.css:3-20` Instrument Sans ; `rg 'Mona' src index.html` : 0 résultat | Ajouter `mona-sans.woff2` (variable `wdth`/`wght`), réécrire `fonts.css`, ajouter la licence OFL |
 | Repli `system-ui, sans-serif` | DESIGN §3 | partiel | `tokens.css:27` `system-ui` OK, mais derrière `Instrument Sans Fallback` | Recalculer les métriques du repli pour Mona Sans |
@@ -923,7 +991,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Le grain ne scintille pas quand la courbe change | DESIGN §4.2 | absent | avec Bayer le motif est stable. À re-vérifier avec `nz` à graine fixe | Test : même `d` pour une même hauteur, avec `nz` à graine fixe. |
 | v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | absent | `JournalSheet.tsx:49` pixels HTML ; `rg 'calendar\|month' src/sheets` : 0 résultat | Voir feuille Suivi |
 | Échelle `yMax = max(200, ceil((pic+150)/100)×100)` | DESIGN §4.3 | fait | `dither.ts:14-16` ; `dither.test.ts` |  |
-| Graduations tous les 100 mg | DESIGN §4.3 | partiel | `dither.ts:70-74` passe à 200, 500 ou 1000 mg si la place manque (< 8 lignes) | Dérogation voulue ; l'indiquer dans DESIGN |
+| Graduations tous les 100 mg | DESIGN §4.3 | fait | Décision : pas adaptatif gardé (`dither.ts`) ; DESIGN §4.3 corrigée |  |
 | Échelle calculée sans l'aperçu | DESIGN §4.3 | fait | `ChartCard.tsx:89` `yMax(Math.max(0, ...model.values))` ; l'aperçu est à part (`ChartCard.tsx:145`) |  |
 | v4 Tête de lecture : colonne `--accent` d'une cellule, pixel 0,8, toutes les lignes, aujourd'hui seulement | DESIGN §4.4 | différent | `DitherChart.tsx:58` trait `h.4` large de 0,4 cellule ; `DitherChart.css:10` `--fg` | Colonne de pixels 0,8 en `--accent`, une cellule de large |
 | v4 Étiquette « Maintenant » (11 px 650, fond accent, rayon 6 px) en haut | DESIGN §4.4 | absent | `rg "Maintenant\|read.now" src/chart` : 0 résultat ; `read.now` n'est que le lien de la légende `ChartCard.tsx:134` | Ajouter l'étiquette ; la masquer sous une bulle (heure explorée, ajout, glisser, prise sélectionnée) |
@@ -933,7 +1001,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Prise : repère rond 22 px, pictogramme 12 px, fond `--s2` | DESIGN §4.4 | fait | `Marks.css:4` ; `Marks.tsx` | Contrôler la taille 12 px du pictogramme |
 | Prise sélectionnée : `--accent`, ×1,18, trait vertical `--fg` | DESIGN §4.4 | fait | `Marks.css:6` | Trait vertical : lire `Marks.tsx` |
 | Glisser-déposer : contour pointillé accent, bulle `17h30 · +12 mg au coucher` | DESIGN §4.4 | fait | `Explore.css:42-48` `.explore__zone` ; `chart.hint.drop` |  |
-| Nouvelle prise : tick accent qui s'estompe + courbe qui se transforme | DESIGN §4.4 | différent | `Explore.css:24` `animation: explore-fade 1.6s ease-in` : `@keyframes` et `ease-in`, contraires à §8 | Passer en transition CSS `ease-out` ; voir §8 |
+| Nouvelle prise : tick accent qui s'estompe + courbe qui se transforme | DESIGN §4.4 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Carte 18, feuille 22 haut, groupe 14, bouton 16, puce 16 | DESIGN §5.1 | fait | `tokens.css:31-35` |  |
 | Segmenté 10 / 8, toast 14, rond 999 | DESIGN §5.1 | fait | `tokens.css:36-39` |  |
 | En-tête : grain 14 px + `dose · ven. 4 déc.` à gauche | DESIGN §5.2 | fait | `Header.tsx:25-31` ; `Logo.tsx:15-16` |  |
@@ -942,7 +1010,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Carte du graphique, hauteur fixe 322 px | DESIGN §5.2 | partiel | `ChartCard.css:2` `flex: 1 1 322px` (base, pas fixe) ; `ChartCard.css:121` 400 px tablette | Trancher « fixe » ou souple (replis de §7) |
 | Ligne de lecture : valeur + pastille (tendance `▼`, ⓘ ; `+ Ajouter à 17h30` ; Modifier et Supprimer) | DESIGN §5.2 | fait | `ChartCard.tsx:108-127` |  |
 | Légende gauche : `Estimation à 14h20, maintenant` ou prise sélectionnée | DESIGN §5.2 | fait | `ChartCard.tsx:66-73,131` |  |
-| Légende droite : `Maintenant` / `Fermer` lien souligné | DESIGN §5.2 | différent | `ChartCard.tsx:134` ; `ChartCard.css:57` `.chart-card__link` ; §5.5 dit « Action texte » en pastille de 24 px et non lien souligné | Pastille « action texte » de 24 px, fond `--s2` (DESIGN §5.5 et prototype v4). |
+| Légende droite : `Maintenant` / `Fermer` lien souligné | DESIGN §5.2 | fait | `src/screen/ChartCard.tsx` : `text-action text-action--small` |  |
 | Axe des heures puis ligne d'aide | DESIGN §5.2 | fait | `ChartCard.tsx:189,192` |  |
 | Rangée Coucher : carte 56 px, `Au coucher, 23h00`, zone, `≈ 30 mg`, chevron | DESIGN §5.2 | fait | `BedRow.css:3` 56 px ; `BedRow.tsx` |  |
 | Prises : 2 dernières + `Tout voir` avec le compte du jour | DESIGN §5.2 | fait | `e2e/screen.spec.ts:23` (2 lignes) ; `RecentIntakes.tsx` |  |
@@ -970,16 +1038,16 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Tablette : 640 px de large, centrée | DESIGN §5.3 | fait | `SheetHost.css:45` `max-width: 640px` |  |
 | Desktop : boîte centrée avec fondu, sans poignée, non glissable | DESIGN §5.3 | fait | `SheetHost.css:158-176` ; `SheetHost.css:177` `cursor: auto; touch-action: auto` | Vérifier l'absence de poignée dans `SheetHost.tsx` |
 | Ajouter et Modifier : voile léger | DESIGN §5.3 | fait | `sheetStack.ts:34-36` ; `SheetHost.css:35` |  |
-| Feuille Journal 640 px (feuille « Suivi » 800 px en §5.4) | DESIGN §5.3 / §5.4 | différent | `sheetStack.ts:11` `journal: 640` ; Suivi absent | Contradiction : Journal 640 contre Suivi 800 (voir plus bas) |
-| Bandeau `--fg` 48 px (50 en desktop), à 116 px du bas, 152 px avec bandeau d'heure | DESIGN §5.4 | différent | `Toast.css:5,9` : bas à `92px + safe` (et non 116), 128 px raised ; hauteur 48 ; 50 px desktop absent | Régler 116 / 152 ; 50 px à ≥ 1024 |
-| Contenu : picto, texte court, action en pastille inversée | DESIGN §5.4 | différent | `Toast.css:34-43` action = lien souligné, pas une pastille | Pastille inversée (`--bg` sur `--fg`) |
-| Pile de 3 façon Sonner : rangs −14 px / .95, −28 px / .9, origine en bas, contenu masqué | DESIGN §5.4 | absent | `Toast.tsx:9` « Un seul toast à la fois » ; type `ToastState` unique | Refaire en pile (tableau d'état) |
-| Ajouts répétés : un seul toast `×3`, minuteur remis à zéro, `Annuler` retire tout | DESIGN §5.4 | absent | `rg '×\|count' src/screen/Toast.tsx` : 0 résultat |  |
-| Déplier la pile au toucher / survol, 8 px d'écart, `Annuler` par toast | DESIGN §5.4 | absent | idem |  |
-| Fermer en glissant vers le bas (45 px ou 0,11 px/ms), résistance vers le haut | DESIGN §5.4 | absent | `rg 'pointer' src/screen/Toast.tsx` : 0 résultat |  |
-| Durées : 5 s ajout, 6 s suppression, 8 s import ; pause pile dépliée, touchée, feuille, onglet masqué | DESIGN §5.4 | partiel | `Toast.tsx:16-19` minuteur à `toast.ms` ; `e2e/screen.spec.ts:42` 5 s ; pas de pause ni `visibilitychange` : `rg 'visibilitychange' src` : 0 résultat | Ajouter les pauses |
-| Mouvement : entrée `translateY(140 %)`, sortie sur place −12 px, `transform .4s ease`, `opacity .3s ease` | DESIGN §5.4 | différent | `Toast.css:17-19` `translateY(16px)`, `--dur-toast-rise` .32 s, `--dur-toast-fade` .2 s | Aligner |
-| Mouvement réduit : seul le fondu reste | DESIGN §5.4 | partiel | `base.css:27-32` coupe toutes les transitions, fondu compris | Garder l'`opacity` en mouvement réduit |
+| Feuille Journal 640 px (feuille « Suivi » 800 px en §5.4) | DESIGN §5.3 / §5.4 | fait | `sheetStack.ts:11` Journal 640 ; Suivi (800) est une autre feuille, en V4-2 |  |
+| Bandeau `--fg` 48 px (50 en desktop), à 116 px du bas, 152 px avec bandeau d'heure | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Contenu : picto, texte court, action en pastille inversée | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Pile de 3 façon Sonner : rangs −14 px / .95, −28 px / .9, origine en bas, contenu masqué | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Ajouts répétés : un seul toast `×3`, minuteur remis à zéro, `Annuler` retire tout | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Déplier la pile au toucher / survol, 8 px d'écart, `Annuler` par toast | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Fermer en glissant vers le bas (45 px ou 0,11 px/ms), résistance vers le haut | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Durées : 5 s ajout, 6 s suppression, 8 s import ; pause pile dépliée, touchée, feuille, onglet masqué | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Mouvement : entrée `translateY(140 %)`, sortie sur place −12 px, `transform .4s ease`, `opacity .3s ease` | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Mouvement réduit : seul le fondu reste | DESIGN §5.4 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
 | Toasts cachés tant qu'une feuille est ouverte | DESIGN §5.4 | fait | `Toast.tsx:25` prop `hidden` |  |
 | Variante mise à jour : marges 12 px, texte 14, « **dose 1.1** est prête » | DESIGN §5.4 | fait | `UpdatePrompt.css:3-4,16,24` |  |
 | Pastille `Recharger` 32 px inversée, 13/600 | DESIGN §5.4 | fait | `UpdatePrompt.css:44-53` |  |
@@ -993,7 +1061,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 4 tuiles 2 × 2 : moyenne/jour, au coucher, dernière boisson, nuits au-dessus du repère | DESIGN §5.4 | absent | idem | Vérifier la couverture par `src/engine/daily.ts` et `state/journal.ts` |
 | v4 Note : « Des estimations et des repères, jamais des objectifs. » | DESIGN §5.4 | absent | idem |  |
 | v4 Segmenté des catégories et rangée de boissons, boisson de la prise cochée | DESIGN §5.4 | absent | `EditSheet.tsx:19-37` : quantité et heure seulement | Réutiliser `AddForm` |
-| v4 Quantité −/+ 10 mg | DESIGN §5.4 | différent | `EditSheet.tsx:21-24` champ numérique `step="5"`, pas de −/+ | Boutons −/+ 10 mg |
+| v4 Quantité −/+ 10 mg | DESIGN §5.4 | fait | `src/sheets/EditSheet.tsx` ; `e2e/intakes.spec.ts` |  |
 | Heure −/+ 15 min | DESIGN §5.4 | fait | `EditSheet.tsx:27-33` |  |
 | Supprimer et Terminé | DESIGN §5.4 | fait | `EditSheet.tsx:36-37` |  |
 | Hauteur 540 px (contre 360 en §5.3) | DESIGN §5.4 | différent | `sheetStack.ts:10` 360 | 540 px (prototype v4 : `H.edit = 540px`). |
@@ -1011,13 +1079,13 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 12 barres par phase, 0,55 cellule de haut, longueur 1 à 6 suivant la courbe | DESIGN §5.4 bis | absent | idem |  |
 | v4 Couleurs : passées `--fg`, en cours `--accent`, à venir `--muted` 55 % | DESIGN §5.4 bis | partiel | `LearnSheet.css:25` seule la phase en cours est en accent |  |
 | Phase en cours : texte « · maintenant » dans le titre | DESIGN §5.4 bis | fait | `LearnSheet.tsx:49` `learn.phase.current` |  |
-| Segmenté : piste `--s2` de 36 px | DESIGN §5.5 | différent | `Segmented.css:1-9` 36 px mais fond `--s1` (l.8) | Passer en `--s2` (piste), `--seg-on` pour la pastille |
+| Segmenté : piste `--s2` de 36 px | DESIGN §5.5 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Pastille `--seg-on` qui glisse en `translateX` | DESIGN §5.5 | fait | `Segmented.css:20-22` |  |
 | CTA : aplat `--accent` 52 px, texte `--on-accent` 17/600 | DESIGN §5.5 | partiel | `AddSheet.css:174` 16 px (à lire) ; `edit__done` à vérifier | Lire `AddSheet.css` `.add__cta` |
 | Bouton rond `--s2`, 30 à 40 px, cible 44 | DESIGN §5.5 | fait | `RoundButton.css:1-30` |  |
 | Ligne de groupe : 48 à 62 px, séparateurs `--sep` | DESIGN §5.5 | fait | `Group.css:15,19` `min-height: 52px` |  |
-| Lien `--fg` souligné, décalage 3 px, réservé aux vrais liens | DESIGN §5.5 | partiel | `RoundButton.css:41-52` `.link-button` utilisé pour des actions : `Header.tsx:44`, `JournalSheet.tsx:28`, `Footer.tsx:13` | Passer les actions en pastille (action texte) ; garder le lien pour les vrais liens |
-| Action texte : pastille 32 px (24 px en légende), fond `--s2`, 13-15/600, cible 44 | DESIGN §5.5 | absent | `rg 'text-action\|chip-button' src` : 0 résultat ; actions faites en liens | Créer la classe pastille et migrer Maintenant, Fermer, Voir ce jour, Passer, Sélectionner |
+| Lien `--fg` souligné, décalage 3 px, réservé aux vrais liens | DESIGN §5.5 | fait | `.link-button` réservé aux liens (Mentions légales du footer) ; actions migrées vers `.text-action` |  |
+| Action texte : pastille 32 px (24 px en légende), fond `--s2`, 13-15/600, cible 44 | DESIGN §5.5 | fait | `src/ui/RoundButton.css` `.text-action` ; `Header.tsx`, `JournalSheet.tsx`, `Footer.tsx`, `ChartCard.tsx` ; test `e2e/intakes.spec.ts` « actions texte » |  |
 | Pas à pas : `−` / `+` 44 px `--s1`, valeur 17/600 | DESIGN §5.5 | partiel | `EditSheet.tsx` `.edit__stepper` ; `AddSheet.css:134` 17/600 | Lire `EditSheet.css` et `AddSheet.css` |
 | Cible tactile 44 × 44 minimum | DESIGN §5.5 | partiel | `--target: 44px` `tokens.css:42` ; `Segmented.css:30` ; `Dock.css:100` `dock__now` via `::after` | Passer un test Playwright qui mesure toutes les cibles |
 | Focus `outline: 2px solid var(--accent)`, `:focus-visible` | DESIGN §5.5 | fait | `base.css:20-21` |  |
@@ -1038,20 +1106,20 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Repli 2 : titre sur la ligne de date | DESIGN §7 | fait | `Header.css:48-59` (`max-height: 640px`) |  |
 | Repli 3 : carte du graphique jusqu'à 260 px | DESIGN §7 | partiel | `ChartCard.css:2` `min-height: 0` ; 260 px minimum non imposé | Ajouter `min-height: 260px`, vérifier le zéro scroll |
 | Tailles à valider : 320 × 568, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1440 × 900 | DESIGN §7 | partiel | `e2e/screen.spec.ts:104` ; la liste de tailles est à comparer | Lire la liste `sizes` dans `screen.spec.ts` |
-| On n'anime que `transform`, `opacity`, `clip-path` | DESIGN §8 | partiel | `SheetHost.css:51-53` `height var(--dur-sheet-close) ease` (anime la hauteur) ; `Launch.css` `transform` + `opacity` OK | Retirer la transition de hauteur de la feuille |
-| Transitions CSS, pas `@keyframes` | DESIGN §8 | différent | `@keyframes` : `Dock.css:68`, `RecentIntakes.css:47`, `Launch.css:10-12,17`, `Explore.css:26` | Convertir en transitions (sauf lancement, voir §8.1) |
-| Moins de 300 ms (sauf feuille et lancement) | DESIGN §8 | différent | `Dock.css:66` 450 ms ; `RecentIntakes.css:44` 450 ms ; `Explore.css:24` 1,6 s ; `tokens.css:54` `--dur-curve: 450ms` | Aligner |
-| `ease-out` ; jamais `ease-in` ; jamais depuis `scale(0)` | DESIGN §8 | bug | `Explore.css:24` `explore-fade 1.6s ease-in` | Passer en `ease-out` |
+| On n'anime que `transform`, `opacity`, `clip-path` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| Transitions CSS, pas `@keyframes` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| Moins de 300 ms (sauf feuille et lancement) | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| `ease-out` ; jamais `ease-in` ; jamais depuis `scale(0)` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Rien d'animé pendant un geste direct | DESIGN §8 | fait | `SheetHost.tsx:123` `translateY` direct ; `DitherChart.tsx:34` `jumpWhileMoving` pour l'aperçu |  |
-| Courbe : 350 ms `ease-out`, le chiffre suit | DESIGN §8 | différent | `useAnimatedValues.ts:11` 450 ms ; `tokens.css:54` `--dur-curve: 450ms` ; `dither.ts:93-95` `ease-out cubic` OK | 350 ms |
+| Courbe : 350 ms `ease-out`, le chiffre suit | DESIGN §8 | fait | `src/chart/useAnimatedValues.ts` (`MORPH_MS = 350`) ; tests `useAnimatedValues.test.ts`, `e2e/intakes.spec.ts` |  |
 | Feuille : ouverture `.38s cubic-bezier(.32,.72,0,1)`, fermeture .30 s | DESIGN §8 | fait | `tokens.css:57-59` ; `SheetHost.css:51-60` |  |
-| Feuille : la hauteur change d'un coup | DESIGN §8 | bug | `SheetHost.css:53,60` `height .3s ease` | Retirer la transition de hauteur |
-| Voile : s'ouvre .30 s, se ferme .24 s, `ease-out` | DESIGN §8 | différent | `SheetHost.css:31` `opacity var(--dur-scrim) ease` (.3 s dans les deux sens, `ease`) | Ouverture .30 s, fermeture .24 s, `ease-out` |
+| Feuille : la hauteur change d'un coup | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| Voile : s'ouvre .30 s, se ferme .24 s, `ease-out` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Glisser une feuille : suit le doigt, ferme à > 25 % ou > 0,6 px/ms | DESIGN §8 | fait | `SheetHost.tsx:123,132` ; `gesture.ts` ; `gesture.test.ts` | Lire les seuils dans `gesture.ts` |
-| Toast : pile `transform .4s ease` | DESIGN §8 | absent | voir §5.4 |  |
-| Appui : `scale(.97)` en .12 s `ease-out` pour tous les boutons | DESIGN §8 | différent | `tokens.css:60,65-66` `--press-scale: 0.95`, `--dur-press: 0.14s` ; `add: 0.92` ; pas d'`ease-out` explicite | `.97`, .12 s, `ease-out` ; dock + : à trancher (0,92) |
-| Segmenté : `translateX(n × 100 %)`, .24 s | DESIGN §8 | différent | `tokens.css:53` `--dur-seg: 0.26s` | 0,24 s |
-| Couleur (sélection, fond) .18 s `ease` | DESIGN §8 | absent | `rg 'transition: (background\|color)' src` : 0 résultat | Ajouter aux sélections |
+| Toast : pile `transform .4s ease` | DESIGN §8 | fait | `src/toast/Toast.css`, `src/toast/Toaster.tsx` ; `e2e/toasts.spec.ts` |  |
+| Appui : `scale(.97)` en .12 s `ease-out` pour tous les boutons | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| Segmenté : `translateX(n × 100 %)`, .24 s | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
+| Couleur (sélection, fond) .18 s `ease` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Bulle d'heure, repère, glisser : aucune transition | DESIGN §8 | fait | `Explore.css` sans transition ; `Marks.css:4` `transform` .14 s sur le point (scale du repère) | Repère : mouvement d'appui, acceptable |
 | v4 Projecteur : `clip-path path(evenodd)` .28 s | DESIGN §8 | absent | voir §5.2 bis |  |
 | Badge « pop » à 1,3 au premier ajout | DESIGN §8 | fait | `Dock.css:66-71` | Passe en `@keyframes` : voir ci-dessus |

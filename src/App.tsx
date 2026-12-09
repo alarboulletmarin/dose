@@ -10,8 +10,7 @@ import { currentLang } from '@/i18n';
 import { DoseProvider, useDose } from '@/state/store';
 import { Launch, useLaunch } from '@/screen/Launch';
 import { Screen } from '@/screen/Screen';
-import { Toast } from '@/screen/Toast';
-import { UpdatePrompt } from '@/screen/UpdatePrompt';
+import { Toaster } from '@/toast';
 import { useLayout } from '@/ui/useLayout';
 
 function Shell() {
@@ -39,8 +38,7 @@ function Shell() {
     <>
       <div inert={launching} style={{ display: 'contents' }}>
       <Screen />
-      <Toast toast={dose.toast} hidden={dose.sheets.length > 0} raised={false} onDismiss={dose.dismissToast} />
-      <UpdatePrompt />
+      <Toaster />
       <SheetHost stack={dose.sheets} onBack={dose.backSheet} onCloseAll={dose.closeSheets} render={render} layout={layout} />
       </div>
       {launching && <Launch ready />}

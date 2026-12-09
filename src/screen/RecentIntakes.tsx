@@ -3,6 +3,8 @@ import { currentLang } from '@/i18n';
 import { formatTime } from '@/i18n/format';
 import { Pictogram } from '@/brand/Pictogram';
 import { ChevronSmall } from '@/ui/icons';
+import { usePop } from '@/ui/usePop';
+import { useRef } from 'react';
 import type { Intake } from '@/storage/types';
 import './RecentIntakes.css';
 
@@ -11,13 +13,15 @@ type Props = { intakes: Intake[]; rows: number; total: number; fresh: boolean; o
 export function RecentIntakes({ intakes, rows, total, fresh, onOpenJournal, onEdit }: Props) {
   const { t } = useTranslation();
   const lang = currentLang();
+  const count = useRef<HTMLSpanElement>(null);
+  usePop(count, fresh, total);
   return (
     <section className="recent" aria-labelledby="recent-title">
       <div className="recent__head">
         <h2 id="recent-title" className="recent__title">{t('intakes.title')}</h2>
         <button type="button" className="recent__all" onClick={onOpenJournal}>
           {t('intakes.seeAll')}
-          <span className={fresh ? 'recent__count recent__count--fresh' : 'recent__count'} aria-label={t('intakes.count', { n: total })}>
+          <span ref={count} className={fresh ? 'recent__count recent__count--fresh' : 'recent__count'} aria-label={t('intakes.count', { n: total })}>
             {total}
           </span>
           <ChevronSmall />

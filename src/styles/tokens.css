@@ -57,14 +57,15 @@
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-sheet-open: 0.38s;
   --dur-sheet-close: 0.3s;
-  --dur-scrim: 0.3s;
-  --dur-curve: 450ms;
+  --dur-scrim-open: 0.3s;
+  --dur-scrim-close: 0.24s;
+  --dur-curve: 350ms;
   --dur-toast-fade: 0.2s;
   --dur-toast-rise: 0.32s;
-  --dur-press: 0.14s;
-  --dur-seg: 0.26s;
-  --press-scale: 0.95;
-  --press-scale-add: 0.92;
+  --dur-press: 0.12s;
+  --dur-seg: 0.24s;
+  --dur-color: 0.18s;
+  --press-scale: 0.97;
 }
 
 :root[data-theme='light'] { color-scheme: light; }

@@ -69,7 +69,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform var(--dur-press);
+  transition: transform var(--dur-press) ease-out;
 }
 
 .add__drink:active { transform: scale(var(--press-scale)); }

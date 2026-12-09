@@ -10,4 +10,3 @@
 }
 .footer > span:first-child { flex: 1; }
 .footer .link-button { font-size: 12px; }
-.footer a { display: flex; align-items: center; min-height: var(--target); color: var(--fg); }

@@ -12,7 +12,7 @@ export function Footer() {
       <span>{t('footer.text')}</span>
       <button className="link-button" onClick={() => openSheet('legal')}>{t('footer.legal')}</button>
       <span>{t('app.version', { version: shortVersion(__APP_VERSION__) })}</span>
-      <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">{t('footer.support')}</a>
+      <a className="text-action" href={KOFI_URL} target="_blank" rel="noopener noreferrer">{t('footer.support')}</a>
     </footer>
   );
 }

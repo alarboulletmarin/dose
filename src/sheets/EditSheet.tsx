@@ -18,13 +18,14 @@ export function EditSheet() {
   const later = Math.min(bounds.max, intake.takenAt + STEP_MS);
   return <>
     <Group>
-      <label className="edit__row">
+      <div className="edit__row">
         <span>{t('edit.amount')}</span>
-        <span className="edit__amount"><input type="number" min="0" max="1000" step="5" inputMode="decimal" value={intake.mg} onChange={(e) => {
-          const mg = e.currentTarget.valueAsNumber;
-          if (Number.isFinite(mg)) dose.updateIntake(intake.id, { mg: Math.max(0, Math.min(1000, mg)) });
-        }} />{t('read.unit')}</span>
-      </label>
+        <div className="edit__stepper edit__amount">
+          <button type="button" aria-label={t('edit.less')} disabled={intake.mg <= 5} onClick={() => dose.updateIntake(intake.id, { mg: Math.max(5, Math.min(500, intake.mg - 10)) })}>−</button>
+          <span aria-live="polite">{intake.mg} {t('read.unit')}</span>
+          <button type="button" aria-label={t('edit.more')} disabled={intake.mg >= 500} onClick={() => dose.updateIntake(intake.id, { mg: Math.max(5, Math.min(500, intake.mg + 10)) })}>+</button>
+        </div>
+      </div>
       <div className="edit__row">
         <span>{t('edit.time')}</span>
         <div className="edit__stepper">

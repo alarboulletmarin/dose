@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--dur-press);
+  transition: transform var(--dur-press) ease-out;
 }
 
 .round-button:active:not([aria-disabled='true']) .round-button__disc { transform: scale(var(--press-scale)); }
@@ -45,3 +45,31 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.text-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 32px;
+  min-width: var(--target);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--s2);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.text-action::after {
+  content: '';
+  position: absolute;
+  inset: calc((32px - var(--target)) / 2) 0;
+}
+
+.text-action--small { height: 24px; }
+.text-action--small::after { inset-block: calc((24px - var(--target)) / 2); }

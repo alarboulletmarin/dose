@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation, currentLang } from '@/i18n';
 import { formatTime } from '@/i18n/format';
 import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { Pictogram } from '@/brand/Pictogram';
 import { getBeverage } from '@/data/beverages';
 import { Clock, Plus } from '@/ui/icons';
+import { usePop } from '@/ui/usePop';
 import './Dock.css';
 
 type Props = {
@@ -30,6 +31,9 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
   };
+
+  // minuteur d'appui long nettoyé au démontage
+  useEffect(() => cancel, []);
 
   return (
     <nav className="dock" aria-label={t('dock.label')}>
@@ -90,9 +94,7 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
             <span className="dock__name">{short}</span>
             <span className="dock__mg">+{drink.mg} {t('read.unit')}</span>
             {n > 0 && (
-              <span className={bump === id ? 'dock__badge dock__badge--pop' : 'dock__badge'} aria-label={t('dock.badge', { n })}>
-                {badgeLabel(n)}
-              </span>
+              <Badge n={n} pop={bump === id} label={t('dock.badge', { n })} />
             )}
           </button>
         );
@@ -101,5 +103,15 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
         <Plus />
       </button>
     </nav>
+  );
+}
+
+function Badge({ n, pop, label }: { n: number; pop: boolean; label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  usePop(ref, pop, n);
+  return (
+    <span ref={ref} className="dock__badge" aria-label={label}>
+      {badgeLabel(n)}
+    </span>
   );
 }
