@@ -1,6 +1,6 @@
 # Le prototype (Claude Design)
 
-Sources du canevas « dose — design », page v3 · Natif. On peut le jouer en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn
+Sources du canevas « dose — design », page v4 · Mona Sans, ambre poussé (même interface que la v3, nouvelle peau). On peut le jouer en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn
 
 ## Format d'un fichier `.dc.html`
 
@@ -13,11 +13,12 @@ Sources du canevas « dose — design », page v3 · Natif. On peut le jouer en 
 | Fichier | Contenu utile au portage |
 |---|---|
 | `App.dc.html` | L'app mobile complète : `amt()` et `level()` (Bateman), le calcul de la trame et des calques, les repères de prise (`markDown`, `markMove`, `markUp`, `markKey`), le glisser-déposer (`pDown`, `pMove`, `pUp`), la pile de feuilles (`go`, `back`, `sheetDown`, `sheetMove`, `sheetUp`, `sheetKey`), l'export et l'import, le toast |
+| `App.dc.html`, v4 | `nz()` et `vnz()` (grain stochastique), `sd()` et `settle` (frisson à l'arrivée d'une boisson), la poussière au-dessus de la courbe, `nowP` (tête de lecture), `ditherBand()` et `bandOp` (panache du dock), `dmaps()`, `prepFly()` et `flyD` (pixels qui volent), `learnVals()` (schéma de Comprendre) et `phases` (colonne de barres) |
 | `Wide.dc.html` | La même logique adaptée à la tablette (`layout="tablet"`) et au desktop : panneau d'ajout permanent, boîtes de dialogue, footer |
-| `Launch.dc.html` | L'écran de lancement : pixels qui se rassemblent, timings, mouvement réduit |
+| `Launch.dc.html` | L’écran de lancement : pixels qui forment le grain puis rejoignent la courbe, cibles calculées par Bateman, timings, mouvement réduit. L’entrée par blocs de l’app est dans `App.dc.html` (`intro`, `inS`, `inClip`). |
 | `Mark.dc.html` | La génération du grain (`geo()`, versions plein, diffusion, minimal) : base de `bean.ts` |
 | `Drink.dc.html` | Le rendu des pictogrammes. Les cartes sont aussi dans `src/brand/pictograms.json`. |
-| `Flow-*.dc.html` | Un état figé par parcours (numérotés de 2 à 13, voir `canvas.json`) |
+| `Flow-*.dc.html` | Un état figé par parcours (numérotés de 2 à 17, voir `canvas.json`) |
 | `canvas.json` | La disposition et les titres des artboards |
 
 ## À reprendre et à ne pas reprendre

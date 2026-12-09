@@ -1,372 +1,270 @@
 {
-  "v": 3,
-  "createdOnFiles": {
-    "v": 1,
-    "at": "2026-12-04T20:38:29Z"
-  },
-  "title": "dose — design",
-  "launch": {
-    "view": "canvas",
-    "page": "v3"
-  },
-  "pages": [
-    {
-      "id": "v3",
-      "name": "v3 · Natif"
-    },
-    {
-      "id": "v2",
-      "name": "v2 · Identité"
-    },
-    {
-      "id": "v1",
-      "name": "v1 · Mono"
-    }
-  ],
+  "page": "v4",
   "boards": {
-    "Main.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Mobile",
-      "is_interactive": true,
-      "page": "v1"
-    },
-    "Desktop.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 1440,
-      "h": 900,
-      "title": "Desktop",
-      "is_interactive": true,
-      "page": "v1"
-    },
-    "Systeme.dc.html": {
-      "x": 0,
-      "y": 1020,
-      "w": 1440,
-      "h": 900,
-      "title": "Système",
-      "page": "v1"
-    },
-    "v2/Mark.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 240,
-      "h": 240,
-      "title": "Grain (composant)",
-      "page": "v2"
-    },
-    "v2/Symbols.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 620,
-      "title": "Grain · trois versions",
-      "page": "v2"
-    },
-    "v2/Identity.dc.html": {
-      "x": 0,
-      "y": 920,
-      "w": 1440,
-      "h": 1000,
-      "title": "Identité · grain plein",
-      "page": "v2"
-    },
-    "v2/Mobile.dc.html": {
-      "x": 0,
-      "y": 2240,
-      "w": 390,
-      "h": 844,
-      "title": "Mobile",
-      "page": "v2",
-      "is_interactive": true
-    },
-    "v2/Desktop.dc.html": {
-      "x": 470,
-      "y": 2240,
-      "w": 1440,
-      "h": 900,
-      "title": "Desktop",
-      "page": "v2",
-      "is_interactive": true
-    },
-    "v2/Identity-Diffusion.dc.html": {
-      "x": 1520,
-      "y": 920,
-      "w": 1440,
-      "h": 1000,
-      "title": "Identité · grain en diffusion",
-      "page": "v2"
-    },
-    "v3/App.dc.html": {
+    "App.dc.html": {
       "x": 0,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "1 · Prototype à jouer",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Add.dc.html": {
+    "Flow-Add.dc.html": {
       "x": 470,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "2 · Ajouter : aperçu en pointillés",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Scrub.dc.html": {
+    "Flow-Scrub.dc.html": {
       "x": 940,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "3 · Toucher la courbe → Ajouter ici",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Toast.dc.html": {
+    "Flow-Toast.dc.html": {
       "x": 1410,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "4 · Ajout rapide + annuler",
-      "page": "v3",
+      "title": "4 · Ajouts rapides : pile de toasts (touche pour déplier, glisse pour fermer)",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Edit.dc.html": {
+    "Flow-Edit.dc.html": {
       "x": 1880,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "5 · Modifier une prise",
-      "page": "v3",
+      "title": "5 · Modifier une prise (boisson, quantité, heure)",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Learn.dc.html": {
+    "Flow-Learn.dc.html": {
       "x": 2350,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "6 · Comprendre",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Mark.dc.html": {
+    "Mark.dc.html": {
       "x": 0,
       "y": 1200,
       "w": 240,
       "h": 240,
       "title": "Grain (composant)",
-      "page": "v3"
+      "page": "v4"
     },
-    "v3/Drinks.dc.html": {
+    "Drinks.dc.html": {
       "x": 320,
       "y": 1200,
       "w": 1440,
       "h": 700,
       "title": "Pictogrammes des boissons",
-      "page": "v3"
+      "page": "v4"
     },
-    "v3/Drink.dc.html": {
+    "Drink.dc.html": {
       "x": 1840,
       "y": 1200,
       "w": 160,
       "h": 160,
       "title": "Pictogramme (composant)",
-      "page": "v3"
+      "page": "v4"
     },
-    "v3/Flow-Bed.dc.html": {
+    "Flow-Bed.dc.html": {
       "x": 2820,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "7 · Au coucher : ce que ça représente",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Settings.dc.html": {
+    "Flow-Settings.dc.html": {
       "x": 3290,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "8 · Réglages",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Fav.dc.html": {
+    "Flow-Fav.dc.html": {
       "x": 3760,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "9 · Changer un raccourci (appui long ou Réglages)",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Delete.dc.html": {
+    "Flow-Delete.dc.html": {
       "x": 4230,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "10 · Supprimer plusieurs prises",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Sources.dc.html": {
+    "Flow-Sources.dc.html": {
       "x": 4700,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "11 · Méthode, études et sources (depuis Réglages)",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Launch.dc.html": {
+    "Launch.dc.html": {
       "x": 5170,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "0 · Lancement (pixels → grain → app)",
-      "page": "v3",
+      "title": "0 · Lancement (pixels → grain → courbe → app)",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Wide.dc.html": {
+    "Wide.dc.html": {
       "x": 0,
       "y": 2240,
       "w": 1440,
       "h": 900,
       "title": "Desktop · 1440 × 900",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Tablet.dc.html": {
+    "Tablet.dc.html": {
       "x": 1520,
       "y": 2240,
       "w": 820,
       "h": 1180,
       "title": "Tablette · 820 × 1180",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Legal.dc.html": {
+    "Flow-Legal.dc.html": {
       "x": 5640,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "12 · Mentions légales et crédits (depuis Réglages)",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-Update.dc.html": {
+    "Flow-Update.dc.html": {
       "x": 6110,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "13 · Nouvelle version prête (Recharger · Nouveautés · Plus tard)",
-      "page": "v3",
+      "page": "v4",
       "is_interactive": true
     },
-    "v3/Flow-News.dc.html": {
+    "Flow-News.dc.html": {
       "x": 6580,
       "y": 0,
       "w": 390,
       "h": 844,
       "title": "14 · Nouveautés (changelog)",
-      "page": "v3",
+      "page": "v4",
+      "is_interactive": true
+    },
+    "Flow-First.dc.html": {
+      "x": 7050,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "15 · Prise en main (5 étapes, passable)",
+      "page": "v4",
+      "is_interactive": true
+    },
+    "Flow-Stats.dc.html": {
+      "x": 7520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "16 · Suivi : la semaine",
+      "page": "v4",
+      "is_interactive": true
+    },
+    "Flow-Month.dc.html": {
+      "x": 7990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "17 · Suivi : le mois (novembre)",
+      "page": "v4",
+      "is_interactive": true
+    },
+    "Flow-ToastsOpen.dc.html": {
+      "x": 8460,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "18 · Toasts dépliés : chacun garde son Annuler",
+      "page": "v4",
       "is_interactive": true
     }
   },
   "order": [
-    "Main.dc.html",
-    "Desktop.dc.html",
-    "Systeme.dc.html",
-    "v2/Mark.dc.html",
-    "v2/Symbols.dc.html",
-    "v2/Identity.dc.html",
-    "v2/Mobile.dc.html",
-    "v2/Desktop.dc.html",
-    "v2/Identity-Diffusion.dc.html",
-    "v3/App.dc.html",
-    "v3/Flow-Add.dc.html",
-    "v3/Flow-Scrub.dc.html",
-    "v3/Flow-Toast.dc.html",
-    "v3/Flow-Edit.dc.html",
-    "v3/Flow-Learn.dc.html",
-    "v3/Mark.dc.html",
-    "v3/Drinks.dc.html",
-    "v3/Drink.dc.html",
-    "v3/Flow-Bed.dc.html",
-    "v3/Flow-Settings.dc.html",
-    "v3/Flow-Fav.dc.html",
-    "v3/Flow-Delete.dc.html",
-    "v3/Flow-Sources.dc.html",
-    "v3/Launch.dc.html",
-    "v3/Wide.dc.html",
-    "v3/Tablet.dc.html",
-    "v3/Flow-Legal.dc.html",
-    "v3/Flow-Update.dc.html",
-    "v3/Flow-News.dc.html"
+    "App.dc.html",
+    "Flow-Add.dc.html",
+    "Flow-Scrub.dc.html",
+    "Flow-Toast.dc.html",
+    "Flow-Edit.dc.html",
+    "Flow-Learn.dc.html",
+    "Mark.dc.html",
+    "Drinks.dc.html",
+    "Drink.dc.html",
+    "Flow-Bed.dc.html",
+    "Flow-Settings.dc.html",
+    "Flow-Fav.dc.html",
+    "Flow-Delete.dc.html",
+    "Flow-Sources.dc.html",
+    "Launch.dc.html",
+    "Wide.dc.html",
+    "Tablet.dc.html",
+    "Flow-Legal.dc.html",
+    "Flow-Update.dc.html",
+    "Flow-News.dc.html",
+    "Flow-First.dc.html",
+    "Flow-Stats.dc.html",
+    "Flow-Month.dc.html",
+    "Flow-ToastsOpen.dc.html"
   ],
   "notes": {
-    "title": {
+    "v4title": {
       "x": 0,
       "y": -300,
-      "text": "dose — See what you drink.",
+      "text": "dose v4 — même app, peau plus affirmée : Anybody pour le chiffre, ambre poussé, trame d’ambiance",
       "kind": "title1",
-      "maxW": 1910,
-      "page": "v1"
+      "maxW": 8850,
+      "page": "v4"
     },
-    "v2title": {
-      "x": 0,
-      "y": -300,
-      "text": "dose — identité v2 · grain de café × Instrument Sans",
-      "kind": "title1",
-      "maxW": 2890,
-      "page": "v2"
-    },
-    "rowA": {
-      "x": 0,
-      "y": 660,
-      "text": "Identité — plein ou diffusion",
-      "kind": "title1",
-      "maxW": 2960,
-      "page": "v2"
-    },
-    "rowUI": {
-      "x": 0,
-      "y": 1980,
-      "text": "Interface — Instrument Sans",
-      "kind": "title1",
-      "maxW": 1910,
-      "page": "v2"
-    },
-    "v3title": {
-      "x": 0,
-      "y": -300,
-      "text": "dose v3 — une app native, livrée en PWA",
-      "kind": "title1",
-      "maxW": 6970,
-      "page": "v3"
-    },
-    "v3icons": {
+    "v4icons": {
       "x": 0,
       "y": 940,
       "text": "Grain et pictogrammes",
       "kind": "title1",
       "maxW": 2000,
-      "page": "v3"
+      "page": "v4"
     },
-    "v3wide": {
+    "v4wide": {
       "x": 0,
       "y": 1980,
       "text": "Tablette et desktop",
       "kind": "title1",
       "maxW": 2340,
-      "page": "v3"
+      "page": "v4"
     }
-  },
-  "designSystems": [],
-  "attachments": {}
+  }
 }
