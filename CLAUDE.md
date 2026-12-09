@@ -53,6 +53,10 @@ pnpm lint       # ESLint et greps interdits (gradient, monospace, uppercase)
 pnpm build      # build PWA, icônes générées depuis src/brand/bean.ts
 ```
 
+## Branches et releases
+
+`develop` est la branche de travail et celle par défaut sur GitHub : toute PR la vise. `main` est la production et ne reçoit que les PR de release. Chaque changement visible s'écrit dans `## [Unreleased]` de `CHANGELOG.md` au moment où il entre. Pour publier, depuis un `develop` propre et à jour : `DRY_RUN=1 scripts/release.sh X.Y.Z`, puis `scripts/release.sh X.Y.Z`. Le script date la section, monte `package.json`, régénère `changelog.json`, passe les contrôles de la CI et ouvre `release/X.Y.Z` → `main`. Fusionner cette PR, c'est publier : `release.yml` pose le tag `vX.Y.Z`, crée la Release GitHub depuis la section du changelog et ramène `main` dans `develop`. Jamais de tag à la main.
+
 ## Façon de travailler
 
 - Avancer **jalon par jalon** (HANDOFF.md §4). Chaque jalon finit vert : tests, lint, et la recette du jalon.
