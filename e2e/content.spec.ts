@@ -332,3 +332,16 @@ for (const [width, height] of SIZES) {
     }
   });
 }
+
+test('partage social : balises Open Graph et image de 1200 × 630', async ({ page, request }) => {
+  await page.goto('/');
+  const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+  expect(await meta('og:title')).toBe('dose : vois ce que tu bois');
+  const image = (await meta('og:image'))!;
+  expect(image).toMatch(/^https:\/\/[^/]+\/og\.png$/);
+  expect(await meta('og:url')).toBe(image.replace('og.png', ''));
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
+  const png = await (await request.get('/og.png')).body();
+  // en-tête IHDR : largeur puis hauteur sur 4 octets
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});

@@ -35,6 +35,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // l'image de partage ne sert qu'aux réseaux : pas dans le cache hors ligne
+        globIgnores: ['og.png'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         // ni skipWaiting ni clientsClaim : seule l'action « Recharger » active une nouvelle version

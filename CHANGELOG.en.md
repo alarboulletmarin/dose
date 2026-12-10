@@ -10,6 +10,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 - Three shortcuts to add a drink in one tap.
 - What will be left at bedtime, and why.
 - The legal notice and credits are complete.
+- A link to dose shared on social networks shows a preview of the curve.
 - When you add a drink, the pixels of its icon fly up into the curve, then the grain shivers and settles.
 - A new launch screen: the coffee bean breaks into pixels that settle onto your curve.
 - In Learn, an animated diagram shows caffeine entering your blood and clearing out, based on your half-life.

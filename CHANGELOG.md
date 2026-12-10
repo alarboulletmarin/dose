@@ -18,6 +18,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 - Trois raccourcis pour ajouter une boisson en un toucher.
 - Ce qu'il te restera au coucher, et pourquoi.
 - Les mentions légales et les crédits sont complets.
+- Un lien vers dose partagé sur les réseaux s'affiche avec un aperçu de la courbe.
 - Quand tu ajoutes une boisson, les pixels de son icône s'envolent jusqu'à la courbe, puis le grain frissonne et se fige.
 - Un nouvel écran de lancement : le grain de café se défait en pixels qui rejoignent ta courbe.
 - Dans Comprendre, un schéma animé montre la caféine passer dans le sang puis s'éliminer, selon ta demi-vie.
