@@ -12,6 +12,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
 ### Amélioré
 
 - On parle maintenant de dose : « Ajouter une dose », « Choisis ta dose ».
