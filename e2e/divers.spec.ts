@@ -124,7 +124,7 @@ test.describe('anglais', () => {
     const list = page.locator('.news__release ul').first();
     await expect(list).toHaveAttribute('lang', 'en');
     await expect(page.locator('.news__release li').first()).not.toContainText(/Les |La |Dans /);
-    await expect(page.locator('.news__release').first()).toContainText(Object.values(releasesEn[0].sections)[0][0]);
+    await expect(page.locator('.news__release').first()).toContainText(Object.values(releasesEn[0]!.sections)[0]![0]!);
   });
 });
 
