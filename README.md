@@ -6,7 +6,7 @@
 
 See what you drink. dose draws the caffeine estimated in your body over the day: what rises after a cup, and what will still be there at bedtime. No account, no tracking: everything stays on your device. French and English.
 
-[Changelog](CHANGELOG.md) · [The science](docs/SCIENCE.md) · [Specification](docs/SPEC.md)
+[Open dose](https://tadose.app) · [Changelog](CHANGELOG.md) · [The science](docs/SCIENCE.md) · [Specification](docs/SPEC.md)
 
 ## Why dose
 
