@@ -26,7 +26,7 @@ export function AddForm() {
   const add = useAddDrink();
   const { at, drinkId } = useAddDraft();
   const { handlers, swallowsClick } = useDrinkDrag();
-  // chaque ouverture repart sans boisson choisie
+  // chaque ouverture repart sans dose choisie
   useLayoutEffect(() => setDraft({ drinkId: null }), []);
 
   const { intakes, settings, day, now } = dose;

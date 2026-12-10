@@ -276,7 +276,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   3. toucher l'heure sur la courbe ;
   4. la ligne Coucher ;
   5. l'en-tête (jours, suivi, réglages).
-- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une boisson en bas pour commencer. »
+- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une dose en bas pour commencer. »
 - Tablette et desktop : mêmes étapes, zones mesurées dans le vrai code (`getBoundingClientRect`). Sur desktop, l'étape du dock vise le panneau d'ajout.
 
 ### 5.3 Feuilles

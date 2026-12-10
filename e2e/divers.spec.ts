@@ -76,7 +76,7 @@ test('mentions neutres EFSA : 200 mg par prise puis 400 mg par jour, sans alerte
 test('Ajouter : la mention EFSA suit le total du jour avec la boisson essayée', async ({ page }) => {
   await start(page);
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).click(); // 7 × 65 = 455
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   await expect(dialog(page).getByText(/400 mg par jour/)).toHaveCount(0);
   await dialog(page).getByRole('button', { name: /^Espresso/ }).click();
   await expect(dialog(page).getByText(/400 mg par jour/)).toBeVisible();
@@ -85,7 +85,7 @@ test('Ajouter : la mention EFSA suit le total du jour avec la boisson essayée',
 
 test('Comprendre : une boisson essayée puis abandonnée ne reste pas en aperçu', async ({ page }) => {
   await start(page);
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   await dialog(page).getByRole('button', { name: /^Espresso/ }).click();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
