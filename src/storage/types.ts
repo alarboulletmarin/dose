@@ -13,7 +13,7 @@ export type Settings = {
 };
 
 export type ExportFile = {
-  app: 'dose';
+  app: 'tadose';
   format: 1;
   exportedAt: string; // ISO 8601
   settings: Settings;

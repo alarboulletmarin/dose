@@ -27,9 +27,16 @@ describe('export', () => {
     expect(parseImport(JSON.stringify(out))).toEqual({ ok: true, settings: current, intakes });
   });
 
+  it('marks the file tadose and still reads files exported as dose', () => {
+    expect(buildExport(current, [], new Date()).app).toBe('tadose');
+    expect(parseImport(file({ app: 'tadose' })).ok).toBe(true);
+    expect(parseImport(file({ app: 'dose' })).ok).toBe(true);
+    expect(parseImport(file({ app: 'autre' })).ok).toBe(false);
+  });
+
   it('names the file after the local date', () => {
-    expect(exportFileName(new Date(2026, 0, 5, 0, 0))).toBe('dose-2026-01-05.json');
-    expect(exportFileName(new Date(2026, 11, 31, 23, 59))).toBe('dose-2026-12-31.json');
+    expect(exportFileName(new Date(2026, 0, 5, 0, 0))).toBe('tadose-2026-01-05.json');
+    expect(exportFileName(new Date(2026, 11, 31, 23, 59))).toBe('tadose-2026-12-31.json');
   });
 });
 

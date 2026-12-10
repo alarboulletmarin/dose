@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useTranslation } from '@/i18n';
 import { formatTime } from '@/i18n/format';
 import { currentLang } from '@/i18n';
@@ -6,6 +7,7 @@ import { chartGrid } from '@/chart/dither';
 import { getDraft, setDraft, useAddDraft } from '@/state/addDraft';
 import { useAddDrink } from '@/state/useAddDrink';
 import { useDose } from '@/state/store';
+import { HOME, isOldAddress } from '@/lib/address';
 import { dayModel } from '@/state/dayModel';
 import { Header } from './Header';
 import { ChartCard } from './ChartCard';
@@ -102,11 +104,21 @@ export function Screen() {
       />
   );
 
+  const moved = isOldAddress(location.hostname);
   return (
     <div className="screen" onPointerDownCapture={(e) => {
       if (dose.selectedIntakeId && e.target instanceof Element && !e.target.closest('[data-mark], [data-mark-actions], .explore__range')) dose.selectIntake(null);
     }}>
-      {!dose.persistent && <p className="screen__banner" role="status">{t('storage.unavailable')}</p>}
+      {(!dose.persistent || moved) && (
+        <div className="screen__banners">
+          {!dose.persistent && <p className="screen__banner" role="status">{t('storage.unavailable')}</p>}
+          {moved && (
+            <p className="screen__banner" role="status">
+              <Trans i18nKey="moved.text" components={{ a: <a href={HOME} /> }} />
+            </p>
+          )}
+        </div>
+      )}
       <Header />
       <main className="screen__main">
       <ChartCard model={model} cols={cols} rows={rows} onLearn={() => dose.openSheet('learn')} onNow={backToNow} onAdd={openAdd} />

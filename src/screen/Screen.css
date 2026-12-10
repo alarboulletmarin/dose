@@ -12,8 +12,8 @@
 .screen > .dock { margin-top: auto; }
 .screen > .recent { margin-top: 4px; }
 
+.screen__banners { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .screen__banner {
-  flex: none;
   margin: 0;
   padding: 8px 12px;
   border-radius: var(--r-group);
@@ -21,6 +21,7 @@
   font-size: 13px;
   color: var(--fg);
 }
+.screen__banner a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 /* repli DESIGN §7 */
 @media (max-height: 740px) {
@@ -58,7 +59,11 @@
   .screen > .header { grid-column: 1 / -1; }
   .screen__main { grid-column: 1; grid-row: 2; gap: 20px; }
   .screen__summary { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
-  .screen__banner { position: fixed; top: 0; left: 32px; z-index: 1; }
+  /* bandeaux au-dessus de l'en-tête, sur toute la largeur : rien n'est masqué */
+  .screen__banners { grid-column: 1 / -1; padding-top: 12px; }
+  .screen:has(> .screen__banners) { grid-template-rows: auto 64px minmax(0, 1fr) auto; }
+  .screen:has(> .screen__banners) .screen__main,
+  .screen:has(> .screen__banners) .add-panel { grid-row: 3; }
   .screen .chart-card__read { height: 92px; }
 }
 @media (max-height: 740px) {

@@ -28,7 +28,7 @@ test('installable : manifeste en PNG et aucune erreur d’installabilité', asyn
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
-  expect(manifest.name).toBe('dose');
+  expect(manifest.name).toBe('tadose');
   expect(manifest.icons.map((i: { src: string }) => i.src)).toEqual(['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']);
   for (const i of manifest.icons) expect((await page.request.get('/' + i.src)).headers()['content-type']).toBe('image/png');
   const cdp = await page.context().newCDPSession(page);

@@ -1,8 +1,8 @@
-# DESIGN.md — dose
+# DESIGN.md — tadose
 
 Design system figé. On implémente, on n'explore plus. Toute dérogation à une règle marquée **ABSOLU** se discute avant d'écrire du code.
 
-Référence visuelle : canevas Claude Design « dose — design », page **v4 · Mona Sans, ambre poussé**. La page v3 garde la même interface avec l'ancienne identité : elle est archivée.
+Référence visuelle : canevas Claude Design « tadose — design », page **v4 · Mona Sans, ambre poussé**. La page v3 garde la même interface avec l'ancienne identité : elle est archivée.
 
 | Artboard | Contenu |
 |---|---|
@@ -14,7 +14,7 @@ Référence visuelle : canevas Claude Design « dose — design », page **v4 ·
 
 Les pages v3, v2 et v1 sont archivées.
 
-> v3 — décembre 2026 : dose se comporte comme une **app native** (feuilles, dock, gestes), livrée en PWA.
+> v3 — décembre 2026 : tadose se comporte comme une **app native** (feuilles, dock, gestes), livrée en PWA.
 >
 > **v4 — décembre 2026 : même interface que la v3 (structure, tailles, gestes, feuilles), nouvelle peau.** Police Mona Sans, palette espresso et ambre poussée, grain stochastique au lieu du damier régulier, et des pixels qui bougent seulement quand il se passe quelque chose.
 
@@ -42,7 +42,7 @@ Les pages v3, v2 et v1 sont archivées.
 
 ### 1.1 Principes
 
-- **Le nom est « dose »** : en minuscules, **sans point final**, sans capitale initiale, même en début de phrase.
+- **Le nom est « tadose »** : en minuscules, **sans point final**, sans capitale initiale, même en début de phrase.
 - **Le symbole est un grain de café** fait de pixels carrés en Bayer 4×4 (la matrice ordonnée est gardée pour le logo, §0).
 - **ABSOLU** : ni contour, ni dégradé, ni ombre, ni pixel arrondi. Chaque pixel est allumé ou éteint, d'une seule couleur.
 
@@ -150,7 +150,7 @@ Auto (`prefers-color-scheme`), Clair, Sombre. Le sombre est la référence. Une 
 ## 3. Typographie
 
 - **Mona Sans** seule (GitHub, licence OFL), variable sur deux axes : largeur 75 à 125, graisse 200 à 900. En woff2 auto-hébergé pour fonctionner hors ligne (fichier de github.com/github/mona-sans, ou celui de Google Fonts téléchargé au build). Repli : `system-ui, sans-serif`.
-- **Deux usages seulement de la version élargie** (`'wdth' 125`, graisse 760) : la valeur principale et le wordmark. Tout le reste est en largeur normale (100). C'est ce contraste qui rend dose reconnaissable ; il ne marche que s'il reste rare.
+- **Deux usages seulement de la version élargie** (`'wdth' 125`, graisse 760) : la valeur principale et le wordmark. Tout le reste est en largeur normale (100). C'est ce contraste qui rend tadose reconnaissable ; il ne marche que s'il reste rare.
 - **Chiffres tabulaires partout.** Pas de monospace, pas de capitales, pas d'interlettrage positif.
 - **Rien de trop gros** : en v4, les tailles ont baissé par rapport à la v3, car la version élargie prend plus de place.
 
@@ -242,7 +242,7 @@ Pour une colonne de hauteur `h`, la cellule de la ligne `r` a l'intensité `(0,0
 De haut en bas :
 
 1. **En-tête.**
-   - À gauche : le grain minimal 14 px et `dose · ven. 4 déc.`, avec le titre `Aujourd'hui` en dessous (taille au §3 : 24 px sur mobile).
+   - À gauche : le grain minimal 14 px et `tadose · ven. 4 déc.`, avec le titre `Aujourd'hui` en dessous (taille au §3 : 24 px sur mobile).
    - À droite : jour précédent, jour suivant, **Suivi** (icône à trois barres), Réglages, en ronds de 36 px dans des cibles de 44 px.
 2. **Carte du graphique**, hauteur fixe de 322 px.
    - Ligne de lecture : la valeur en grand, et à droite une pastille. Selon l'état, la pastille affiche :
@@ -314,7 +314,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
 - Les toasts restent cachés tant qu'une feuille est ouverte.
 - **Variante mise à jour** :
   - marges latérales de 12 px (au lieu de 16) ;
-  - texte 14 px : « **dose 1.1** est prête », la version en 600 ;
+  - texte 14 px : « **tadose 1.1** est prête », la version en 600 ;
   - pastille `Recharger` de 32 px, inversée (fond `--bg`, texte `--fg`), 13 px 600 ;
   - lien `Nouveautés` 13 px souligné ;
   - `×` à 70 % d'opacité, dans une cible de 44 × 44 px.
@@ -362,7 +362,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
 ### 5.6 Desktop (1440 × 900) et tablette (820 × 1180)
 
 - **Desktop** :
-  - En-tête pleine largeur : logo, `dose · date`, navigation de jour au centre, `Comprendre` et Réglages à droite.
+  - En-tête pleine largeur : logo, `tadose · date`, navigation de jour au centre, `Comprendre` et Réglages à droite.
   - Colonne de gauche : la carte du graphique, puis en dessous la carte Coucher (320 px) et la carte Prises.
   - Colonne de droite : le **panneau d'ajout permanent**, de 400 px, avec les raccourcis, les catégories, une grille de 4 boissons, l'heure, l'impact et le CTA.
   - Footer de 44 px : une phrase sur les données, le lien `Mentions légales et crédits`, et la pastille `Soutenir le projet sur Ko-fi`.
@@ -417,7 +417,7 @@ Règles (d'après Emil Kowalski) :
 | Tête de lecture | Aucune animation : elle est à sa place |
 | Schéma de Comprendre | Image par image, 110 ms, feuille ouverte seulement (§5.4 bis) |
 
-**Ce qui ne bouge jamais au repos** : le panache du dock, la tête de lecture, le logo d'en-tête, la courbe. Un mouvement continu en bordure d'écran attire l'œil en permanence ; dose ne fait pas ça.
+**Ce qui ne bouge jamais au repos** : le panache du dock, la tête de lecture, le logo d'en-tête, la courbe. Un mouvement continu en bordure d'écran attire l'œil en permanence ; tadose ne fait pas ça.
 
 `prefers-reduced-motion: reduce` coupe tous les déplacements (transform, clip-path, vol, frisson, schéma animé) ; les fondus d'opacité restent. La courbe saute alors directement à sa valeur, sans vol de pixels ni frisson.
 
@@ -428,7 +428,7 @@ Le grain se construit, puis se défait pour construire la page. Pas de coupure :
 | Temps | Ce qui se passe |
 |---|---|
 | 0 – 1 040 ms | 210 pixels dispersés se rassemblent en grain (Bayer, ambre `#F7A928`) |
-| 900 / 1 100 ms | Le mot `dose` apparaît, puis la tagline |
+| 900 / 1 100 ms | Le mot `tadose` apparaît, puis la tagline |
 | 1 420 – 1 640 ms | Le mot et la tagline s'effacent en remontant de 6 px |
 | 1 480 – 2 340 ms | Chaque pixel quitte le grain pour une cellule sous la courbe du jour, de gauche à droite (décalage de 0 à 300 ms selon la colonne), en rétrécissant de 6 à 2,8 px (0,8 cellule) |
 | 1 520 – 1 940 ms | Le fond espresso s'efface : l'app apparaît dessous |

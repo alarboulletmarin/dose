@@ -1,8 +1,8 @@
-# SCIENCE.md — dose
+# SCIENCE.md — tadose
 
 Référence scientifique du moteur de calcul. Tout chiffre affiché par l'app doit pouvoir être retrouvé ici. Si une valeur n'est pas dans ce document, elle n'entre pas dans l'app.
 
-> dose **estime**, elle ne **mesure** pas. Le modèle décrit une personne moyenne. Il ne remplace ni un avis médical ni une mesure biologique.
+> tadose **estime**, elle ne **mesure** pas. Le modèle décrit une personne moyenne. Il ne remplace ni un avis médical ni une mesure biologique.
 
 ---
 
@@ -64,7 +64,7 @@ Le réglage s'intitule **« Vitesse d'élimination »** (Rapide, Moyenne, Lente)
 
 ### 3.4 Règles de calcul
 
-- **Temps** : tout est stocké en epoch ms. Les durées sont converties en heures pour la formule. Une **journée dose** court de 06:00 à 06:00 le lendemain (heure locale). Le graphique en montre la fenêtre 06:00 → 02:00. Un jour de changement d'heure dure 23 h ou 25 h : on le calcule avec `Date`, jamais en ajoutant 24 h.
+- **Temps** : tout est stocké en epoch ms. Les durées sont converties en heures pour la formule. Une **journée tadose** court de 06:00 à 06:00 le lendemain (heure locale). Le graphique en montre la fenêtre 06:00 → 02:00. Un jour de changement d'heure dure 23 h ou 25 h : on le calcule avec `Date`, jamais en ajoutant 24 h.
 - **Minuit ne remet rien à zéro.** `Q(t)` somme toutes les prises de l'historique dont l'âge est inférieur à l'**horizon de 10 demi-vies** (au-delà, il reste moins de 0,1 % de la dose). Avec `t½ = 7 h`, l'horizon est de 70 h.
 - **Échantillonnage du graphique** : on évalue `Q(t)` de façon analytique en chaque colonne de pixels, sans intégration numérique. Le coût est négligeable (≈ 200 colonnes × une dizaine de prises).
 - **Arrondi d'affichage** : on arrondit au mg entier. En dessous de 1 mg, on affiche `< 1`. On n'affiche jamais de décimales.
@@ -84,7 +84,7 @@ Le réglage s'intitule **« Vitesse d'élimination »** (Rapide, Moyenne, Lente)
 | `residualAt(intakes, bedtime, params)` | Caféine au coucher |
 | `simulate(intakes, hypothetical, bedtime, params)` | `{ without, with, delta }` au coucher, plus deux séries |
 | `peakOf(dose, params)` | `{ tMaxH, amount }` pour une prise isolée |
-| `dailyIntake(intakes, day)` | Somme des mg **bus** dans la journée dose [06:00 ; 06:00 J+1) (sans le modèle) |
+| `dailyIntake(intakes, day)` | Somme des mg **bus** dans la journée tadose [06:00 ; 06:00 J+1) (sans le modèle) |
 
 `tMax = ln(ka/ke) / (ka − ke)`.
 

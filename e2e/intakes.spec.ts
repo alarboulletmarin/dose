@@ -364,7 +364,7 @@ test('une prise importée dont l’id contient un guillemet se glisse sans erreu
   const file = { app: 'dose', format: 1, exportedAt: new Date().toISOString(),
     settings: { halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'] },
     intakes: [{ id: 'a"b]', drinkId: 'esp', name: 'Espresso', mg: 60, takenAt: at(8).getTime() }] };
-  await page.getByLabel('Importer un fichier dose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.getByLabel('Importer un fichier tadose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.keyboard.press('Escape');
   const mark = page.getByRole('button', { name: /^Espresso à 8h00/ });
   const box = (await mark.boundingBox())!;

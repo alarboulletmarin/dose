@@ -1,4 +1,4 @@
-# SPEC.md — dose
+# SPEC.md — tadose
 
 Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'apparence), **SCIENCE.md** (les calculs) et **i18n/** (tous les textes). En cas de conflit, SCIENCE.md tranche les chiffres, DESIGN.md le visuel, et cette spec le comportement. Le prototype du canevas (page v4 · Mona Sans, ambre poussé) ne départage que si les docs se taisent.
 
@@ -229,7 +229,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 | Suppression | `Espresso supprimé`, `3 prises supprimées` | Annuler | 6 s |
 | Import | `12 prises importées` | Annuler, ce qui restaure l'état précédent en entier | 8 s |
 | Import invalide | `Fichier non reconnu` | OK. Rien n'est modifié. | 8 s |
-| Nouvelle version | **dose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
+| Nouvelle version | **tadose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
 
 ### 9.2 Export
 
@@ -246,7 +246,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 ### 9.4 Mise à jour
 
 - `vite-plugin-pwa` en mode `prompt`. Quand `onNeedRefresh` se déclenche, on affiche le toast de mise à jour, sur le modèle de l'avis « prête · Redémarrer · Ce qui a changé · × » de herdr.
-  - Texte : **dose 1.1** est prête. Le numéro de version est en gras.
+  - Texte : **tadose 1.1** est prête. Le numéro de version est en gras.
   - `Recharger` : une pastille inversée (fond `--bg`, texte `--fg`). Elle appelle `updateSW(true)` : le service worker en attente prend la main, puis la page se recharge.
   - `Nouveautés` : un lien souligné qui ouvre la feuille Nouveautés (§9.5). Le toast se cache pendant que la feuille est ouverte, puis revient à sa fermeture.
   - `×` (« Plus tard ») : cache le toast pour la session. La nouvelle version s'installe d'elle-même au prochain lancement à froid. Une pastille carrée accent reste sur la ligne Nouveautés des Réglages.
@@ -258,7 +258,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 - **Source unique : `CHANGELOG.md`**, au format Keep a Changelog. Au build, un script en tire `changelog.json` : version, date et sections. Seules les sections destinées aux personnes qui utilisent l'app sont gardées : Nouveau (Added), Amélioré (Changed), Corrigé (Fixed), plus « Première version » pour la 1.0. Le reste (Interne, Dépendances) n'entre pas dans l'app.
 - Les entrées s'écrivent pour la personne qui utilise l'app : tutoiement, une phrase, pas de jargon (« Glisse une feuille vers le bas pour la fermer. »). Le changelog anglais vit dans `CHANGELOG.en.md`, ou en clés i18n si on préfère.
 - Feuille `Nouveautés` (640 px), ouverte depuis le toast ou depuis Réglages, puis Nouveautés. Elle contient :
-  - quand une version attend, une carte en haut : grain, « dose 1.1 est prête », « Recharge pour l'installer. Tes données ne bougent pas. », et le bouton `Recharger` ;
+  - quand une version attend, une carte en haut : grain, « tadose 1.1 est prête », « Recharge pour l'installer. Tes données ne bougent pas. », et le bouton `Recharger` ;
   - puis, par version, de la plus récente à la plus ancienne : « Version 1.1 » et sa date (ou « Prête à installer », ou « · installée »), les groupes Nouveau, Amélioré, Corrigé, et des puces carrées de 5 px en accent ;
   - en pied : « L'historique complet est dans CHANGELOG.md, sur le dépôt. »
 - On n'ouvre jamais Nouveautés d'office après une mise à jour : pas d'écran « Quoi de neuf » imposé.
@@ -267,11 +267,11 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 
 Les groupes, dans l'ordre :
 
-1. **À propos** : grain plein, `dose`, `Version 1.1 · Vois ce que tu bois.`, puis quatre lignes :
+1. **À propos** : grain plein, `tadose`, `Version 1.1 · Vois ce que tu bois.`, puis quatre lignes :
    - Nouveautés, avec `Version 1.1 ›` à droite, ou une pastille accent et `1.2 prête ›` si une mise à jour attend ;
    - Méthode, études et sources ;
    - Mentions légales et crédits ;
-   - Soutenir dose, avec le pictogramme espresso dans un rond accent. Le lien Ko-fi s'ouvre dans un nouvel onglet.
+   - Soutenir tadose, avec le pictogramme espresso dans un rond accent. Le lien Ko-fi s'ouvre dans un nouvel onglet.
 2. **Ton corps** : la vitesse d'élimination (Rapide 3 h, Moyenne 5 h, Lente 7 h), avec une phrase d'explication pour chacune. Puis l'heure du coucher, par pas de 30 min, de 12h00 à 11h30, en boucle.
 3. **Raccourcis du bas** : les 3 lignes. L'astuce de l'appui long en dessous.
 4. **Affichage** : Thème (Auto, Clair, Sombre) et Langue (Auto, Français, English).
@@ -299,7 +299,7 @@ Les champs non remplis sont marqués `à compléter` dans le prototype, et **doi
 ## 12. Langues
 
 - **Aucune concaténation de morceaux de phrase dans le code.** Chaque phrase est une clé avec des paramètres (`{drink}`, `{time}`, `{mg}`), et les pluriels passent par l'ICU (`{n, plural, one {…} other {…}}`).
-- Mise en forme : les balises ICU (`<b>…</b>`) servent au gras dans une phrase, par exemple « **dose 1.1** est prête ». Le gras ne s'obtient jamais en découpant la phrase.
+- Mise en forme : les balises ICU (`<b>…</b>`) servent au gras dans une phrase, par exemple « **tadose 1.1** est prête ». Le gras ne s'obtient jamais en découpant la phrase.
 - Heures : `formatTime(date, lang)`. En français `14h20`, en anglais `2:20 pm`.
 - Nombres : `Intl.NumberFormat`. Virgule décimale en français (`3,5 h`), point en anglais.
 - Option Auto : `navigator.language` commence par `fr` → français, sinon anglais.
@@ -359,6 +359,6 @@ Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientH
 - [x] Les mentions légales sont remplies, sans aucun `à compléter`.
 - [x] Le zéro scroll tient sur toutes les tailles du §13.
 - [x] Le CSS ne contient aucun `gradient`, aucune police monospace, aucun `text-transform: uppercase` (vérification `grep` en CI).
-- [x] « dose » n'apparaît jamais avec un point final ni une capitale initiale.
+- [x] « tadose » n'apparaît jamais avec un point final ni une capitale initiale.
 - [ ] L'app fonctionne hors ligne après la première visite et s'installe sur iOS, Android et desktop.
 - [ ] Lighthouse : PWA ✓, Accessibilité ≥ 95, SEO 100. (Accessibilité et SEO mesurés à 100 en mobile et desktop ; Lighthouse n'a plus de catégorie PWA : l'installabilité se vérifie sur appareil.)

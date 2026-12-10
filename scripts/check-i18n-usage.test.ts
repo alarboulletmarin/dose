@@ -83,19 +83,19 @@ describe('interface catalog usage', () => {
 
 // « oral dose. » est un terme scientifique, pas le nom de l’app.
 function brandErrors(text: string): string[] {
-  return text.match(/\bDose\b|(?<!oral )\bdose\.(?=\s|$|<)/g) ?? [];
+  return text.match(/\bTa[Dd]ose\b|\btadose\.(?=\s|$|<)/g) ?? [];
 }
 
 describe('editorial brand spelling', () => {
   it('rejects a capital or final full stop, while allowing file names and identifiers', () => {
-    expect(brandErrors('Dose is ready. Support dose.')).toEqual(['Dose', 'dose.']);
-    expect(brandErrors('dose.json dose:v1 dose 1.0 dose an oral dose.')).toEqual([]);
+    expect(brandErrors('Tadose is ready. Support tadose. TaDose.')).toEqual(['Tadose', 'tadose.', 'TaDose']);
+    expect(brandErrors('tadose.json tadose 1.0 tadose an oral dose. Dose and dose.')).toEqual([]);
   });
 
   it('keeps catalog copy and displayed changelogs lowercase without a final full stop', () => {
     for (const catalog of catalogs) {
       for (const [key, message] of Object.entries(catalog)) expect(brandErrors(message), key).toEqual([]);
-      expect(catalog['app.name']).toBe('dose');
+      expect(catalog['app.name']).toBe('tadose');
     }
     for (const path of ['src/data/changelog.json', 'src/data/changelog.en.json']) {
       const releases = JSON.parse(readFileSync(path, 'utf8')) as unknown;

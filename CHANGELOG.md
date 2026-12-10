@@ -1,10 +1,10 @@
 # Changelog
 
-Toutes les évolutions notables de dose. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les versions suivent [SemVer](https://semver.org/lang/fr/).
+Toutes les évolutions notables de tadose. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les versions suivent [SemVer](https://semver.org/lang/fr/).
 
 **Ce fichier alimente l'app.** Au build, `scripts/changelog.ts` le convertit en `src/data/changelog.json`. Seules les sections **Nouveau**, **Amélioré** et **Corrigé** passent dans l'app (feuille Nouveautés, SPEC §9.5). Règles d'écriture de ces trois sections :
 
-- On écrit pour la personne qui utilise dose, pas pour le développeur.
+- On écrit pour la personne qui utilise tadose, pas pour le développeur.
 - Tutoiement, une phrase par entrée, verbe d'action ou constat simple.
 - Pas de jargon technique : pas de nom de composant, de bibliothèque ou de ticket.
 
@@ -14,17 +14,18 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Nouveau
 
+- dose s'appelle désormais tadose, à l'adresse tadose.app ; l'ancienne adresse t'y renvoie et t'explique comment garder tes prises.
 - La courbe de caféine estimée dans ton corps, de 6h à 2h.
 - Trois raccourcis pour ajouter une boisson en un toucher.
 - Ce qu'il te restera au coucher, et pourquoi.
 - Les mentions légales et les crédits sont complets.
-- Un lien vers dose partagé sur les réseaux s'affiche avec un aperçu de la courbe.
+- Un lien vers tadose partagé sur les réseaux s'affiche avec un aperçu de la courbe.
 - Quand tu ajoutes une boisson, les pixels de son icône s'envolent jusqu'à la courbe, puis le grain frissonne et se fige.
 - Un nouvel écran de lancement : le grain de café se défait en pixels qui rejoignent ta courbe.
 - Dans Comprendre, un schéma animé montre la caféine passer dans le sang puis s'éliminer, selon ta demi-vie.
 - Un ajout rapide qui dépasse 400 mg dans la journée, ou 200 mg en une prise, l'indique en une ligne neutre dans le message.
 - Le suivi de ta semaine et de ton mois s'ouvre depuis l'icône à barres en haut de l'écran ou depuis le Journal : touche un jour pour voir ce que tu as bu et ce qu'il restait au coucher, puis affiche-le.
-- Découvre dose en cinq étapes à ton premier lancement, avec des zones que tu peux vraiment essayer, et relance cette prise en main quand tu veux depuis les Réglages.
+- Découvre tadose en cinq étapes à ton premier lancement, avec des zones que tu peux vraiment essayer, et relance cette prise en main quand tu veux depuis les Réglages.
 - Dans Modifier, choisis une autre boisson : son nom et sa dose remplacent ceux de la prise.
 - Au-delà de 200 mg par prise ou de 400 mg par jour, un repère EFSA neutre s'affiche quand tu ajoutes ou modifies une boisson.
 - Les Nouveautés s'affichent en anglais quand dose est en anglais.
@@ -46,7 +47,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 - Le Journal renvoie vers le suivi au lieu de ses 7 barres.
 - Quand ta journée est vide, une indication t'invite à toucher une boisson pour commencer.
 - Sur un petit écran, le jour affiché s'écrit en entier en haut de l'écran.
-- dose adopte une nouvelle typographie, Mona Sans, avec un grand chiffre élargi et des couleurs d'espresso plus profondes.
+- tadose adopte une nouvelle typographie, Mona Sans, avec un grand chiffre élargi et des couleurs d'espresso plus profondes.
 - Le logo et l'icône de l'app passent à un ambre plus franc sur fond espresso.
 - Le graphique prend un grain plus naturel, avec quelques grains qui s'échappent de la courbe.
 - Un fin nuage de grain monte vers les raccourcis du bas, et s'efface quand un message passe dessus.

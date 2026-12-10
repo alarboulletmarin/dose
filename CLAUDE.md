@@ -1,4 +1,4 @@
-# CLAUDE.md — dose
+# CLAUDE.md — tadose
 
 PWA qui rend visible la caféine dans l'organisme. Front-only, offline, sans compte. Ce fichier va à la racine du dépôt.
 
@@ -32,7 +32,7 @@ Prototype en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn (page « 
 - **Rien ne bouge au repos.** Le mouvement n'arrive qu'avec un évènement (ajout, ouverture de Comprendre, lancement) et respecte `prefers-reduced-motion`.
 - La version élargie de Mona Sans (`wdth` 125) est réservée à la valeur principale et au wordmark.
 - Jamais d'information portée par la couleur seule. Cibles de 44 px minimum. WCAG 2.2 AA.
-- « dose » toujours en minuscules, sans point final.
+- « tadose » toujours en minuscules, sans point final.
 - Chaque valeur issue du modèle est dite « estimée ». Les repères EFSA sont des seuils, jamais des objectifs.
 - **Aucune phrase assemblée par morceaux dans le code** : tout passe par `t('clé', { params })` (ICU).
 - Ni emoji, ni bibliothèque d'icônes. SVG maison et pictogrammes en pixels (`src/brand/pictograms.json`).
@@ -44,7 +44,7 @@ Prototype en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn (page « 
 - Les animations image par image (vol des pixels, frisson, schéma) vivent dans leur propre composant et écrivent un attribut `d` par image, sans rendu de l'écran entier. Chaque minuteur, `requestAnimationFrame` ou écouteur est nettoyé.
 - Petits composants, un fichier CSS par composant, tokens dans `src/styles/tokens.css`.
 - Toutes les animations passent par les valeurs de DESIGN.md §8 et respectent `prefers-reduced-motion`.
-- `CHANGELOG.md` mis à jour à chaque version. Les sections Nouveau, Amélioré et Corrigé s'affichent dans l'app (feuille Nouveautés) : on les écrit pour la personne qui utilise dose, au tutoiement, une phrase par entrée. Le technique va dans Interne.
+- `CHANGELOG.md` mis à jour à chaque version. Les sections Nouveau, Amélioré et Corrigé s'affichent dans l'app (feuille Nouveautés) : on les écrit pour la personne qui utilise tadose, au tutoiement, une phrase par entrée. Le technique va dans Interne.
 
 ## Commandes
 

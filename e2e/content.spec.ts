@@ -127,14 +127,14 @@ async function exportData(page: Page) {
 }
 
 const pick = (page: Page, content: string) =>
-  page.getByLabel('Importer un fichier dose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+  page.getByLabel('Importer un fichier tadose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(content) });
 
 test('export puis import à l’identique ; Annuler restaure ; un fichier invalide ne change rien', async ({ page }) => {
   await scenario(page);
   await openSettings(page);
   await expect(row(page, /Exporter/)).toContainText('2 prises · JSON');
   const first = await exportData(page);
-  expect(first.name).toBe('dose-2026-12-04.json');
+  expect(first.name).toBe('tadose-2026-12-04.json');
   await expect(dialog(page)).toContainText('Fichier enregistré dans tes téléchargements.');
 
   // invalide : rien ne bouge
@@ -304,10 +304,10 @@ for (const [width, height] of SIZES) {
       const toast = page.locator('.toast--update.toast--on');
       await expect(toast).toContainText('est prête');
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-toast-${width}.png` });
-      await expect(toast.locator('b')).toHaveText('dose 1.1');
+      await expect(toast.locator('b')).toHaveText('tadose 1.1');
 
       await toast.getByRole('button', { name: 'Nouveautés' }).click();
-      await expect(page.locator('.news__ready')).toContainText('dose 1.1 est prête');
+      await expect(page.locator('.news__ready')).toContainText('tadose 1.1 est prête');
       await expect(page.locator('.news__release')).toContainText(['Prête à installer']);
       await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-news-${width}.png` });
@@ -336,7 +336,7 @@ for (const [width, height] of SIZES) {
 test('partage social : balises Open Graph et image de 1200 × 630', async ({ page, request }) => {
   await page.goto('/');
   const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
-  expect(await meta('og:title')).toBe('dose : vois ce que tu bois');
+  expect(await meta('og:title')).toBe('tadose : vois ce que tu bois');
   const image = (await meta('og:image'))!;
   expect(image).toMatch(/^https:\/\/[^/]+\/og\.png$/);
   expect(await meta('og:url')).toBe(image.replace('og.png', ''));

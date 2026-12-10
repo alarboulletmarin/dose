@@ -9,7 +9,7 @@ import './LegalSheet.css';
 import { ExternalArrow } from '@/ui/icons';
 
 const OWNER = 'Andréa';
-const REPO = 'https://github.com/alarboulletmarin/dose';
+const REPO = 'https://github.com/alarboulletmarin/tadose';
 // date de la dernière révision de ces mentions (SPEC §11)
 const UPDATED = new Date(2026, 11, 10);
 

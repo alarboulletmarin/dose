@@ -16,8 +16,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'dose',
-        short_name: 'dose',
+        name: 'tadose',
+        short_name: 'tadose',
         description: 'Vois ce que tu bois.',
         lang: 'fr',
         categories: ['health', 'lifestyle'],

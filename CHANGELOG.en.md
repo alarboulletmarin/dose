@@ -6,26 +6,27 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Added
 
+- dose is now called tadose, at tadose.app; the old address points you there and explains how to keep your intakes.
 - The estimated caffeine curve in your body, from 6am to 2am.
 - Three shortcuts to add a drink in one tap.
 - What will be left at bedtime, and why.
 - The legal notice and credits are complete.
-- A link to dose shared on social networks shows a preview of the curve.
+- A link to tadose shared on social networks shows a preview of the curve.
 - When you add a drink, the pixels of its icon fly up into the curve, then the grain shivers and settles.
 - A new launch screen: the coffee bean breaks into pixels that settle onto your curve.
 - In Learn, an animated diagram shows caffeine entering your blood and clearing out, based on your half-life.
 - A quick add that takes your day past 400 mg, or a serving past 200 mg, now says so in a neutral line in the message.
 - Your weekly and monthly overview opens from the bars icon at the top of the screen or from the Journal: tap a day to see what you drank and what was left at bedtime, then show it.
-- Get to know dose in five steps on first launch, with areas you can really try, and replay the tour any time from Settings.
+- Get to know tadose in five steps on first launch, with areas you can really try, and replay the tour any time from Settings.
 - In Edit, pick another drink: its name and dose replace the intake's.
 - Beyond 200 mg per intake or 400 mg per day, a neutral EFSA reference note shows when you add or edit a drink.
-- What's new shows in English when dose is in English.
+- What's new shows in English when tadose is in English.
 - A “Now” marker shows the current time on the chart.
 
 ### Changed
 
 - Caffeine amounts for drinks are now based on scientific and institutional sources.
-- Arrows, checkmarks and trends are now drawn like dose's other icons.
+- Arrows, checkmarks and trends are now drawn like tadose's other icons.
 - For a past day, the date shows only once, in full.
 - When you explore the curve, its spoken summary follows the selected time; shortcuts and estimated values are announced more clearly.
 - Imported intake amounts keep their decimals, in your language's number format.
@@ -38,7 +39,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 - The Journal links to the overview instead of its 7 bars.
 - When your day is empty, a hint invites you to tap a drink to start.
 - On a small screen, the day shown is written in full at the top.
-- dose has a new typeface, Mona Sans, with a wide headline number and deeper espresso colors.
+- tadose has a new typeface, Mona Sans, with a wide headline number and deeper espresso colors.
 - The logo and app icon now use a bolder amber on espresso.
 - The chart now has a more natural grain, with a few specks drifting off the curve.
 - A light cloud of grain rises toward the shortcuts at the bottom, and fades when a message passes over it.
