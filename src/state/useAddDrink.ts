@@ -4,6 +4,9 @@ import { drinkName, getBeverage } from '@/data/beverages';
 import { useDose } from './store';
 import { setDraft } from './addDraft';
 import { toast } from '@/toast';
+import { arrive, cancelArrival } from '@/fx/arrival';
+import { dailyIntake, doseDayOf } from '@/engine/daily';
+import { efsaNoticeKeys } from '@/sheets/ui/logic';
 
 /** Durée du tick accent sur la nouvelle prise. */
 const FRESH_MS = 1600;
@@ -22,6 +25,7 @@ export function useAddDrink() {
     const created = dose.addIntake({ drinkId, name, mg: drink.mg, takenAt });
     if (at === null) dose.goToday();
     navigator.vibrate?.(8);
+    const arrival = arrive();
     setDraft({ fresh: { drinkId, at: takenAt, key: ++key } });
     clearTimeout(timer);
     timer = setTimeout(() => setDraft({ fresh: null }), FRESH_MS);
@@ -30,11 +34,13 @@ export function useAddDrink() {
       text,
       // la même prise de suite : un seul toast « ×n »
       group: `${drinkId}|${text}`,
+      notes: efsaNoticeKeys(drink.mg, dailyIntake(dose.intakes, doseDayOf(takenAt)) + drink.mg).map((k) => t(k)),
       drinkId,
       action: 'undo',
       ms: 5000,
       undo: () => {
         dose.removeIntakes([created.id]);
+        cancelArrival(arrival);
         setDraft({ fresh: null });
       },
     });

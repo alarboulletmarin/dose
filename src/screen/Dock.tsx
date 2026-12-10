@@ -9,6 +9,7 @@ import { usePop } from '@/ui/usePop';
 import { useLayout } from '@/ui/useLayout';
 import { useDose } from '@/state/store';
 import { useToasts } from '@/toast/store';
+import { armFlight } from '@/fx/arrival';
 import { DockPlume } from './DockPlume';
 import './Dock.css';
 
@@ -96,6 +97,8 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
             onContextMenu={(e) => e.preventDefault()}
             onClick={(e) => {
               if (longPressed.current || swallowsClick(e)) return;
+              // toucher ou clic seulement : au clavier (detail 0), pas de vol
+              if (e.detail > 0) armFlight(id, e.currentTarget);
               onAdd(id);
             }}
           >

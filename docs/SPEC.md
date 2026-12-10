@@ -98,9 +98,9 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Ajout rapide | Toucher un raccourci | Prise ajoutée maintenant, ou à l'heure choisie sur la courbe. Les pixels du pictogramme volent jusqu'à la zone que la prise ajoute sous la courbe (DESIGN §8.2), la courbe se transforme puis son grain frissonne et se fige, et un toast `Espresso ajouté · Annuler` reste 5 s. Pas de vol au clavier ni en mouvement réduit. |
 | Autre boisson | Bouton **+** | Feuille Ajouter : catégories, grille de boissons, heure ±15 min, impact au coucher. La courbe montre l'aperçu en pointillés. |
 | Ajouter à une heure | Toucher ou glisser sur la courbe, puis `+ Ajouter à 17h30`, + ou un raccourci | L'heure est **gardée et visible** sur la courbe (trait pointillé accent et bulle) tant que l'ajout est ouvert |
-| Glisser-déposer | Maintenir un raccourci ou une boisson, la glisser sur la courbe, puis lâcher | Pendant le geste, le pictogramme suit le doigt et la bulle affiche `17h30 · +12 mg au coucher`. La prise est ajoutée à l'heure du lâcher. Jamais après « maintenant ». Fonctionne au doigt, avec les Pointer Events. |
+| Glisser-déposer | Maintenir un raccourci ou une boisson, la glisser sur la courbe, puis lâcher | Pendant le geste, le pictogramme suit le doigt et la bulle affiche `17h30 · +12 mg au coucher`. La prise est ajoutée à l'heure du lâcher, passée ou future (comme `+ Ajouter à 22h00`). Fonctionne au doigt, avec les Pointer Events. |
 | Sélectionner une prise | Toucher son repère | L'en-tête de la carte passe en mode prise : pictogramme, nom, heure, reste au coucher. Il propose aussi Modifier et Supprimer. |
-| Déplacer une prise | Glisser son repère | Pas de 15 min, jamais après « maintenant ». La courbe suit. |
+| Déplacer une prise | Glisser son repère | Pas de 15 min, passé ou futur. La courbe suit. |
 | Désélectionner | Toucher ailleurs, retoucher le repère, ou `Fermer` | Ce toucher sert seulement à désélectionner, il ne choisit pas d'heure |
 | Modifier une prise | Double toucher sur le repère, crayon, ou ligne de la liste | Feuille Modifier : catégories et boissons préréglées (en choisir une remplace la boisson, son nom et sa dose), quantité ±10 mg (5 à 500), heure ±15 min, supprimer. La courbe suit chaque changement. |
 | Supprimer une prise | Corbeille, ou bouton dans Modifier | Toast `Espresso supprimé · Annuler` |

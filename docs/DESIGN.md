@@ -217,7 +217,7 @@ Pour une colonne de hauteur `h`, la cellule de la ligne `r` a l'intensité `(0,0
 | Coucher | Trait pointillé en `--muted` |
 | Heure explorée | Trait `--fg`, carré 2 × 2 sur la courbe, bulle `17h30` au-dessus |
 | Heure d'ajout | Pendant l'ajout à une autre heure : trait **pointillé `--accent`** et bulle accent `17h30`. Il suit le pas de ±15 min. |
-| Prise | Repère rond de 22 px en bas du graphique, avec son pictogramme 12 px. Fond `--s2`. |
+| Prise | Repère rond de 22 px en bas du graphique, avec son pictogramme 12 px (desktop, ≥ 1 024 px : 28 px et pictogramme 16 px, décision d'Andréa du 2026-12-10). Fond `--s2`. |
 | Prise sélectionnée | Repère en `--accent`, agrandi à 1,18, trait vertical `--fg` à son heure |
 | Glisser-déposer | Contour pointillé accent autour du graphique, bulle `17h30 · +12 mg au coucher` |
 | Nouvelle prise | Tick accent qui s'estompe, et la courbe qui se transforme (§8) |

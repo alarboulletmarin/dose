@@ -6,3 +6,9 @@
 .marks__target:focus-visible { z-index: 1; }
 .marks__target:focus-visible .marks__dot { outline: 2px solid var(--fg); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .marks__dot { transition: none; } }
+/* desktop : repère plus grand, pictogramme à 16 px, un pixel d'écran par pixel du dessin */
+@media (min-width: 1024px) {
+  .marks__target { bottom: -13px; }
+  .marks__dot { width: 28px; height: 28px; }
+  .marks__dot .pictogram { width: 16px; height: 16px; }
+}

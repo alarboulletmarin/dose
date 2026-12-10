@@ -14,6 +14,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Nouveau
 
+- Quand tu ajoutes une boisson, les pixels de son icône s'envolent jusqu'à la courbe, puis le grain frissonne et se fige.
+- Un nouvel écran de lancement : le grain de café se défait en pixels qui rejoignent ta courbe.
+- Dans Comprendre, un schéma animé montre la caféine passer dans le sang puis s'éliminer, selon ta demi-vie.
+- Un ajout rapide qui dépasse 400 mg dans la journée, ou 200 mg en une prise, l'indique en une ligne neutre dans le message.
 - Le suivi de ta semaine et de ton mois s'ouvre depuis l'icône à barres en haut de l'écran ou depuis le Journal : touche un jour pour voir ce que tu as bu et ce qu'il restait au coucher, puis affiche-le.
 - Découvre dose en cinq étapes à ton premier lancement, avec des zones que tu peux vraiment essayer, et relance cette prise en main quand tu veux depuis les Réglages.
 - Dans Modifier, choisis une autre boisson : son nom et sa dose remplacent ceux de la prise.
@@ -23,6 +27,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Amélioré
 
+- Tu peux glisser une boisson ou déplacer une prise dans le futur, pour prévoir ta journée.
+- Sur ordinateur, les repères des prises sous le graphique sont plus grands.
 - Les confirmations s'empilent : touche-les pour les déplier, glisse-les vers le bas pour les fermer, et plusieurs ajouts d'une même boisson se regroupent en un seul message.
 - Dans Modifier, la quantité se règle par 10 mg avec − et +, sans clavier.
 - Une feuille ou un repère que tu glisses suit ton doigt sans à-coups.
@@ -38,7 +44,6 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Le délai d'une confirmation s'arrête tant qu'une feuille la cache.
 - Le pictogramme de la boisson s'affiche bien en haut de Modifier.
-- Glisser une boisson sur la courbe ne la place plus après maintenant.
 - Si l'enregistrement échoue, tu es prévenu que tes données ne seront pas conservées.
 
 ### Interne

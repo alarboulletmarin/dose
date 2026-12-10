@@ -14,6 +14,8 @@ export type DitherOpts = {
   dust?: boolean;
   /** Seuil fixe `densité > nz`, sans profil vertical : aperçu (§4.2) et carrés du mois (§5.4). */
   flat?: boolean;
+  /** Graine du grain par cellule (colonne, ligne de données) : frisson de l'arrivée (§4.2). 0 par défaut. */
+  seed?: (col: number, row: number) => number;
 };
 
 const DUST_SEED = 3;
@@ -38,14 +40,14 @@ export function columnTimes(from: number, to: number, cols: number): number[] {
 export const pixel = (x: number, y: number) => `M${x} ${y}m.1 .1h.8v.8h-.8z`;
 
 export function ditherPath(values: readonly number[], opts: DitherOpts): string {
-  const { rows, density, base, dust, flat, fromCol = 0, toCol = values.length } = opts;
+  const { rows, density, base, dust, flat, seed, fromCol = 0, toCol = values.length } = opts;
   let d = '';
   for (let i = Math.max(0, fromCol); i < Math.min(values.length, toCol); i++) {
     const h = (values[i]! / opts.yMax) * rows;
     const first = base ? Math.max(0, Math.floor((base[i]! / opts.yMax) * rows) + 1) : 0;
     const top = Math.floor(h);
     for (let r = first; r < Math.min(top, rows); r++)
-      if ((flat ? density : cellIntensity(r, h, density)) > nz(i, r)) d += pixel(i, rows - 1 - r);
+      if ((flat ? density : cellIntensity(r, h, density)) > nz(i, r, seed?.(i, r))) d += pixel(i, rows - 1 - r);
     // les grains restent au-dessus de la ligne du sommet : le trait `--line` n'est jamais touché
     if (dust && h > 0.3)
       for (let k = 1; k <= DUST_ROWS && top + k < rows; k++)

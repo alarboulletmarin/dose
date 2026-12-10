@@ -115,7 +115,10 @@ function Item({ item, rank, expanded, hidden, onLater }: { item: ToastItem; rank
           <>
             <span className="toast__body">
               {item.drinkId && <Pictogram id={item.drinkId} size={18} />}
-              <span className="toast__text">{item.count > 1 ? t('toast.count', { text: item.text, n: item.count }) : item.text}</span>
+              <span className="toast__lines">
+                <span className="toast__text">{item.count > 1 ? t('toast.count', { text: item.text, n: item.count }) : item.text}</span>
+                {item.notes.map((note) => <span key={note} className="toast__note">{note}</span>)}
+              </span>
             </span>
             <button type="button" className="toast__action" onClick={() => (item.action === 'undo' ? undo(item.id) : dismiss(item.id))}>
               <span>{item.action === 'undo' ? t('toast.undo') : t('toast.ok')}</span>
@@ -223,7 +226,7 @@ export function Toaster() {
   const rankOf = (i: ToastItem) => (i.leaving ? i.exitRank : shown.length - 1 - shown.indexOf(i));
   return (
     <div
-      className={`toaster${hidden ? ' toaster--hidden' : ''}${at !== null ? ' toaster--raised' : ''}${open ? ' toaster--open' : ''}${shown.length === 0 ? ' toaster--empty' : ''}`}
+      className={`toaster${hidden ? ' toaster--hidden' : ''}${at !== null ? ' toaster--raised' : ''}${open ? ' toaster--open' : ''}${shown.some((s) => s.notes.length > 0) ? ' toaster--note' : ''}${shown.length === 0 ? ' toaster--empty' : ''}`}
       role="region"
       aria-label={t('toast.region')}
       inert={hidden}

@@ -19,15 +19,15 @@ Aucun seuil de couverture n'est configuré : le « testé à 100 % » de CLAUDE.
 
 ## Résumé par état
 
-État après V4-3 (après V4-2 : 759 fait, 94 partiel, 81 absent, 43 différent ; après V4-1 : 691 fait, 101 partiel, 140 absent, 45 différent ; au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
+État après V4-4 (après V4-3 : 831 fait, 91 partiel, 49 absent, 6 différent ; après V4-2 : 759 fait, 94 partiel, 81 absent, 43 différent ; après V4-1 : 691 fait, 101 partiel, 140 absent, 45 différent ; au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
 
 | Tranche | Lignes | fait | partiel | absent | différent | bug |
 |---|---|---|---|---|---|---|
-| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 274 | 38 | 15 | 1 | 0 |
-| SPEC §5 à §8 | 147 | 134 | 5 | 7 | 1 | 0 |
-| SPEC §4, §9 à §14 | 248 | 221 | 25 | 1 | 1 | 0 |
-| DESIGN §0 à §8 | 254 | 202 | 23 | 26 | 3 | 0 |
-| **Total** | **977** | **831** | **91** | **49** | **6** | **0** |
+| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 292 | 33 | 3 | 0 | 0 |
+| SPEC §5 à §8 | 147 | 143 | 3 | 0 | 1 | 0 |
+| SPEC §4, §9 à §14 | 248 | 223 | 23 | 1 | 1 | 0 |
+| DESIGN §0 à §8 | 254 | 229 | 19 | 6 | 0 | 0 |
+| **Total** | **977** | **887** | **78** | **10** | **2** | **0** |
 
 Une même exigence peut apparaître dans deux tranches (par exemple la pile de toasts, dans SPEC §9.1, §15 et DESIGN §5.4) : chaque source est auditée à part.
 
@@ -111,6 +111,28 @@ Reste en `différent` ou `bug` (45 lignes) : ce sont des lignes d'étapes suivan
 - v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) (DESIGN §8.1)
 - 1 520–1 940 ms : fond espresso s'efface (DESIGN §8.1)
 - 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms (DESIGN §8.1)
+
+### V4-4 — Mouvement v4 (2026-12-10)
+
+Fait :
+- **Vol et frisson** : les pixels du pictogramme touché volent vers la zone entre l'ancienne et la nouvelle courbe, puis le grain frissonne 900 ms et se fige ; seulement au toucher ou au clic ; un nouvel ajout ou « Annuler » arrête le vol.
+- **Comprendre** : schéma « Comment ça agit » (110 ms par image, seulement feuille ouverte et page visible, fixe en mouvement réduit), colonne de barres des phases.
+- **Lancement** : chronologie de DESIGN §8.1 (grain, mot, pixels vers la courbe, app par blocs, touchers dès 1 700 ms, fin à 2 420 ms) ; ne dépend jamais du chargement des données.
+- **EFSA** : seconde ligne neutre dans le toast d'ajout rapide (décision d'Andréa).
+- **Rien ne bouge au repos** : deux captures à 2 s d'écart identiques, à 390 et 1 440 px.
+- **Demandes d'Andréa en cours d'étape** : glisser et déplacer une prise dans le futur (SPEC §6 corrigée) ; repères de prise de 28 px avec pictogramme de 16 px sur desktop (DESIGN §5 amendé).
+- **Relectures** (autre fournisseur que l'auteur) : Annuler pendant le vol laissait voler les pixels ; le lancement attendait les données sans limite. Corrigés, avec un test chacun. Comprendre : aucun défaut.
+- **Tests fragiles corrigés** : le frisson échantillonné avant les 150 ms de délai ; la visite rechargée avant la fin de l'écriture IndexedDB ; la carte de la visite mesurée avant d'être replacée.
+
+Décisions et écarts :
+- Clés v3 `learn.now`, `learn.phase.*`, `learn.halfLife` gardées : le catalogue v4 n'a pas d'équivalent et SPEC §7 exige ces textes.
+- Deux chemins animés pour le schéma (deux couleurs), au lieu d'un seul.
+- Montée des blocs en `ease-out` (DESIGN §8.1) ; le prototype utilise `cubic-bezier(.32,.72,0,1)`.
+- Si IndexedDB ne répond jamais, l'écran reste vide après le lancement : défaut antérieur du chargement, hors de cette étape.
+
+Vérifié : `pnpm test`, `pnpm lint`, `pnpm build`, `pnpm e2e` ; captures des agents à 320 et 390 px (vol, lancement), 4 tailles × 2 thèmes (Comprendre).
+
+Non vérifié : vrais téléphones (vol au doigt, haptique, fluidité), Safari, 820 et 1 440 px pour le vol et le lancement.
 
 ### V4-3 — Identité v4 (2026-12-10)
 
@@ -224,23 +246,23 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 — Le suivi utilise le grain stochastique | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 — Un même état donne les mêmes pixels | SPEC §15 | fait | src/chart/dither.test.ts:61 : test déterministe ; src/chart/dither.ts:29-38 |  |
 | v4 — Aucun damier régulier dans le graphique | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
-| v4 — Les pixels du raccourci volent jusqu’à la courbe au toucher | SPEC §15 | absent | src/screen/Dock.tsx:84-95 ; src/state/useAddDrink.ts:21-35 : ajout et marque fresh seulement | Implémenter le composant de vol depuis le pictogramme touché. |
-| v4 — Le vol dure environ 500 ms | SPEC §15 | absent | rg -i 'flight\\|pixelFlight' src : aucun résultat ; src/state/useAddDrink.ts:8 : fresh de 1600 ms | Régler le vol à environ 500 ms. |
-| v4 — Le grain frissonne puis se fige après le vol | SPEC §15 ; DESIGN §4.2 | absent | rg 'frisson\\|noise' src --glob '!*.json' : aucun résultat ; src/chart/useAnimatedValues.ts:26-27 interpole les valeurs | Ajouter le frisson de graine puis son état figé. |
-| v4 — Aucun vol au clavier | SPEC §15 | partiel | src/screen/Dock.tsx:84-86 traite tout onClick ; aucun vol existant | Distinguer l’activation clavier lors de l’ajout du vol. |
-| v4 — Aucun vol en mouvement réduit | SPEC §15 | partiel | src/styles/base.css:26-32 coupe les animations existantes ; vol absent | Appliquer aussi cette préférence au futur vol. |
+| v4 — Les pixels du raccourci volent jusqu’à la courbe au toucher | SPEC §15 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Le vol dure environ 500 ms | SPEC §15 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Le grain frissonne puis se fige après le vol | SPEC §15 ; DESIGN §4.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Aucun vol au clavier | SPEC §15 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Aucun vol en mouvement réduit | SPEC §15 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | v4 — Un panache tramé surmonte le dock | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | v4 — Le dock possède un filet de pixels | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | v4 — Le panache et le filet s’effacent sous un toast | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | v4 — Le panache et le filet s’effacent sous le bandeau d’heure | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | Aucune trame sous le texte | SPEC §15 ; CLAUDE règles | partiel | src/chart/DitherChart.tsx:70-72 superpose les graduations au SVG ; src/screen/ChartCard.tsx:177-186 superpose les bulles sans exclusion dans ditherPath | Vérifier les intersections et découper la trame sous les textes. |
 | Aucun fond tramé | SPEC §15 ; CLAUDE règles | fait | src/styles/base.css:9 ; src/screen/Screen.css:1-9 ; src/screen/Launch.css:9 : fonds unis |  |
-| v4 — Comprendre contient un schéma animé | SPEC §15 | absent | src/sheets/LearnSheet.tsx:32-68 : texte et liste, aucun schéma | Ajouter le schéma pédagogique. |
-| v4 — Le schéma ne s’anime que feuille ouverte | SPEC §15 | absent | src/sheets/LearnSheet.tsx:24-68 : aucun composant animé | Borner la boucle à la visibilité de Comprendre. |
-| v4 — Le schéma reste fixe en mouvement réduit | SPEC §15 | absent | src/sheets/LearnSheet.tsx:24-68 : aucun schéma | Fournir l’image fixe en mouvement réduit. |
-| v4 — Comprendre affiche la colonne des phases v4 | SPEC §15 | partiel | src/sheets/LearnSheet.tsx:42-54 : liste de trois phases numérotées héritée de v3 | Adapter la colonne au schéma et à la présentation v4. |
-| v4 — Rien ne bouge au repos | SPEC §15 ; CLAUDE règles | partiel | rg 'animation.*infinite' src --glob '*.css' : aucun résultat ; src/state/store.tsx:66 : tick toutes les 30 s ; src/chart/useAnimatedValues.ts:23-28 | Valider le repos avec horloge contrôlée et captures identiques. |
-| v4 — Test Playwright de deux captures identiques à 2 s d’écart | SPEC §15 | absent | rg 'toHaveScreenshot\\|2000\\|2_000' e2e : aucune assertion de comparaison de deux captures au repos (captures facultatives e2e/formats.spec.ts:122) | Ajouter le test de stabilité visuelle. |
+| v4 — Comprendre contient un schéma animé | SPEC §15 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 — Le schéma ne s’anime que feuille ouverte | SPEC §15 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 — Le schéma reste fixe en mouvement réduit | SPEC §15 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 — Comprendre affiche la colonne des phases v4 | SPEC §15 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 — Rien ne bouge au repos | SPEC §15 ; CLAUDE règles | fait | `e2e/repos.spec.ts` (390 et 1440 px, après un ajout) |  |
+| v4 — Test Playwright de deux captures identiques à 2 s d’écart | SPEC §15 | fait | `e2e/repos.spec.ts` (390 et 1440 px, après un ajout) |  |
 | v4 — Prise en main de cinq étapes | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
 | v4 — Passer accessible à tout moment de la visite | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
 | v4 — La visite se relance depuis Réglages | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
@@ -255,9 +277,9 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 — Le préréglage remplace le nom | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
 | v4 — Le préréglage remplace la dose | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
 | v4 — La quantité se règle par pas de 10 mg | SPEC §15 | fait | `EditSheet.tsx` ; `e2e/intakes.spec.ts` |  |
-| Le grain de lancement se défait et rejoint la courbe | SPEC §15 | différent | src/screen/Launch.tsx:29-31 ; src/screen/Launch.css:16 : pixels arrivent vers le logo | Inverser le mouvement et cibler la courbe. |
-| L’app entre par blocs pendant le lancement | SPEC §15 | absent | src/screen/Launch.css:18-19 : fondu global du voile | Animer l’entrée des blocs de l’app. |
-| Le lancement dure au plus 2,5 s | SPEC §15 | partiel | src/screen/Launch.tsx:18-21 : 2490 ms, mais !ready prolonge le voile | Vérifier et borner la durée dans les scénarios de chargement lent. |
+| Le grain de lancement se défait et rejoint la courbe | SPEC §15 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| L’app entre par blocs pendant le lancement | SPEC §15 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| Le lancement dure au plus 2,5 s | SPEC §15 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
 | Le lancement respecte le mouvement réduit | SPEC §15 | fait | src/screen/Launch.tsx:18 ; src/styles/base.css:26-32 ; e2e/formats.spec.ts:73-87 |  |
 | Le glisser-déposer fonctionne au doigt sur iOS | SPEC §15 | partiel | src/screen/Dock.tsx:58-81 ; e2e/add.spec.ts:139 ; playwright.config.ts:9 : Chrome seulement | Vérifier les gestes sur iPhone réel. |
 | Le glisser-déposer fonctionne au doigt sur Android | SPEC §15 | partiel | src/screen/Dock.tsx:58-81 ; playwright.config.ts:9 : aucun appareil Android | Vérifier les gestes sur Android réel. |
@@ -319,7 +341,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Les interdits sont contrôlés en CI | CLAUDE règles | fait | .github/workflows/ci.yml:29-31 ; scripts/check-forbidden.ts:8-13 |  |
 | Seules les feuilles défilent | CLAUDE règles | fait | src/screen/Screen.css:2-3 ; src/sheets/SheetHost.css:151-152 |  |
 | v4 — Grain stochastique du panache du dock | CLAUDE règles | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
-| v4 — Grain stochastique du schéma Comprendre | CLAUDE règles | absent | src/sheets/LearnSheet.tsx:32-68 ; aucun noise.ts dans rg --files src/chart | Dessiner le schéma avec le moteur de bruit partagé. |
+| v4 — Grain stochastique du schéma Comprendre | CLAUDE règles | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
 | Bayer 4×4 pour le logo | CLAUDE règles | fait | src/brand/bean.ts:54 : seuil BAYER4[y % 4][x % 4] |  |
 | Pictogrammes en pixels maison | CLAUDE règles | fait | src/brand/pictograms.json ; src/screen/Dock.tsx:89 ; src/data/data.test.ts:9-16 |  |
 | Le reste de l’interface utilise des aplats | CLAUDE règles | fait | src/styles/base.css:9 ; src/screen/Launch.css:9 ; src/styles/tokens.css:6-24 |  |
@@ -342,9 +364,9 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Le moteur est testé à 100 % | CLAUDE code | partiel | src/engine/model.test.ts:11-78 ; rg 'coverage\\|threshold' vite.config.ts package.json .github : aucun résultat | Mesurer et imposer 100 % de couverture du moteur. |
 | dither.ts est testé à 100 % | CLAUDE code | partiel | src/chart/dither.test.ts:19-85 ; aucune configuration coverage dans vite.config.ts:45 | Mesurer et imposer 100 % de couverture de dither.ts. |
 | v4 — noise.ts est testé à 100 % | CLAUDE code | partiel | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` ; toutes les branches testées | Couverture non mesurée : pas de @vitest/coverage-v8. |
-| v4 — Le vol des pixels vit dans son propre composant | CLAUDE code | absent | src/screen/Dock.tsx:84-95 ; rg -i 'flight\\|pixelFlight' src : aucun résultat | Isoler l’animation de vol dans un composant. |
-| v4 — Le frisson vit dans son propre composant | CLAUDE code | absent | rg 'frisson\\|noise' src --glob '!*.json' : aucun résultat | Isoler l’animation de frisson dans un composant. |
-| v4 — Le schéma animé vit dans son propre composant | CLAUDE code | absent | src/sheets/LearnSheet.tsx:32-68 : aucun schéma | Isoler le schéma animé. |
+| v4 — Le vol des pixels vit dans son propre composant | CLAUDE code | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Le frisson vit dans son propre composant | CLAUDE code | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 — Le schéma animé vit dans son propre composant | CLAUDE code | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
 | Les animations image par image écrivent un attribut d | CLAUDE code | fait | `DitherChart.tsx` (rAF, attribut `d` par ref) ; `e2e/intakes.spec.ts` « 0 mutation de d dans un même pas » |  |
 | Les animations ne rendent pas l’écran entier à chaque image | CLAUDE code | fait | `DitherChart.tsx`, `ChartCard.tsx` : écriture par ref, aucun rendu React par image |  |
 | Chaque requestAnimationFrame est nettoyé | CLAUDE code | fait | src/chart/useAnimatedValues.ts:23-31 : cancelAnimationFrame au nettoyage |  |
@@ -542,9 +564,9 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Desktop : panneau d'ajout permanent | SPEC §5 | fait | `Screen.tsx:124` (`AddPanel`), `e2e/formats.spec.ts:43` |  |
 | Desktop : footer | SPEC §5 | fait | `Screen.tsx:125`, `src/screen/Footer.tsx` |  |
 | Ajout rapide : prise ajoutée maintenant, ou à l'heure choisie | SPEC §6 | fait | `Screen.tsx:96` (`add(drinkId, getDraft().at)`), `useAddDrink.ts:51-58`, `e2e/add.spec.ts:123` |  |
-| Ajout rapide : vol des pixels du pictogramme vers la zone sous la courbe — v4 | SPEC §6 | absent | `rg -i 'fly\|vol\|flight' src --glob '*.ts*'` : 0 résultat | Composant d'animation image par image (un `d` par image), nettoyé au démontage. |
-| Ajout rapide : la courbe se transforme puis le grain frissonne et se fige — v4 | SPEC §6 | partiel | Transformation : `useAnimatedValues.ts:10-35` (rAF, 450 ms). Frisson : `rg -i 'shiver\|frisson' src` : 0 | Garder la transformation ; ajouter le frisson (nécessite `noise.ts`). |
-| Ajout rapide : pas de vol au clavier ni en mouvement réduit — v4 | SPEC §6 | absent | pas de vol, donc pas de garde | Prévoir la garde en écrivant le vol (`e.detail === 0`, `prefers-reduced-motion`). |
+| Ajout rapide : vol des pixels du pictogramme vers la zone sous la courbe — v4 | SPEC §6 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| Ajout rapide : la courbe se transforme puis le grain frissonne et se fige — v4 | SPEC §6 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| Ajout rapide : pas de vol au clavier ni en mouvement réduit — v4 | SPEC §6 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | Ajout rapide : toast `Espresso ajouté · Annuler` pendant 5 s | SPEC §6 | fait | `useAddDrink.ts:62-70` (`ms: 5000`), `e2e/screen.spec.ts:42` |  |
 | Morphing de la courbe : 350 ms (SPEC §8.4 bis) | SPEC §8.4 bis | fait | `useAnimatedValues.ts` `MORPH_MS = 350` ; `e2e/intakes.spec.ts` |  |
 | Autre boisson : bouton + ouvre la feuille Ajouter | SPEC §6 | fait | `Dock.tsx:100`, `Screen.tsx:84-89` |  |
@@ -559,7 +581,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Glisser-déposer : le pictogramme suit le doigt | SPEC §6 | fait | `Explore.tsx:109-117` (`DragFollower`), `useDrinkDrag.ts:69-77` |  |
 | Glisser-déposer : bulle `17h30 · +12 mg au coucher` | SPEC §6 | fait | `ChartCard.tsx:312-316` (`chart.dropBubble`) |  |
 | Glisser-déposer : prise ajoutée à l'heure du lâcher | SPEC §6 | fait | `useDrinkDrag.ts:80-90`, `e2e/add.spec.ts:139` |  |
-| Glisser-déposer : jamais après « maintenant » | SPEC §6 | fait | `useDrinkDrag.ts` borné par `pickBounds` ; `e2e/add.spec.ts` |  |
+| Glisser-déposer : passé ou futur (SPEC §6 corrigée le 2026-12-10, décision d’Andréa) | SPEC §6 | fait | `useDrinkDrag.ts` (`exploreBounds`) ; `e2e/add.spec.ts` « dans le futur » |  |
 | Glisser-déposer : Pointer Events | SPEC §6 | fait | `useDrinkDrag.ts:1,38-93` |  |
 | Glisser : `translate3d` écrit sur l'élément par ref, sans état React, `will-change` — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
 | Sélectionner une prise : toucher son repère | SPEC §6 | fait | `Marks.tsx:34-41`, `e2e/intakes.spec.ts:34` |  |
@@ -610,14 +632,14 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Comprendre : repères EFSA en seuils | SPEC §7 | fait | `LearnSheet.tsx:58` (`learn.efsa` : « seuils de sécurité, pas des objectifs ») |  |
 | Comprendre : limites du modèle | SPEC §7 | fait | `LearnSheet.tsx:59-64` |  |
 | Comprendre : lien « Méthode, études et sources » | SPEC §7 | fait | `LearnSheet.tsx:65-67` (`pushSheet('sources')`), `e2e/content.spec.ts:48` |  |
-| Comprendre : schéma animé « Comment ça agit » — v4 | SPEC §7 | absent | `rg 'learn.diagram' src --glob '!*.json'` : 0 ; clés `learn.diagram.*` dans `fr.json:307-310` | Composant dédié (rAF, un `d` par image), grain stochastique. |
-| Schéma : tasse, grains vers le sang, effacement — v4 | SPEC §7 | absent | idem | idem |
-| Schéma : légende avec la demi-vie réglée — v4 | SPEC §7 | absent | idem (`learn.diagram.half` existe en i18n) | idem |
-| Schéma : animé seulement feuille ouverte et page visible — v4 | SPEC §7 | absent | `rg 'visibilitychange' src` : 0 | Écouter `document.visibilityState` et nettoyer. |
-| Colonne de barres de pixels à gauche des phases — v4 | SPEC §7 | absent | `LearnSheet.tsx:45-47` : pastille numérotée (`learn__num`) | Remplacer par la colonne ; phase en cours en accent. |
-| « · maintenant » dans le titre de la phase courante — v4 | SPEC §7 | différent | `LearnSheet.tsx:49` : `learn.phase.current` (clé v3 à vérifier) | Utiliser la clé v4 « · maintenant ». |
+| Comprendre : schéma animé « Comment ça agit » — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| Schéma : tasse, grains vers le sang, effacement — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| Schéma : légende avec la demi-vie réglée — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| Schéma : animé seulement feuille ouverte et page visible — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| Colonne de barres de pixels à gauche des phases — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| « · maintenant » dans le titre de la phase courante — v4 | SPEC §7 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` ; « · maintenant » gardé, exigé par SPEC §7 |  |
 | Comprendre : textes de SCIENCE.md via i18n | SPEC §7 | fait | tout passe par `t()` (`LearnSheet.tsx`) |  |
-| Comprendre : clés v3 à supprimer (`learn.now`, `learn.phase.*`, `learn.halfLife`) | SPEC §7 | partiel | utilisées en `LearnSheet.tsx:36,17-19,49,57` | Remplacer par les clés v4 puis retirer les v3. |
+| Comprendre : clés v3 à supprimer (`learn.now`, `learn.phase.*`, `learn.halfLife`) | SPEC §7 | différent | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` | Gardées : sans équivalent dans le catalogue v4, et SPEC §7 exige ces textes. |
 | Suivi : feuille avec onglets Semaine / Mois — v4 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Suivi : chevrons période précédente, plafonnés à la période en cours — v4 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Suivi : journée de 06:00 à 06:00 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
@@ -722,8 +744,8 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Jour passé : lecture au coucher | SPEC §9 | fait | src/state/dayModel.ts:45 ; src/state/dayModel.ts:53 ; src/chart/DitherChart.tsx:56 |  |
 | Minuit : aucune remise à zéro | SPEC §9 | fait | src/state/store.tsx:110 ; src/engine/daily.ts:8 ; src/state/dayModel.ts:40 |  |
 | Journée commençant à 06h, veille avant 06h | SPEC §9 | fait | src/state/store.tsx:110 ; src/engine/daily.ts:8 ; src/state/dayModel.ts:40 |  |
-| Dépassement 400 mg/j : mention neutre EFSA | SPEC §9 | partiel | `efsaNoticeKeys` (`ui/logic.ts`, testée) dans Ajouter et Modifier, jour de la prise ; `e2e/divers.spec.ts` | Ajout rapide : aucune mention. Place à décider (toast ou légende). |
-| Dépassement 200 mg/prise : mention neutre EFSA | SPEC §9 | partiel | `efsaNoticeKeys` (`ui/logic.ts`, testée) dans Ajouter et Modifier, jour de la prise ; `e2e/divers.spec.ts` | Ajout rapide : aucune mention. Place à décider (toast ou légende). |
+| Dépassement 400 mg/j : mention neutre EFSA | SPEC §9 | fait | Feuille Ajouter et toast d'ajout rapide (`useAddDrink.ts`, `Toaster.tsx`) ; `e2e/efsa-toast.spec.ts` |  |
+| Dépassement 200 mg/prise : mention neutre EFSA | SPEC §9 | fait | Feuille Ajouter et toast d'ajout rapide (`useAddDrink.ts`, `Toaster.tsx`) ; `e2e/efsa-toast.spec.ts` |  |
 | Dépassement EFSA : aucune alerte ni couleur rouge | SPEC §9 | fait | src/state/useAddDrink.ts:27 ; src/sheets/EditSheet.tsx:23 |  |
 | Stockage indisponible : bandeau Les données ne seront pas conservées | SPEC §9 | fait | `store.tsx` : `persistent` passe à faux sur échec d'écriture ; `e2e/divers.spec.ts` |  |
 | Stockage indisponible : fonctionnement en mémoire | SPEC §9 | fait | src/storage/repository.ts:16 ; src/state/store.tsx:120 |  |
@@ -937,7 +959,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 |---|---|---|---|---|
 | Aucun dégradé CSS nulle part | DESIGN §0.1 | fait | `scripts/check-forbidden.ts:9` (RULES `gradient`) ; `rg 'gradient' src` : 0 résultat |  |
 | Courbe, barres du suivi, pictogrammes et grain du logo en pixels carrés | DESIGN §0.1 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
-| v4 Grain stochastique `nz`/`vnz` pour courbe, suivi, panache du dock, schéma de Comprendre | DESIGN §0.2, §4.2 | partiel | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` ; `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` | Schéma de Comprendre en V4-4. |
+| v4 Grain stochastique `nz`/`vnz` pour courbe, suivi, panache du dock, schéma de Comprendre | DESIGN §0.2, §4.2 | fait | `noise.ts` partout : courbe, suivi, panache, schéma de Comprendre |  |
 | Bayer 4×4 réservé au minuscule (pictos 16 × 16, logo) | DESIGN §0.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Jamais de trame sous du texte, pas de fond tramé | DESIGN §0.3 | fait | aucun fond tramé : `rg 'background-image\|pattern' src --glob '*.css'` : 0 résultat |  |
 | v4 Panache du dock effacé quand un texte passe dessus (bandeau d'heure, toast) | DESIGN §0.3, §5.2 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
@@ -1025,7 +1047,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Aperçu : 0,34, `--ghost`, pointillé | DESIGN §4.2 | fait | `DitherChart.tsx:65-70` | Le seuil est « fixe » : devient `nz` avec graine fixe |
 | v4 Poussière : jusqu'à 5 cellules, `0,13·e^(−(k−1)/1,2)`, ×0,6 en projection | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 La poussière ne touche jamais le trait `--line` | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
-| v4 Frisson : graine `40 + floor(t/70)`, part décroissante 100 % → 0 en 900 ms, `nz(x,y,99) < t/900` | DESIGN §4.2, §8 | absent | `rg 'frisson\|shiver\|shimmer\|99' src/chart` : 0 résultat ; `useAnimatedValues.ts:11` ne gère que la hauteur | Ajouter dans `DitherChart` un état « frisson » écrit en rAF (un attribut `d`), coupé en mouvement réduit |
+| v4 Frisson : graine `40 + floor(t/70)`, part décroissante 100 % → 0 en 900 ms, `nz(x,y,99) < t/900` | DESIGN §4.2, §8 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | Le grain ne scintille pas quand la courbe change | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Échelle `yMax = max(200, ceil((pic+150)/100)×100)` | DESIGN §4.3 | fait | `dither.ts:14-16` ; `dither.test.ts` |  |
@@ -1107,15 +1129,15 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Carte « prête » `--s2`, grain minimal dans un carré `--bg`, CTA accent `Recharger` | DESIGN §5.4 | fait | `NewsSheet.css:1-27` |  |
 | Versions 18/600 avec filet `--sep` | DESIGN §5.4 | fait | `NewsSheet.css:34-45` |  |
 | Groupes 13 px `--muted`, entrées 15 px, puce carrée 5 px `--accent` | DESIGN §5.4 | fait | `NewsSheet.css:50,52-53` (groupes en 500 ; non spécifié) |  |
-| v4 Schéma animé en tête : carte `--s2`, rayon 14, padding 14, SVG 96 × 30 cellules, tasse `--muted` | DESIGN §5.4 bis | absent | `LearnSheet.tsx:28-34` : bloc de texte « maintenant » seulement ; `rg 'schema\|Schema' src` : 0 résultat | Composant à créer (V4-2) |
-| v4 120 grains, phase `(t/6400 + nz(j)) mod 1`, sortie 12 %, présence 50 % `--past`, disparition 38 % `--fut` | DESIGN §5.4 bis | absent | idem |  |
+| v4 Schéma animé en tête : carte `--s2`, rayon 14, padding 14, SVG 96 × 30 cellules, tasse `--muted` | DESIGN §5.4 bis | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 120 grains, phase `(t/6400 + nz(j)) mod 1`, sortie 12 %, présence 50 % `--past`, disparition 38 % `--fut` | DESIGN §5.4 bis | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
 | v4 Cadence pixel : 110 ms, ≈ 9 images/s | DESIGN §5.4 bis, §8 | absent | idem |  |
 | v4 Légende hors trame : `Boisson` · `Dans le sang · 45 min` · `½ en 5 h` selon le réglage | DESIGN §5.4 bis | absent | idem |  |
 | v4 Tourne feuille ouverte et page visible ; image fixe en mouvement réduit | DESIGN §5.4 bis | absent | idem |  |
 | v4 `role="img"` + `aria-label` phrase entière ; légende `aria-hidden` | DESIGN §5.4 bis | absent | idem |  |
-| v4 Colonne de barres de pixels 22 px (remplace les pastilles numérotées) | DESIGN §5.4 bis | différent | `LearnSheet.css:14-27` `.learn__num` : rond de 22 px avec numéro | Remplacer par la colonne de barres |
-| v4 12 barres par phase, 0,55 cellule de haut, longueur 1 à 6 suivant la courbe | DESIGN §5.4 bis | absent | idem |  |
-| v4 Couleurs : passées `--fg`, en cours `--accent`, à venir `--muted` 55 % | DESIGN §5.4 bis | partiel | `LearnSheet.css:25` seule la phase en cours est en accent |  |
+| v4 Colonne de barres de pixels 22 px (remplace les pastilles numérotées) | DESIGN §5.4 bis | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 12 barres par phase, 0,55 cellule de haut, longueur 1 à 6 suivant la courbe | DESIGN §5.4 bis | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
+| v4 Couleurs : passées `--fg`, en cours `--accent`, à venir `--muted` 55 % | DESIGN §5.4 bis | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
 | Phase en cours : texte « · maintenant » dans le titre | DESIGN §5.4 bis | fait | `LearnSheet.tsx:49` `learn.phase.current` |  |
 | Segmenté : piste `--s2` de 36 px | DESIGN §5.5 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Pastille `--seg-on` qui glisse en `translateX` | DESIGN §5.5 | fait | `Segmented.css:20-22` |  |
@@ -1138,7 +1160,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Icônes SVG trait 1,5–2 px, `currentColor`, extrémités rondes | DESIGN §6 | fait | `ui/icons.tsx` (`strokeWidth` 1,5 à 2,6) ; `SheetHost.css:119-125` | Le `+` du dock est à 2,6 (`icons.tsx:18`), hors de 1,5-2 |
 | Jeu : chevrons, curseurs, croix, plus, crayon, corbeille, lune, ⓘ, ↗ | DESIGN §6 | fait | `icons.tsx:9-27` | Ajouter l'icône Suivi (3 barres) |
 | Icônes décoratives `aria-hidden`, boutons d'icône `aria-label` | DESIGN §6 | fait | `Header.tsx:34,47` `aria-label` ; `icons.tsx` à vérifier pour `aria-hidden` | Lire `icons.tsx:1-8` |
-| v4 Pictogramme source du vol des pixels | DESIGN §6, §8.2 | absent | `rg 'fly\|volant\|vol' src` : 0 résultat | Voir §8.2 |
+| v4 Pictogramme source du vol des pixels | DESIGN §6, §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | Conteneur `100dvh`, `overflow: hidden`, safe areas | DESIGN §7 | fait | `Screen.css:2-3,7` |  |
 | Repli 1 : retirer une prise de la liste | DESIGN §7 | fait | `Screen.tsx:115` `slice(0, shownRows)` ; `RecentIntakes.tsx:27` `--rows` |  |
 | Repli 2 : titre sur la ligne de date | DESIGN §7 | fait | `Header.css:48-59` (`max-height: 640px`) |  |
@@ -1162,30 +1184,30 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 Projecteur : `clip-path path(evenodd)` .28 s | DESIGN §8 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
 | Badge « pop » à 1,3 au premier ajout | DESIGN §8 | fait | `Dock.css:66-71` | Passe en `@keyframes` : voir ci-dessus |
 | Retour haptique `navigator.vibrate(8)` | DESIGN §8 | fait | `useAddDrink.ts:23` ; `useDeleteIntakes.ts:10` ; `SheetHost.tsx:135` |  |
-| v4 Arrivée d'une boisson : pictogramme du raccourci qui se défait en pixels volants, puis frisson | DESIGN §8 | absent | `rg 'requestAnimationFrame' src` : 4 résultats, tous des courbes `useAnimatedValues.ts` ; aucun vol | Voir §8.2 |
+| v4 Arrivée d'une boisson : pictogramme du raccourci qui se défait en pixels volants, puis frisson | DESIGN §8 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | Tête de lecture : aucune animation | DESIGN §8 | fait | `DitherChart.css:10` ; aucune transition |  |
-| v4 Schéma de Comprendre : image par image, 110 ms | DESIGN §8 | absent | voir §5.4 bis |  |
+| v4 Schéma de Comprendre : image par image, 110 ms | DESIGN §8 | fait | `src/sheets/Learn/LearnDiagram.tsx`, `diagram.ts`, `PhaseColumn.tsx` ; tests `diagram.test.ts`, `e2e/learn.spec.ts` |  |
 | Rien ne bouge au repos (panache, tête, logo, courbe) | DESIGN §8 | fait | pas de boucle au repos (`rg 'infinite\|setInterval' src` : 0 résultat) |  |
 | `prefers-reduced-motion` coupe tout ; la courbe saute | DESIGN §8 | fait | `base.css:26-39` ; `useAnimatedValues.ts:3,22,35` |  |
-| v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) | DESIGN §8.1 | partiel | Couleurs : fond espresso et grain `#F7A928` dans les deux thèmes (`tokens.css` `.launch`, `e2e/peau.spec.ts`) | Pixels vers la courbe en V4-4. |
+| v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
 | Mot `dose` à 900 ms, tagline à 1 100 ms | DESIGN §8.1 | fait | `Launch.css:15-16` (900 ms, 1 100 ms) |  |
-| 1 420–1 640 ms : mot et tagline s'effacent en remontant de 6 px | DESIGN §8.1 | absent | `Launch.css:17-18` fondu seul, pas d'effacement séparé |  |
-| v4 1 480–2 340 ms : chaque pixel va vers une cellule sous la courbe du jour, de gauche à droite, 6 → 2,8 px | DESIGN §8.1, §8.2 | absent | `rg 'launch.*courbe\|curve' src/screen/Launch*` : 0 résultat | À écrire avec le calque de vol |
-| 1 520–1 940 ms : fond espresso s'efface | DESIGN §8.1 | différent | `Launch.css:19-20` `launch-exit` `.38 s` après 2 110 ms |  |
-| v4 Dès 1 520 ms : l'app entre par blocs (fondu .4 s, montée 14 px .45 s, 60 ms d'écart), graphique en `clip-path` .45 s `cubic-bezier(.77,0,.175,1)` | DESIGN §8.1 | absent | `rg 'clip-path' src` : 0 résultat |  |
-| 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms | DESIGN §8.1 | différent | `Launch.tsx:17` minuteur de 2 490 ms ; `Launch.tsx:18` bloque tout jusqu'à la fin | 2 420 ms ; laisser passer les touchers dès 1 700 ms |
+| 1 420–1 640 ms : mot et tagline s'effacent en remontant de 6 px | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| v4 1 480–2 340 ms : chaque pixel va vers une cellule sous la courbe du jour, de gauche à droite, 6 → 2,8 px | DESIGN §8.1, §8.2 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| 1 520–1 940 ms : fond espresso s'efface | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| v4 Dès 1 520 ms : l'app entre par blocs (fondu .4 s, montée 14 px .45 s, 60 ms d'écart), graphique en `clip-path` .45 s `cubic-bezier(.77,0,.175,1)` | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
 | Premier chargement de la session seulement, ≤ 2,5 s, pas de bouton passer | DESIGN §8.1 | fait | `Launch.tsx:8-13` (`sessionStorage`) |  |
-| Mouvement réduit : grain et nom en place, fondu en 300 ms après 1,1 s | DESIGN §8.1 | partiel | `Launch.tsx:17` 1 100 ms OK ; `launch-exit` dure .38 s (et non 300 ms) ; `base.css:29` coupe toute animation | Fondu 300 ms |
-| v4 Source : pixels du pictogramme touché (`+` 1/2, `:` 1/4, `.` 1/8) à leur place exacte | DESIGN §8.2 | absent | `rg 'getBoundingClientRect' src` à confirmer ; aucun calque de vol | Créer `FlyingPixels` |
-| v4 Cible : cellule tirée dans la zone entre ancienne et nouvelle courbe (graine fixe) | DESIGN §8.2 | absent | idem |  |
-| v4 Départ `60 ms·nz + 5 ms·(15 − ligne)` | DESIGN §8.2 | absent | idem |  |
-| v4 Trajet 320 ms `ease-in-out` cubique, Bézier quadratique ±60 px, 30–140 px au-dessus | DESIGN §8.2 | absent | idem |  |
-| v4 Taille 1 px → 0,8 cellule, couleur `--past`, disparaît à l'arrivée | DESIGN §8.2 | absent | idem |  |
-| v4 Courbe qui commence à se transformer 150 ms après le toucher | DESIGN §8.2 | absent | `useAddDrink.ts` sans délai |  |
-| v4 Pictogramme du raccourci à 0 pendant ≈ 380 ms (.18 s `ease-out`) | DESIGN §8.2 | absent | idem |  |
-| v4 Calque SVG plein écran `pointer-events: none`, au-dessus du dock, sous feuilles et toasts | DESIGN §8.2 | absent | idem ; z-index des feuilles 10 (`SheetHost.css:4`), toasts 20 (`Toast.css:21`) : le calque devra être entre les deux, à vérifier | Fixer les z-index |
-| v4 Seulement au toucher ou au clic (ni clavier, ni feuille Ajouter, ni glisser, ni mouvement réduit) | DESIGN §8.2 | absent | idem |  |
-| v4 Boucle rAF écrivant un seul attribut `d`, nettoyée | DESIGN §8.2, CLAUDE.md | absent | idem |  |
+| Mouvement réduit : grain et nom en place, fondu en 300 ms après 1,1 s | DESIGN §8.1 | fait | `Launch.tsx`, `launchPixels.ts`, `LaunchBlocks.css`, `App.tsx` ; tests `launchPixels.test.ts`, `e2e/lancement.spec.ts` ; ne dépend jamais du chargement des données |  |
+| v4 Source : pixels du pictogramme touché (`+` 1/2, `:` 1/4, `.` 1/8) à leur place exacte | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Cible : cellule tirée dans la zone entre ancienne et nouvelle courbe (graine fixe) | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Départ `60 ms·nz + 5 ms·(15 − ligne)` | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Trajet 320 ms `ease-in-out` cubique, Bézier quadratique ±60 px, 30–140 px au-dessus | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Taille 1 px → 0,8 cellule, couleur `--past`, disparaît à l'arrivée | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Courbe qui commence à se transformer 150 ms après le toucher | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Pictogramme du raccourci à 0 pendant ≈ 380 ms (.18 s `ease-out`) | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Calque SVG plein écran `pointer-events: none`, au-dessus du dock, sous feuilles et toasts | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Seulement au toucher ou au clic (ni clavier, ni feuille Ajouter, ni glisser, ni mouvement réduit) | DESIGN §8.2 | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
+| v4 Boucle rAF écrivant un seul attribut `d`, nettoyée | DESIGN §8.2, CLAUDE.md | fait | `src/fx/flight.ts`, `arrival.ts`, `FlyLayer.tsx`, `DitherChart.tsx` (frisson) ; tests `flight.test.ts`, `e2e/fly.spec.ts` |  |
 | `grep` CI : dégradé, ombre, flou, monospace, `uppercase` | CLAUDE.md, DESIGN §0 | fait | `scripts/check-forbidden.ts:9-13` ; CI `pnpm lint` (`.github/workflows/ci.yml:31`) |  |
 | Le `grep` doit aussi refuser `Instrument Sans` / exiger Mona Sans | V4 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | `noise.ts` et `dither.ts` « purs et testés à 100 % » | CLAUDE.md | partiel | `dither.test.ts` existe ; `noise.test.ts` absent ; pas de seuil de couverture dans `vite.config.ts:57-60` | Ajouter `coverage.thresholds` sur `src/engine`, `src/chart/dither.ts`, `src/chart/noise.ts` |

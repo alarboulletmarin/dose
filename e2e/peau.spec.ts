@@ -102,8 +102,8 @@ test.describe('lancement en thème clair', () => {
     await page.goto('/');
     const launch = page.locator('.launch');
     await expect(launch).toBeVisible();
-    expect(await launch.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(13, 10, 8)');
-    expect(await launch.locator('rect').first().evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(247, 169, 40)');
+    expect(await launch.evaluate((el) => getComputedStyle(el.querySelector('.launch__veil')!).backgroundColor)).toBe('rgb(13, 10, 8)');
+    expect(await launch.locator('.launch__px').first().evaluate((el) => getComputedStyle(el).fill)).toBe('rgb(247, 169, 40)');
   });
 });
 

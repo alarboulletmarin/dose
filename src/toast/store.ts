@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 
 export type ToastInput = {
   text: string;
+  /** Lignes neutres sous le texte (repère EFSA après un ajout, SPEC §9). */
+  notes?: string[];
   drinkId?: string;
   action: 'undo' | 'ok';
   /** Durée en ms ; 0 = reste jusqu'à l'action. */
@@ -19,6 +21,7 @@ export type ToastItem = {
   id: string;
   kind: 'info' | 'update';
   text: string;
+  notes: string[];
   drinkId?: string;
   action: 'undo' | 'ok';
   ms: number;
@@ -70,7 +73,7 @@ export function toast(input: ToastInput): string {
   const front = live().at(-1);
   // mêmes prises que le toast de devant : on le fait compter, minuteur relancé
   if (input.group && front && front.group === input.group) {
-    set(items.map((t) => (t === front ? { ...t, count: t.count + 1, undos: input.undo ? [...t.undos, input.undo] : t.undos } : t)));
+    set(items.map((t) => (t === front ? { ...t, count: t.count + 1, notes: input.notes ?? [], undos: input.undo ? [...t.undos, input.undo] : t.undos } : t)));
     const timer = timers.get(front.id);
     if (timer) {
       timer.remaining = front.ms;
@@ -84,6 +87,7 @@ export function toast(input: ToastInput): string {
     id,
     kind: input.kind ?? 'info',
     text: input.text,
+    notes: input.notes ?? [],
     drinkId: input.drinkId,
     action: input.action,
     ms: input.ms,

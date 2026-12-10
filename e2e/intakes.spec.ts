@@ -78,7 +78,8 @@ test('glisser +1 h modifie la courbe, seuil 6 px et butée maintenant', async ({
   await page.mouse.down();
   await page.mouse.move(rect.x + rect.width, b.y + b.height / 2, { steps: 10 });
   await page.mouse.up();
-  await expect(caption(page)).toContainText('14h15');
+  // dans le futur aussi, jusqu'au bout de la fenêtre (décision d'Andréa, 2026-12-10)
+  await expect(caption(page)).toContainText('1h45');
   await fits(page);
 });
 
@@ -195,7 +196,7 @@ test('Journal, retour depuis Modifier, sélection multiple et Annuler, au clavie
   await fits(page);
 });
 
-test('prises superposées accessibles au clavier, quantité minimale et présent borné', async ({ page }) => {
+test('prises superposées accessibles au clavier, quantité minimale, futur permis', async ({ page }) => {
   await page.clock.install({ time: at(14, 20) });
   await page.goto('/');
   const shortcut = page.getByRole('button', { name: /^Ajouter Espresso/ });
@@ -206,10 +207,11 @@ test('prises superposées accessibles au clavier, quantité minimale et présent
   for (const id of ids) {
     await page.locator(`[data-mark="${id}"]`).focus();
     await page.keyboard.press('ArrowRight');
-    await expect(caption(page)).toContainText('14h15');
+    await expect(caption(page)).toContainText('14h30');
   }
   await page.keyboard.press('Enter');
-  await expect(dialog(page).getByRole('button', { name: '15 minutes plus tard' })).toBeDisabled();
+  await dialog(page).getByRole('button', { name: '15 minutes plus tard' }).click();
+  await expect(dialog(page)).toContainText('14h45');
   for (let i = 0; i < 6; i++) await dialog(page).getByRole('button', { name: '10 mg de moins' }).tap();
   await expect(dialog(page).locator('.edit__amount > span')).toHaveText('5 mg');
   await page.keyboard.press('Escape');
@@ -373,4 +375,15 @@ test('une prise importée dont l’id contient un guillemet se glisse sans erreu
   await page.mouse.up();
   expect(errors).toEqual([]);
   await expect(page.getByRole('button', { name: /^Espresso à 8h(30|45)/ })).toBeVisible();
+});
+
+test.describe('desktop', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test('repère de prise agrandi : rond de 28 px, pictogramme de 16 px', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
+    const dot = page.locator('[data-mark] .marks__dot').first();
+    expect((await dot.boundingBox())!.width).toBe(28);
+    expect((await dot.locator('.pictogram').boundingBox())!.width).toBe(16);
+  });
 });

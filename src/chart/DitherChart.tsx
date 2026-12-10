@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from '../i18n';
 import { ditherPath, gridLines, nowColumn, pixel, topLinePath } from './dither';
+import { reducedMotion, freshArrival, reportGeometry } from '@/fx/arrival';
+import { CURVE_DELAY_MS, SHIVER_MS, shiverSeed } from '@/fx/flight';
 import { useAnimatedValues } from './useAnimatedValues';
 import './DitherChart.css';
 
@@ -30,6 +32,10 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
   const ghostPath = useRef<SVGPathElement>(null);
   const ghostLinePath = useRef<SVGPathElement>(null);
   const hasGhost = ghostValues !== undefined;
+  const svg = useRef<SVGSVGElement>(null);
+  // début du frisson (performance.now) ; null au repos
+  const shiver = useRef<number | null>(null);
+  const wait = useRef(0);
   const split = nowCol === null ? cols : Math.max(0, Math.min(cols, Math.ceil(nowCol)));
   const lines = gridLines(rows, yMax);
   const mgKey = lines.map((l) => l.mg).join();
@@ -44,6 +50,8 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
   const paint = (overlayOnly = false) => {
     const { shown, max, ghost } = cur.current;
     const { rows, cols, split, mgs, ghost: withGhost } = props.current;
+    const t = shiver.current === null ? null : performance.now() - shiver.current;
+    const seed = t !== null && t < SHIVER_MS ? (c: number, r: number) => shiverSeed(c, r, t) : undefined;
     const set = (ref: { current: SVGPathElement | null }, d: string) => ref.current?.setAttribute('d', d);
     // même formule que gridLines, mais sur le maximum affiché : repères et libellés suivent le morphing
     const gridY = (mg: number) => rows - 1 - Math.round((mg / max) * rows);
@@ -54,8 +62,8 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
         if (y >= 0) for (let i = 0; i < cols; i += 2) grid += pixel(i, y);
       }
       set(gridPath, grid);
-      set(pastPath, ditherPath(shown, { rows, yMax: max, density: 1, dust: true, toCol: split }));
-      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.5, dust: true, fromCol: split }));
+      set(pastPath, ditherPath(shown, { rows, yMax: max, density: 1, dust: true, toCol: split, seed }));
+      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.5, dust: true, fromCol: split, seed }));
       set(linePath, topLinePath(shown, rows, max, 0, split) + topLinePath(shown, rows, max, split, cols, 2));
       for (const el of root.current?.querySelectorAll<HTMLElement>('.dither-chart__scale') ?? []) {
         const y = gridY(Number(el.dataset.mg));
@@ -68,11 +76,36 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
     // le trait de l'aperçu n'existe que là où il dépasse la courbe
     set(ghostLinePath, topLinePath(ghost.map((v, i) => (Math.floor((v / max) * rows) > Math.floor((shown[i]! / max) * rows) ? v : 0)), rows, max, 0, cols, 2));
   };
+  // une prise vient d'arriver : cibles du vol (anciennes et nouvelles valeurs connues) et départ du frisson
+  const valuesKey = [...values, yMax].join();
+  useLayoutEffect(() => {
+    wait.current = 0;
+    const a = freshArrival();
+    if (!a) return;
+    a.used = true;
+    if (reducedMotion()) return;
+    shiver.current = a.t0;
+    const box = svg.current?.getBoundingClientRect();
+    if (a.icon && box && cols) {
+      wait.current = CURVE_DELAY_MS;
+      reportGeometry(a, { from: cur.current.shown, to: values, yMax, rows, x: box.left, y: box.top, cell: box.width / cols });
+    }
+    let id = requestAnimationFrame(function tick() {
+      paint();
+      if (performance.now() - a.t0 < SHIVER_MS) id = requestAnimationFrame(tick);
+      else shiver.current = null;
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      shiver.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé par le contenu des valeurs seulement
+  }, [valuesKey]);
   // la courbe et son maximum bougent ensemble (une seule boucle)
   useAnimatedValues([...values, yMax], (v) => {
     cur.current = { ...cur.current, shown: v.slice(0, -1), max: v.at(-1)! };
     paint();
-  });
+  }, { wait });
   // l'aperçu part de la courbe et s'en détache, puis suit le doigt sans transition (une transition par pas de 15 min saccade)
   useAnimatedValues(ghostValues ?? values, (v) => {
     cur.current = { ...cur.current, ghost: v };
@@ -91,7 +124,7 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
 
   return (
     <div className="dither-chart" ref={root}>
-      <svg viewBox={viewBox} shapeRendering="crispEdges" role="img" aria-label={label}>
+      <svg ref={svg} viewBox={viewBox} shapeRendering="crispEdges" role="img" aria-label={label}>
         <path className="dither-chart__grid" ref={gridPath} />
         <path className="dither-chart__past" ref={pastPath} />
         <path className="dither-chart__future" ref={futurePath} />

@@ -7,7 +7,7 @@ import { setDraft } from '@/state/addDraft';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import type { Intake } from '@/storage/types';
 import { markOffsets, moveMark } from './marksLogic';
-import { pickBounds, snap } from './pick';
+import { exploreBounds, snap } from './pick';
 import './Marks.css';
 import { dismissAll } from '@/toast';
 
@@ -20,7 +20,7 @@ export function Marks({ intakes, from, to }: { intakes: Intake[]; from: number; 
   const lastTap = useRef<{ id: string; time: number } | null>(null);
   const suppressClick = useRef(false);
   const [keyboard, setKeyboard] = useState(false);
-  const bounds = pickBounds(dose.day, dose.now);
+  const bounds = exploreBounds(dose.day);
   const visible = intakes.filter((i) => i.takenAt >= from && i.takenAt < to);
   const offsets = markOffsets(visible.map((i) => i.takenAt));
   // le bouton suit le doigt par transform (SPEC §8.4 bis) ; `at` est l'heure que `left` affiche déjà

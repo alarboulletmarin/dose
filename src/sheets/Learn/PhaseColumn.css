@@ -1,0 +1,4 @@
+.phase-column { position: absolute; left: 14px; top: 0; width: 22px; height: 100%; fill: var(--muted); }
+.phase-column--current { fill: var(--accent); }
+.phase-column--past { fill: var(--fg); }
+.phase-column--future { opacity: .55; }

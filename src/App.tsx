@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from '@/i18n';
 import { SheetHost } from '@/sheets/SheetHost';
 import { titleKey, type SheetId } from '@/sheets/sheetStack';
@@ -8,17 +8,22 @@ import { bedtimeOn } from '@/engine/daily';
 import { formatTime } from '@/i18n/format';
 import { currentLang } from '@/i18n';
 import { DoseProvider, useDose } from '@/state/store';
-import { Launch, useLaunch } from '@/screen/Launch';
+import { Launch, alreadyLaunched, markLaunched, type LaunchPhase } from '@/screen/Launch';
 import { Tour } from '@/screen/Tour';
 import { Screen } from '@/screen/Screen';
 import { Toaster } from '@/toast';
+import { FlyLayer } from '@/fx/FlyLayer';
 import { useLayout } from '@/ui/useLayout';
 
 function Shell() {
   const { t } = useTranslation();
   const dose = useDose();
   const layout = useLayout();
-  const launching = useLaunch(dose.ready);
+  const [phase, setPhase] = useState<LaunchPhase>(() => (alreadyLaunched() ? 3 : 0));
+  const onPhase = useCallback((p: LaunchPhase) => {
+    if (p === 3) markLaunched();
+    setPhase(p);
+  }, []);
   const { intakes, sheetArg, settings, day } = dose;
   const render = useCallback(
     (id: SheetId) => {
@@ -34,16 +39,19 @@ function Shell() {
     },
     [t, intakes, sheetArg, settings.bedtime, day],
   );
-  if (!dose.ready) return <Launch />;
+  // un seul Launch du début à la fin : la chronologie de DESIGN §8.1 ne se recommence pas quand les données arrivent
   return (
     <>
-      <div inert={launching} style={{ display: 'contents' }}>
-      <Screen />
-      <Toaster />
-      <SheetHost stack={dose.sheets} onBack={dose.backSheet} onCloseAll={dose.closeSheets} render={render} layout={layout} />
-      </div>
-      {launching && <Launch ready />}
-      {!launching && dose.tourStep !== null && dose.sheets.length === 0 && <Tour step={dose.tourStep} />}
+      {dose.ready && (
+        <div inert={phase < 2} data-launch={phase === 3 ? undefined : phase === 0 ? 'wait' : 'enter'} style={{ display: 'contents' }}>
+          <Screen />
+          <FlyLayer />
+          <Toaster />
+          <SheetHost stack={dose.sheets} onBack={dose.backSheet} onCloseAll={dose.closeSheets} render={render} layout={layout} />
+        </div>
+      )}
+      {phase < 3 && <Launch ready={dose.ready} onPhase={onPhase} />}
+      {dose.ready && phase === 3 && dose.tourStep !== null && dose.sheets.length === 0 && <Tour step={dose.tourStep} />}
     </>
   );
 }

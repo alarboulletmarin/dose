@@ -1,6 +1,6 @@
 import { currentLang, useTranslation } from '@/i18n';
 import { formatTime } from '@/i18n/format';
-import { pickBounds, STEP_MS } from '@/chart/pick';
+import { exploreBounds, STEP_MS } from '@/chart/pick';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import { Trash } from '@/ui/icons';
@@ -17,7 +17,7 @@ export function EditSheet() {
   const remove = useDeleteIntakes();
   const intake = dose.intakes.find((i) => i.id === dose.sheetArg);
   if (!intake) return null;
-  const bounds = pickBounds(dose.day, dose.now);
+  const bounds = exploreBounds(dose.day);
   const earlier = Math.max(bounds.from, Math.min(bounds.max, intake.takenAt - STEP_MS));
   const later = Math.min(bounds.max, intake.takenAt + STEP_MS);
   const pick = (id: string | null) => {

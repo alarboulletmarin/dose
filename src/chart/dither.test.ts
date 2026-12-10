@@ -166,3 +166,12 @@ describe('flat : seuil fixe sans profil vertical', () => {
     expect(count(ditherPath(Array<number>(8).fill(8), { rows: 8, yMax: 8, density: 1 }))).toBeLessThan(64);
   });
 });
+
+describe('ditherPath : graine par cellule (frisson)', () => {
+  const o = { rows: 20, yMax: 100, density: 1 };
+  it('sans graine ou graine 0 : le grain d’origine ; autre graine : un autre grain', () => {
+    const v = [60, 80, 40];
+    expect(ditherPath(v, { ...o, seed: () => 0 })).toBe(ditherPath(v, o));
+    expect(ditherPath(v, { ...o, seed: () => 41 })).not.toBe(ditherPath(v, o));
+  });
+});

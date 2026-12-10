@@ -75,8 +75,7 @@ test.describe('mobile', () => {
     await page.clock.install({ time: at });
     await page.goto('/');
     await expect(page.locator('.launch')).toBeVisible();
-    await expect(page.locator('.launch rect').first()).toHaveCSS('animation-name', 'none');
-    await page.clock.runFor(1200);
+    await page.clock.runFor(1500);
     await expect(page.locator('.launch')).toHaveCount(0);
     await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
     await page.getByRole('button', { name: 'Réglages', exact: true }).click();

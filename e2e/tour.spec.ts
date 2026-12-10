@@ -6,22 +6,36 @@ test.use({ skipTour: false, viewport: { width: 390, height: 844 } });
 const tour = (page: Page) => page.locator('.tour__card');
 const next = (page: Page) => tour(page).getByRole('button', { name: 'Suivant', exact: true });
 
+// l'écriture IndexedDB est asynchrone : on attend qu'elle soit posée avant de recharger
+const tourSaved = (page: Page) => expect.poll(() => page.evaluate(() => new Promise((ok) => {
+  const r = indexedDB.open('keyval-store');
+  r.onsuccess = () => {
+    const g = r.result.transaction('keyval').objectStore('keyval').get('dose:v1:settings');
+    g.onsuccess = () => ok(!!g.result?.tourDone);
+    g.onerror = () => ok(false);
+  };
+  r.onerror = () => ok(false);
+}))).toBe(true);
+
+// la carte se replace une image après un redimensionnement ou un ajout : on laisse la mesure se poser
 async function checkViewport(page: Page) {
-  expect(await page.evaluate(() => ({
-    height: document.documentElement.scrollHeight <= innerHeight,
-    width: document.documentElement.scrollWidth <= innerWidth,
-  }))).toEqual({ height: true, width: true });
-  const box = (await tour(page).boundingBox())!;
-  const view = page.viewportSize()!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
-  expect(box.y + box.height).toBeLessThanOrEqual(view.height);
-  const step = Number(await page.locator('.tour').getAttribute('data-step'));
-  const selectors = ['.chart-card', '.add-panel, .screen > .dock', '.chart-card__plot', '.bed-row', '.header'];
-  const zone = (await page.locator(selectors[step - 1]!).boundingBox())!;
-  expect(box.y + box.height <= zone.y - 4 || box.y >= zone.y + zone.height + 4
-    || box.x + box.width <= zone.x - 4 || box.x >= zone.x + zone.width + 4).toBe(true);
+  await expect(async () => {
+    expect(await page.evaluate(() => ({
+      height: document.documentElement.scrollHeight <= innerHeight,
+      width: document.documentElement.scrollWidth <= innerWidth,
+    }))).toEqual({ height: true, width: true });
+    const box = (await tour(page).boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    const step = Number(await page.locator('.tour').getAttribute('data-step'));
+    const selectors = ['.chart-card', '.add-panel, .screen > .dock', '.chart-card__plot', '.bed-row', '.header'];
+    const zone = (await page.locator(selectors[step - 1]!).boundingBox())!;
+    expect(box.y + box.height <= zone.y - 4 || box.y >= zone.y + zone.height + 4
+      || box.x + box.width <= zone.x - 4 || box.x >= zone.x + zone.width + 4).toBe(true);
+  }).toPass({ timeout: 2000 });
   await expect(tour(page).getByRole('button', { name: 'Passer' })).toBeInViewport();
 }
 
@@ -37,6 +51,7 @@ test('la première visite suit le lancement ; Passer persiste au rechargement', 
   await expect(tour(page)).toContainText('Prise en main · 1 sur 5');
   await tour(page).getByRole('button', { name: 'Passer' }).click();
   await expect(page.locator('.tour')).toHaveCount(0);
+  await tourSaved(page);
   await page.reload();
   await expect(page.locator('.launch')).toHaveCount(0);
   await expect(page.locator('.tour')).toHaveCount(0);
@@ -96,6 +111,7 @@ test('la zone éclairée répond, le voile bloque et le clavier reste dans la vi
   await expect(tour(page)).toContainText('5 sur 5');
   await tour(page).getByRole('button', { name: 'C’est parti' }).click();
   await expect(page.locator('.tour')).toHaveCount(0);
+  await tourSaved(page);
   await page.reload();
   await expect(page.locator('.screen')).toBeVisible();
   await expect(page.locator('.tour')).toHaveCount(0);

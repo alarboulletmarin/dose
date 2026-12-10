@@ -7,6 +7,8 @@ import { getBeverage } from '@/data/beverages';
 import { ChevronSmall } from '@/ui/icons';
 import { Group, Heading, Note, Row } from './ui/Group';
 import { phaseOf } from './ui/logic';
+import { LearnDiagram } from './Learn/LearnDiagram';
+import { PhaseColumn } from './Learn/PhaseColumn';
 import './LearnSheet.css';
 
 const CURRENT = {
@@ -40,6 +42,7 @@ export function LearnSheet() {
 
   return (
     <>
+      <LearnDiagram hours={settings.halfLifeH} />
       <Group>
         <div className="learn__now">
           <span className="learn__kicker">{preview ? `${t(`drink.${preview.id}`)} · ${preview.mg} ${t('read.unit')}` : t('learn.now')}</span>
@@ -51,9 +54,8 @@ export function LearnSheet() {
       <ol className="group learn__phases">
         {PHASES.map(([id, name, body], i) => (
           <li key={id} aria-current={id === phase ? 'step' : undefined}>
-            <span className="learn__num" aria-hidden="true">
-              {i + 1}
-            </span>
+            <PhaseColumn index={i} current={PHASES.findIndex(([id]) => id === phase)} />
+            <span className="learn__column-space" aria-hidden="true" />
             <span>
               <strong>{id === phase ? t('learn.phase.current', { phase: t(name) }) : t(name)}</strong>
               <span>{t(body)}</span>

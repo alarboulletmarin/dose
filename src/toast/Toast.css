@@ -50,6 +50,10 @@
 .toast__inner[inert] { opacity: 0; }
 
 .toast__body { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.toast__lines { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* repère EFSA après un ajout : deux lignes en plus, toute la pile à la même hauteur (DESIGN §5.4) */
+.toaster.toaster--note { --toast-h: 74px; }
+.toast__note { font-size: 13px; font-weight: 400; line-height: 1.25; white-space: normal; }
 .toast__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* action en pastille inversée (DESIGN §6) : cible de 44 px, pastille de 32 px */

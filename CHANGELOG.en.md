@@ -6,6 +6,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Added
 
+- When you add a drink, the pixels of its icon fly up into the curve, then the grain shivers and settles.
+- A new launch screen: the coffee bean breaks into pixels that settle onto your curve.
+- In Learn, an animated diagram shows caffeine entering your blood and clearing out, based on your half-life.
+- A quick add that takes your day past 400 mg, or a serving past 200 mg, now says so in a neutral line in the message.
 - Your weekly and monthly overview opens from the bars icon at the top of the screen or from the Journal: tap a day to see what you drank and what was left at bedtime, then show it.
 - Get to know dose in five steps on first launch, with areas you can really try, and replay the tour any time from Settings.
 - In Edit, pick another drink: its name and dose replace the intake's.
@@ -15,6 +19,8 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Changed
 
+- You can drag a drink or move a serving into the future, to plan your day.
+- On a computer, the drink markers under the chart are larger.
 - Confirmations stack: tap them to expand, swipe them down to dismiss, and several additions of the same drink merge into one message.
 - In Edit, the amount changes by 10 mg with − and +, no keyboard needed.
 - A sheet or a marker you drag now follows your finger smoothly.
@@ -30,7 +36,6 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 - A confirmation's timer now pauses while a sheet hides it.
 - The drink's pictogram now shows properly at the top of Edit.
-- Dragging a drink onto the curve no longer places it after now.
 - If saving fails, you're told your data won't be kept.
 
 ## [1.0.0] - AAAA-MM-JJ
