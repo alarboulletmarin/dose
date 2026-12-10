@@ -1,5 +1,7 @@
 import { BEAN_GRID, beanPath } from '@/brand/bean';
 import data from '@/data/changelog.json';
+import dataEn from '@/data/changelog.en.json';
+import { localizeReleases } from '@/lib/releases';
 import { currentLang, useTranslation } from '@/i18n';
 import { LANGUAGES } from '@/i18n/languages';
 import { shortVersion, usePendingUpdate } from '@/lib/updateState';
@@ -8,6 +10,7 @@ import { Note } from './ui/Group';
 import './NewsSheet.css';
 
 const BUNDLED = data as Release[];
+const BUNDLED_EN = dataEn as Release[];
 const SECTIONS = ['first', 'added', 'changed', 'fixed'] as const;
 
 function formatDate(iso: string): string {
@@ -22,7 +25,7 @@ export function NewsSheet() {
   const pending = usePendingUpdate();
   const installed = shortVersion(__APP_VERSION__);
   // les notes de la version en attente viennent de son worker : ce build ne les connaît pas
-  const releases = pending?.releases ?? BUNDLED;
+  const releases = localizeReleases(pending?.releases ?? BUNDLED, pending?.releases ? pending.releasesEn : BUNDLED_EN, currentLang());
 
   return (
     <>
@@ -59,8 +62,7 @@ export function NewsSheet() {
                 release.sections[id] && (
                   <div key={id}>
                     <h4>{t(`news.${id}`)}</h4>
-                    {/* le changelog n'existe qu'en français */}
-                    <ul lang="fr">
+                    <ul lang={release.lang}>
                       {release.sections[id].map((item) => (
                         <li key={item}>{item}</li>
                       ))}

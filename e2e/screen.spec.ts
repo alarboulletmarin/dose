@@ -129,3 +129,36 @@ for (const [w, h] of SIZES) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/screen-${w}x${h}.png` });
   });
 }
+
+// Le titre le plus long reste lisible en entier, sans chevaucher les 4 ronds
+for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous day']] as const) {
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844]] as const) {
+    test.describe(`${w} × ${h}, ${locale}`, () => {
+    test.use({ locale, viewport: { width: w, height: h } });
+    test(`titre long entier en ${w} × ${h}, ${locale}`, async ({ page }) => {
+      await page.clock.install({ time: new Date(2026, 9, 3, 10) });
+      await page.goto('/');
+      for (let i = 0; i < 3; i++) await page.getByRole('button', { name }).click();
+      const m = await page.evaluate(() => {
+        const t = document.querySelector('.header__title')!;
+        const r = t.getBoundingClientRect();
+        const acts = document.querySelector('.header__actions')!.getBoundingClientRect();
+        const rounds = [...document.querySelectorAll('.header .round-button')].map((b) => b.getBoundingClientRect());
+        return { text: t.textContent, cutX: t.scrollWidth > t.clientWidth, cutY: t.scrollHeight - t.clientHeight > 1, right: r.right, actsLeft: acts.left, n: rounds.length, doc: document.documentElement.scrollHeight, vh: innerHeight, hdr: document.querySelector('.header')!.getBoundingClientRect().height, th: r.height, dateShown: getComputedStyle(document.querySelector('.header__date')!).display !== 'none', dateCut: document.querySelector('.header__date')!.getBoundingClientRect().right > document.querySelector('.header__titles')!.getBoundingClientRect().right, tw: r.width, sw: t.scrollWidth };
+      });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/title-${locale}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: 120 } });
+      expect(m.text).toMatch(/30/);
+      if (w < 360) {
+        expect(m.cutX).toBe(false); // le titre porte le jour, en entier
+        expect(m.cutY).toBe(false);
+        expect(m.th).toBeLessThanOrEqual(44.5); // deux lignes au plus, dans la hauteur des ronds
+      } else {
+        expect(m.dateShown).toBe(true); // le titre peut être tronqué : la date courte porte le jour
+        expect(m.dateCut).toBe(false);
+      }
+      expect(m.right).toBeLessThanOrEqual(m.actsLeft + 0.5);
+      expect(m.doc).toBeLessThanOrEqual(m.vh);
+    });
+    });
+  }
+}

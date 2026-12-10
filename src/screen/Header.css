@@ -60,8 +60,17 @@
   .header__title { font-size: 22px; }
 }
 
-@media (max-height: 640px) and (max-width: 360px) {
+/* quatre ronds de 44 px : le wordmark, puis le logo, cèdent la place au titre */
+@media (max-height: 640px) and (max-width: 400px) {
   .header__caption .logo__wordmark { display: none; }
+}
+@media (max-width: 359px) {
+  /* repli : le jour reste lisible en entier, sur deux lignes de 16 px (taille du texte courant, DESIGN §3), sans ellipse */
+  .header__title { font-size: 16px; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+  .header__caption .header__date { display: none; }
+}
+@media (max-height: 640px) and (max-width: 359px) {
+  .header__caption { display: none; }
 }
 .header__days { display: flex; align-items: center; }
 @media (min-width: 1024px) {

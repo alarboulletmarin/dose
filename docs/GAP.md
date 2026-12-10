@@ -19,15 +19,15 @@ Aucun seuil de couverture n'est configuré : le « testé à 100 % » de CLAUDE.
 
 ## Résumé par état
 
-État après V4-1 (au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
+État après V4-2 (après V4-1 : 691 fait, 101 partiel, 140 absent, 45 différent ; au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
 
 | Tranche | Lignes | fait | partiel | absent | différent | bug |
 |---|---|---|---|---|---|---|
-| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 242 | 41 | 36 | 9 | 0 |
-| SPEC §5 à §8 | 147 | 106 | 10 | 30 | 1 | 0 |
-| SPEC §4, §9 à §14 | 248 | 209 | 25 | 12 | 2 | 0 |
-| DESIGN §0 à §8 | 254 | 134 | 25 | 62 | 33 | 0 |
-| **Total** | **977** | **691** | **101** | **140** | **45** | **0** |
+| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 254 | 39 | 27 | 8 | 0 |
+| SPEC §5 à §8 | 147 | 131 | 6 | 9 | 1 | 0 |
+| SPEC §4, §9 à §14 | 248 | 220 | 25 | 1 | 2 | 0 |
+| DESIGN §0 à §8 | 254 | 154 | 24 | 44 | 32 | 0 |
+| **Total** | **977** | **759** | **94** | **81** | **43** | **0** |
 
 Une même exigence peut apparaître dans deux tranches (par exemple la pile de toasts, dans SPEC §9.1, §15 et DESIGN §5.4) : chaque source est auditée à part.
 
@@ -38,15 +38,15 @@ Lecture : le socle v3 tient (moteur, feuilles, pile, historique, ajout, glisser-
 | # | Écart | Sources | État | Preuve | Étape |
 |---|---|---|---|---|---|
 | 1 | **Toast unique.** Pas de pile de 3, pas de « ×n », pas de dépliage ni de glisser pour fermer. Le toast suivant écrase le précédent et son Annuler. Le minuteur tourne même sous une feuille. | SPEC §9.1, §15 ; DESIGN §5.4 | différent / bug | `Toast.tsx:10` « Un seul toast à la fois » ; `store.tsx:189` ; `Toast.tsx:16-20` | V4-1 |
-| 2 | **Feuille Suivi absente** : semaine et mois, détail d'un jour, `Voir ce jour`, 4 tuiles, bouton de l'en-tête. À la place, le Journal garde 7 barres HTML v3. | SPEC §7 bis, §15 ; DESIGN §5.4 | absent | `sheetStack.ts:1` sans `stats` ; `JournalSheet.tsx:46-52` | V4-2 |
-| 3 | **Prise en main absente** : 5 étapes, `tourDone`, relance depuis Réglages, projecteur. | SPEC §9, §15 ; DESIGN §5.2 bis | absent | `rg 'tour' src` : 0 résultat | V4-2 |
+| 2 | **Feuille Suivi absente** : semaine et mois, détail d'un jour, `Voir ce jour`, 4 tuiles, bouton de l'en-tête. À la place, le Journal garde 7 barres HTML v3. | SPEC §7 bis, §15 ; DESIGN §5.4 | fait (V4-2) | `sheetStack.ts:1` sans `stats` ; `JournalSheet.tsx:46-52` | V4-2 |
+| 3 | **Prise en main absente** : 5 étapes, `tourDone`, relance depuis Réglages, projecteur. | SPEC §9, §15 ; DESIGN §5.2 bis | fait (V4-2) | `rg 'tour' src` : 0 résultat | V4-2 |
 | 4 | **Modifier n'est pas celui de la spec** : pas de préréglages, et la quantité se saisit dans un champ numérique (0 à 1 000, pas de 5). Modifier une dose demande donc le clavier. | SPEC §6, §15 | absent / différent | `EditSheet.tsx:19-37`, `:23` | V4-1 / V4-2 |
 | 5 | **Mouvement contraire à DESIGN §8** : `@keyframes` et `ease-in` (tick de nouvelle prise), hauteur de feuille animée, courbe en 450 ms au lieu de 350, appui à .95/.14 s, segmenté à .26 s, toast .32 s, voile symétrique. | DESIGN §8 | bug / différent | `Explore.css:24` ; `SheetHost.css:53,60` ; `tokens.css:53-66` | V4-1 |
 | 6 | **Gestes et morphing passent par l'état React** : le repère déplacé se met à jour dans le store à chaque pas, la courbe et le chiffre se re-rendent à chaque image, pas de `translate3d` ni de `will-change`. | SPEC §8.4 bis | différent | `Marks.tsx:48` ; `useAnimatedValues.ts:27` ; `SheetHost.tsx:122-123` ; `useDrinkDrag.ts:77` | V4-1 |
 | 7 | **Graphique en damier Bayer** (refusé : « décor de Noël »). Pas de `noise.ts`, ni poussière ni frisson. Tête de lecture en trait `--fg` de 0,4 cellule, sans étiquette « Maintenant ». | DESIGN §0.2 (ABSOLU), §4.2, §4.4 ; SPEC §15 | différent / absent | `dither.ts:3,36` ; `DitherChart.tsx:56` ; `DitherChart.css:10` | V4-3 |
 | 8 | **Peau v3** : Instrument Sans, les 16 tokens v3, les voiles en `17,17,15`, tailles v3 (valeur 58/76/88 px, wordmark 13 px en 600, titre 28 px), pas de `wdth`, pas de test de contraste. | DESIGN §2, §3 ; SPEC §15 | différent / absent | `fonts.css:3-20` ; `tokens.css:5-24,30-48` ; `Logo.css:6-8` | V4-3 |
 | 9 | **Lancement v3** : les pixels vont vers le logo, et non vers la courbe ; pas d'entrée par blocs ; les touchers sont bloqués jusqu'à 2 490 ms (la spec dit 1 700 ms). | SPEC §15 ; DESIGN §8.1 | différent / absent | `Launch.tsx:17-31` ; `Launch.css:16-20` | V4-4 |
-| 10 | **Mention neutre EFSA absente** au-delà de 200 mg par prise ou de 400 mg par jour. | SPEC §9 ; SCIENCE §5 | absent | aucun traitement : `rg 'au-delà' src --glob '*.tsx'` : 0 résultat | V4-2 |
+| 10 | **Mention neutre EFSA absente** au-delà de 200 mg par prise ou de 400 mg par jour. | SPEC §9 ; SCIENCE §5 | partiel (V4-2) | aucun traitement : `rg 'au-delà' src --glob '*.tsx'` : 0 résultat | V4-2 |
 
 Juste après ces dix : la cible « Plus tard » du toast de mise à jour fait 36 px de large (`UpdatePrompt.css:57`) ; des phrases sont assemblées (`≈` + valeur + unité dans `format.ts:34`, `Dock.tsx:91`) ; le minuteur d'appui long du dock n'est pas nettoyé au démontage (`Dock.tsx:67`) ; il n'y a aucune mesure Lighthouse ; le test de zéro scroll lit `.dock` sans garde en desktop (`e2e/screen.spec.ts:99-121`).
 
@@ -111,6 +111,26 @@ Reste en `différent` ou `bug` (45 lignes) : ce sont des lignes d'étapes suivan
 - v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) (DESIGN §8.1)
 - 1 520–1 940 ms : fond espresso s'efface (DESIGN §8.1)
 - 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms (DESIGN §8.1)
+
+### V4-2 — Manques v3 (2026-12-10)
+
+Fait :
+- **Suivi** : statistiques pures et testées (`src/engine/stats.ts` : journée 06:00-06:00, caféine au coucher avec la veille, dernière boisson en heure d'horloge, moyennes sur les jours passés), feuille Semaine / Mois de 800 px, détail d'un jour, `Voir ce jour`, 4 tuiles, repère 400 mg, résumé pour lecteur d'écran, cibles de 44 px ; bouton à barres dans l'en-tête ; Journal → Suivi ; 7 barres v3 retirées.
+- **Prise en main** : 5 étapes après le lancement, projecteur `clip-path` evenodd à travers lequel on touche, carte `dialog` au clavier (Échap, flèches, Tab), `tourDone`, relance depuis Réglages ; toasts en attente pendant la visite ; carte toujours entière à l'écran (paysage 568 × 320 compris).
+- **Modifier** : 540 px, catégories et boissons d'Ajouter (composant partagé), le choix remplace boisson, nom et dose.
+- **EFSA** : mention neutre au-delà de 200 mg par prise et 400 mg par jour dans Ajouter et Modifier, comptée sur le jour où tombe la prise.
+- **Divers** : Comprendre commence par l'aperçu d'une boisson en cours d'ajout ; dépôt jamais après maintenant ; bandeau « données non conservées » sur échec d'écriture ; Nouveautés en anglais (`CHANGELOG.en.md`) ; liste vide traduite.
+- **Relectures croisées** : 8 défauts trouvés et corrigés, chacun avec un test qui échoue sans la correction.
+
+Décisions prises en route (à confirmer) :
+- 320 × 568 : le texte de la carte de visite défile dans la carte ; Passer et la navigation restent fixes.
+- Desktop : la carte de visite se place à côté du panneau d'ajout quand ni dessus ni dessous ne tiennent ; en dernier recours (paysage bas), elle mord sur la zone éclairée.
+- ≤ 359 px : titre de l'en-tête sur deux lignes à 16 px, wordmark, logo et date masqués, pour faire tenir les 4 ronds de 44 px.
+- `sheet.backShort.stats` n'est jamais affiché (pas de feuille au-dessus de Suivi).
+
+Vérifié : `pnpm test` 307 tests, `pnpm lint`, `pnpm build`, `pnpm e2e` 151 tests ; captures regardées : Suivi semaine et mois (320, 390, clair, sombre), en-tête 320 avec le titre le plus long, visite (paysage, étape 2 après ajout), accueil 320.
+
+Reste ouvert : mention EFSA après un ajout rapide (place à décider) ; grain stochastique du Suivi (V4-3).
 
 ## Contradictions des docs : à trancher
 
@@ -203,19 +223,19 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 — Comprendre affiche la colonne des phases v4 | SPEC §15 | partiel | src/sheets/LearnSheet.tsx:42-54 : liste de trois phases numérotées héritée de v3 | Adapter la colonne au schéma et à la présentation v4. |
 | v4 — Rien ne bouge au repos | SPEC §15 ; CLAUDE règles | partiel | rg 'animation.*infinite' src --glob '*.css' : aucun résultat ; src/state/store.tsx:66 : tick toutes les 30 s ; src/chart/useAnimatedValues.ts:23-28 | Valider le repos avec horloge contrôlée et captures identiques. |
 | v4 — Test Playwright de deux captures identiques à 2 s d’écart | SPEC §15 | absent | rg 'toHaveScreenshot\\|2000\\|2_000' e2e : aucune assertion de comparaison de deux captures au repos (captures facultatives e2e/formats.spec.ts:122) | Ajouter le test de stabilité visuelle. |
-| v4 — Prise en main de cinq étapes | SPEC §15 | absent | rg 'tour\.' src --glob '!*.json' : aucun résultat ; seuls textes dans src/i18n/fr.json:208-223 | Implémenter la visite à cinq étapes. |
-| v4 — Passer accessible à tout moment de la visite | SPEC §15 | absent | rg 'tour.skip' src --glob '!*.json' : aucun résultat | Ajouter Passer à chaque étape. |
-| v4 — La visite se relance depuis Réglages | SPEC §15 | absent | rg 'tour.again' src --glob '!*.json' : aucun résultat | Brancher le bouton de reprise dans Réglages. |
-| v4 — Aucun masque de visite hors de la visite | SPEC §15 | partiel | src/screen/ChartCard.tsx:103-194 et src/screen/Dock.tsx:34-103 sans masque ; visite absente | Garantir le démontage du masque lorsque la visite est ajoutée. |
-| v4 — Suivi de la semaine | SPEC §15 | partiel | src/sheets/JournalSheet.tsx:22,46-51 : sept barres non interactives | Créer la vue semaine v4 complète. |
-| v4 — Suivi du mois | SPEC §15 | absent | src/sheets/JournalSheet.tsx:12-54 : seulement journée et semaine ; rg 'stats\.' src --glob '!*.json' : aucun résultat | Ajouter la vue mois. |
-| v4 — Le suivi ouvre le détail d’un jour | SPEC §15 | absent | src/sheets/JournalSheet.tsx:48-51 : div aria-hidden sans interaction | Rendre les jours sélectionnables et afficher leur détail. |
+| v4 — Prise en main de cinq étapes | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Passer accessible à tout moment de la visite | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — La visite se relance depuis Réglages | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Aucun masque de visite hors de la visite | SPEC §15 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Suivi de la semaine | SPEC §15 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 — Suivi du mois | SPEC §15 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 — Le suivi ouvre le détail d’un jour | SPEC §15 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | v4 — Voir ce jour ouvre le jour choisi | SPEC §15 | absent | rg 'stats\.' src --glob '!*.json' : aucun résultat | Brancher Voir ce jour à la navigation de journée. |
-| v4 — Les moyennes du suivi sont recalculées par le moteur | SPEC §15 | différent | src/sheets/JournalSheet.tsx:47 calcule une moyenne des mg bus ; aucun résidu moyen ni moteur de suivi | Calculer les moyennes documentées à partir des journées et résidus du moteur. |
-| v4 — Modifier propose des préréglages de boissons | SPEC §15 | absent | src/sheets/EditSheet.tsx:19-39 : quantité, heure, supprimer, terminer uniquement | Ajouter la sélection de préréglage. |
-| v4 — Le préréglage remplace la boisson | SPEC §15 | absent | src/sheets/EditSheet.tsx:25,31-33 ne change jamais drinkId | Remplacer drinkId lors du choix. |
-| v4 — Le préréglage remplace le nom | SPEC §15 | absent | src/sheets/EditSheet.tsx:25,31-33 ne change jamais name | Copier le nom traduit du préréglage. |
-| v4 — Le préréglage remplace la dose | SPEC §15 | absent | src/sheets/EditSheet.tsx:23-25 : saisie manuelle seulement | Copier les mg du préréglage. |
+| v4 — Les moyennes du suivi sont recalculées par le moteur | SPEC §15 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 — Modifier propose des préréglages de boissons | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
+| v4 — Le préréglage remplace la boisson | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
+| v4 — Le préréglage remplace le nom | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
+| v4 — Le préréglage remplace la dose | SPEC §15 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
 | v4 — La quantité se règle par pas de 10 mg | SPEC §15 | fait | `EditSheet.tsx` ; `e2e/intakes.spec.ts` |  |
 | Le grain de lancement se défait et rejoint la courbe | SPEC §15 | différent | src/screen/Launch.tsx:29-31 ; src/screen/Launch.css:16 : pixels arrivent vers le logo | Inverser le mouvement et cibler la courbe. |
 | L’app entre par blocs pendant le lancement | SPEC §15 | absent | src/screen/Launch.css:18-19 : fondu global du voile | Animer l’entrée des blocs de l’app. |
@@ -494,7 +514,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 |---|---|---|---|---|
 | Écran unique sans scroll | SPEC §5 | fait | `src/screen/Screen.css:2` (`height:100dvh`), e2e `zéro scroll en 320 × 568` (`e2e/pwa.spec.ts:112`), `e2e/formats.spec.ts:14` |  |
 | En-tête avec date, chevrons jour, Réglages | SPEC §5 | fait | `src/screen/Header.tsx:348-379` |  |
-| En-tête : bouton Suivi (icône à barres) — v4 | SPEC §5, §6 | absent | `rg 'stats\|Suivi' src --glob '!*.json'` : seulement `Header.tsx` ne l'a pas ; aucun `openSheet('stats')` ; `SheetId` sans `stats` (`sheetStack.ts:1`) | Ajouter l'icône à barres dans `Header.tsx` et la feuille `stats`. |
+| En-tête : bouton Suivi (icône à barres) — v4 | SPEC §5, §6 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Carte du graphique | SPEC §5 | fait | `src/screen/ChartCard.tsx:232-323` |  |
 | Tête de lecture « Maintenant » : colonne de pixels accent + étiquette — v4 | SPEC §5 | partiel | Colonne : `DitherChart.tsx:56` (`dither-chart__now`, rectangle plein 0,4 de large). `rg 'now' src/i18n/fr.json` : pas d'étiquette portée sur le graphique | Passer la colonne en pixels (noise/dither) et ajouter l'étiquette « Maintenant » (DESIGN §5.2). |
 | Rangée Coucher | SPEC §5 | fait | `src/screen/BedRow.tsx`, `Screen.tsx:113` |  |
@@ -521,7 +541,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Glisser-déposer : le pictogramme suit le doigt | SPEC §6 | fait | `Explore.tsx:109-117` (`DragFollower`), `useDrinkDrag.ts:69-77` |  |
 | Glisser-déposer : bulle `17h30 · +12 mg au coucher` | SPEC §6 | fait | `ChartCard.tsx:312-316` (`chart.dropBubble`) |  |
 | Glisser-déposer : prise ajoutée à l'heure du lâcher | SPEC §6 | fait | `useDrinkDrag.ts:80-90`, `e2e/add.spec.ts:139` |  |
-| Glisser-déposer : jamais après « maintenant » | SPEC §6 | partiel | `dropTime` utilise `exploreBounds` (`useDrinkDrag.ts:15`) ; `e2e/add.spec.ts:158` « dans le futur ». Vérifier si `exploreBounds` autorise le futur (prévoir) | Lire `src/chart/pick.ts` : si le futur est permis au dépôt, borner à `now`. |
+| Glisser-déposer : jamais après « maintenant » | SPEC §6 | fait | `useDrinkDrag.ts` borné par `pickBounds` ; `e2e/add.spec.ts` |  |
 | Glisser-déposer : Pointer Events | SPEC §6 | fait | `useDrinkDrag.ts:1,38-93` |  |
 | Glisser : `translate3d` écrit sur l'élément par ref, sans état React, `will-change` — v4 | SPEC §8.4 bis | fait | `Marks.tsx`, `useDrinkDrag.ts`, `Explore.tsx` : `translate3d` par ref ; l’état ne change qu’au pas de 15 min, pour que la courbe suive (SPEC §6) ; `e2e/intakes.spec.ts` « glisser un repère » |  |
 | Sélectionner une prise : toucher son repère | SPEC §6 | fait | `Marks.tsx:34-41`, `e2e/intakes.spec.ts:34` |  |
@@ -537,7 +557,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Modifier : double toucher sur le repère | SPEC §6 | fait | `Marks.tsx:55-56` (350 ms) |  |
 | Modifier : crayon | SPEC §6 | fait | `ChartCard.tsx:241` |  |
 | Modifier : ligne de la liste | SPEC §6 | fait | `Screen.tsx:120` (`onEdit`), `JournalSheet.tsx:35` |  |
-| Feuille Modifier : catégories et boissons préréglées (remplace boisson, nom, dose) — v4 | SPEC §6 | absent | `EditSheet.tsx` (41 lignes) : pas de catégories ni de grille. `rg 'edit.drink' src --glob '!*.json'` : 0 | Ajouter catégories et grille ; choisir remplace `drinkId`, `name`, `mg`. |
+| Feuille Modifier : catégories et boissons préréglées (remplace boisson, nom, dose) — v4 | SPEC §6 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
 | Modifier : quantité ±10 mg, bornée 5 à 500 — v4 | SPEC §6 | fait | `EditSheet.tsx` : − / + 10 mg, bornes 5 et 500 ; `e2e/intakes.spec.ts` |  |
 | Modifier : heure ±15 min | SPEC §6 | fait | `EditSheet.tsx:28-35` |  |
 | Modifier : supprimer | SPEC §6 | fait | `EditSheet.tsx:38` |  |
@@ -556,16 +576,16 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Pas au-delà d'aujourd'hui | SPEC §6 | fait | `Header.tsx:368-369`, `store.tsx:148`, `e2e/screen.spec.ts:70` |  |
 | Comprendre : pastille de tendance | SPEC §6 | fait | `ChartCard.tsx:245-251` |  |
 | Comprendre : bouton sur desktop | SPEC §6 | fait | `Header.tsx:374` |  |
-| Suivi : icône à barres de l'en-tête | SPEC §6 | absent | voir ligne « En-tête : bouton Suivi » | Voir plus haut. |
-| Suivi : Journal, puis « Suivi de la semaine et du mois » | SPEC §6 | absent | `journal.stats` est dans `fr.json:255` ; `rg 'journal.stats' src --glob '!*.json'` : 0 | Remplacer le bloc `journal__week` (`JournalSheet.tsx:46-52`) par cette ligne. |
+| Suivi : icône à barres de l'en-tête | SPEC §6 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : Journal, puis « Suivi de la semaine et du mois » | SPEC §6 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Clavier : courbe ← → explore l'heure | SPEC §6 (clavier) | fait | `Explore.tsx:74-83` (`input range` natif), `e2e/add.spec.ts:39` |  |
 | Clavier : prise ← → ±15 min | SPEC §6 | fait | `Marks.tsx:69-71`, `e2e/intakes.spec.ts:85` |  |
 | Clavier : Suppr ou Retour arrière supprime | SPEC §6 | fait | `Marks.tsx:72` |  |
 | Clavier : Entrée modifie | SPEC §6 | fait | `Marks.tsx:73` |  |
 | Clavier : Échap désélectionne | SPEC §6 | fait | `Marks.tsx:74` |  |
 | Clavier : Échap dans une feuille, retour ou fermeture | SPEC §6, §8.1 | fait | `SheetHost.tsx:82-85`, `e2e/screen.spec.ts:86` |  |
-| Comprendre : 1re section selon l'état (absorption, élimination, repos) | SPEC §7 | partiel | `LearnSheet.tsx:9-14,29` : `rising`, `peak`, `falling`, `rest`. Clé `learn.now` en v3 | Aligner sur SPEC (absorption / élimination / repos). |
-| Comprendre : 1re section pour l'aperçu d'une boisson | SPEC §7 | absent | `LearnSheet.tsx` ne lit pas `useAddDraft` ; `rg 'drinkId' src/sheets/LearnSheet.tsx` : 0 | Lire le brouillon d'ajout et afficher l'aperçu. |
+| Comprendre : 1re section selon l'état (absorption, élimination, repos) | SPEC §7 | fait | `LearnSheet.tsx` (`phaseOf`) ; `e2e/content.spec.ts` |  |
+| Comprendre : 1re section pour l'aperçu d'une boisson | SPEC §7 | fait | `LearnSheet.tsx` : aperçu seulement si Ajouter est dans la pile ou panneau desktop ; `e2e/divers.spec.ts` |  |
 | Comprendre : mécanisme (adénosine) | SPEC §7 | fait | `LearnSheet.tsx:41` (`learn.mechanism`) |  |
 | Comprendre : phases | SPEC §7 | fait | `LearnSheet.tsx:42-54` |  |
 | Comprendre : demi-vie | SPEC §7 | fait | `LearnSheet.tsx:55-57` |  |
@@ -580,32 +600,32 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | « · maintenant » dans le titre de la phase courante — v4 | SPEC §7 | différent | `LearnSheet.tsx:49` : `learn.phase.current` (clé v3 à vérifier) | Utiliser la clé v4 « · maintenant ». |
 | Comprendre : textes de SCIENCE.md via i18n | SPEC §7 | fait | tout passe par `t()` (`LearnSheet.tsx`) |  |
 | Comprendre : clés v3 à supprimer (`learn.now`, `learn.phase.*`, `learn.halfLife`) | SPEC §7 | partiel | utilisées en `LearnSheet.tsx:36,17-19,49,57` | Remplacer par les clés v4 puis retirer les v3. |
-| Suivi : feuille avec onglets Semaine / Mois — v4 | SPEC §7 bis | absent | pas de `StatsSheet` ; `ls src/sheets` ; clés `stats.*` : fr.json:228-254 | Créer `StatsSheet.tsx`, l'enregistrer dans `registry.tsx` et `sheetStack.ts`. |
-| Suivi : chevrons période précédente, plafonnés à la période en cours — v4 | SPEC §7 bis | absent | idem | idem |
-| Suivi : journée de 06:00 à 06:00 | SPEC §7 bis | partiel | `engine/daily.ts:8-17` (`doseDayOf`) ; pas appelé par une feuille Suivi | Réutiliser `doseDayOf`. |
-| Suivi : mg bus par jour (`dailyIntake`) | SPEC §7 bis | partiel | `engine/daily.ts:27` existe ; seul `journal.ts:7` l'appelle | Appeler depuis la feuille Suivi. |
-| Suivi : caféine au coucher, prises de la veille comprises | SPEC §7 bis | absent | `rg 'bedAt\|bedMg' src/state/journal.ts` : 0 ; `dayModel` le calcule pour un jour | Boucler `dayModel` sur chaque jour de la période. |
-| Suivi : heure de la dernière boisson | SPEC §7 bis | absent | `rg 'lastDrink\|dernière' src --glob '*.ts*'` : 0 | Ajouter au moteur ou à `journal.ts`, avec test. |
-| Suivi : toucher un jour affiche son détail | SPEC §7 bis | absent | idem |  |
-| Suivi : `Voir ce jour` ferme et affiche ce jour | SPEC §7 bis | absent | `rg 'stats.openDay' src --glob '!*.json'` : 0 | Utiliser `setDay` du store. |
-| Suivi : tuile mg par jour en moyenne | SPEC §7 bis | absent | `stats.avgDay` non utilisée |  |
-| Suivi : tuile caféine au coucher en moyenne et sa zone | SPEC §7 bis | absent | `stats.avgBed` non utilisée |  |
-| Suivi : tuile heure moyenne de la dernière boisson | SPEC §7 bis | absent | `stats.avgLast` non utilisée |  |
-| Suivi : tuile nuits à 100 mg ou plus « sur » n jours | SPEC §7 bis | absent | `stats.nights`, `stats.nightsValue` non utilisées |  |
-| Suivi : tuiles calculées sur les jours passés seulement | SPEC §7 bis | absent | idem |  |
+| Suivi : feuille avec onglets Semaine / Mois — v4 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : chevrons période précédente, plafonnés à la période en cours — v4 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : journée de 06:00 à 06:00 | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : mg bus par jour (`dailyIntake`) | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : caféine au coucher, prises de la veille comprises | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : heure de la dernière boisson | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : toucher un jour affiche son détail | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : `Voir ce jour` ferme et affiche ce jour | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : tuile mg par jour en moyenne | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : tuile caféine au coucher en moyenne et sa zone | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : tuile heure moyenne de la dernière boisson | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : tuile nuits à 100 mg ou plus « sur » n jours | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : tuiles calculées sur les jours passés seulement | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Suivi : aucun score, série, ni couleur de réussite | SPEC §7 bis | fait | aucune feuille Suivi ; à garder en recette | Vérifier à la livraison. |
-| Suivi : trait de repère 400 mg, pas une cible | SPEC §7 bis | absent | `stats.refLine` non utilisée |  |
-| Suivi : chaque barre ou case est un bouton nommé | SPEC §7 bis | absent | `stats.dayAria` non utilisée |  |
-| Suivi : résumé textuel du graphique de la semaine | SPEC §7 bis | absent | pas de clé évidente ; `rg 'stats.summary' src/i18n/fr.json` : 0 | Ajouter une clé ou réutiliser `stats.range`. |
+| Suivi : trait de repère 400 mg, pas une cible | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : chaque barre ou case est un bouton nommé | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| Suivi : résumé textuel du graphique de la semaine | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Suivi : jours sans donnée vides (pas de données de démonstration) | SPEC §7 bis | fait | rien n'est généré (`journal.ts:4-8` lit les vraies prises) |  |
-| Suivi : bloc 7 jours dans le Journal (v3) à retirer | SPEC §7 bis | partiel | `JournalSheet.tsx:46-52` encore présent ; clés `journal.week`, `journal.weekAria` | Retirer avec l'ajout de `journal.stats`. |
+| Suivi : bloc 7 jours dans le Journal (v3) à retirer | SPEC §7 bis | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Pile : Réglages vers Sources, Mentions, Raccourci | SPEC §8.1 | fait | `e2e/content.spec.ts:68,163` |  |
 | Pile : Mentions vers Sources | SPEC §8.1 | fait | `e2e/content.spec.ts:68` |  |
 | Pile : Journal vers Modifier | SPEC §8.1 | fait | `JournalSheet.tsx:35` (`pushSheet`), `e2e/intakes.spec.ts:139` |  |
 | Pile : Comprendre vers Sources | SPEC §8.1 | fait | `LearnSheet.tsx:66`, `e2e/content.spec.ts:48` |  |
-| Pile : Journal vers Suivi — v4 | SPEC §6, §8.1 | absent | pas de feuille `stats` | Voir Suivi. |
+| Pile : Journal vers Suivi — v4 | SPEC §6, §8.1 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | En-tête `‹ Réglages` (libellé court précédent) | SPEC §8.1 | fait | `SheetHost.tsx:141,163-170`, `sheetStack.ts:38` |  |
-| Libellé court `sheet.backShort.stats` | SPEC §8.1 | absent | clé en `fr.json:227`, mais `backLabelKey` accepte `SheetId` sans `stats` | Ajouter `stats` à `SheetId`. |
+| Libellé court `sheet.backShort.stats` | SPEC §8.1 | partiel | Clé présente, jamais affichée : aucune feuille ne s'ouvre au-dessus de Suivi | Garder la clé ; à retirer si aucune feuille fille n’arrive. |
 | Titre de 20 à 17 px quand on a un retour | SPEC §8.1 | fait | `tokens.css:30-31`, `SheetHost.css:138,143` |  |
 | Retour dépile | SPEC §8.1 | fait | `SheetHost.tsx:164`, `sheetStack.ts:27` |  |
 | Croix, voile, Échap (dernière feuille) ferment tout | SPEC §8.1 | fait | `SheetHost.tsx:150,179,82-85`, `e2e/sheets.spec.ts:24,32` |  |
@@ -660,14 +680,14 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Export : exportedAt ISO 8601 | SPEC §4 | fait | src/storage/transfer.ts:7 ; src/engine/types.ts:6 |  |
 | Export : settings complet | SPEC §4 | fait | src/storage/transfer.ts:7 ; src/engine/types.ts:6 |  |
 | Export : intakes et takenAt réels, sans entries ni heure relative | SPEC §4 | fait | src/storage/transfer.ts:7 ; src/engine/types.ts:6 |  |
-| v4 — Prise en main cinq étapes au premier lancement | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Prise en main : Passer disponible à tout moment | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Prise en main montrée une seule fois grâce à tourDone | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Relance Revoir la prise en main dans Réglages | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Carte de visite role dialog | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Carte de visite prenant le focus | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Échap passe la visite | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
-| v4 — Flèches gauche/droite changent d’étape | SPEC §9 | absent | rg 'tourDone\|tour\.' src --glob '!*.json' : 0 résultat | Implémenter ce comportement dans la prise en main. |
+| v4 — Prise en main cinq étapes au premier lancement | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Prise en main : Passer disponible à tout moment | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Prise en main montrée une seule fois grâce à tourDone | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Relance Revoir la prise en main dans Réglages | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Carte de visite role dialog | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Carte de visite prenant le focus | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Échap passe la visite | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 — Flèches gauche/droite changent d’étape | SPEC §9 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
 | Résidu de la veille dessiné | SPEC §9 | fait | src/state/dayModel.ts:40 ; src/state/dayModel.ts:58 |  |
 | Lecture du résidu de la veille | SPEC §9 | fait | src/state/dayModel.ts:40 ; src/state/dayModel.ts:58 |  |
 | En hausse avec texte et triangle | SPEC §9 | fait | src/screen/ChartCard.tsx:24 ; src/screen/ChartCard.tsx:118 ; src/engine/model.ts:31 |  |
@@ -677,17 +697,17 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Heure explorée : Ajouter à l’heure choisie | SPEC §9 | fait | src/screen/ChartCard.tsx:63 ; src/screen/ChartCard.tsx:124 ; src/screen/ChartCard.tsx:132 |  |
 | Heure explorée : retour Maintenant | SPEC §9 | fait | src/screen/ChartCard.tsx:63 ; src/screen/ChartCard.tsx:124 ; src/screen/ChartCard.tsx:132 |  |
 | Prise sélectionnée : mode prise | SPEC §9 ; §6 | fait | src/screen/ChartCard.tsx:56 ; src/screen/ChartCard.tsx:111 ; src/chart/Marks.tsx:66 |  |
-| Aperçu de boisson : pointillés crème | SPEC §9 | partiel | src/chart/DitherChart.tsx:60 ; src/styles/tokens.css:18 | Aligner la couleur crème de l’aperçu dans les deux thèmes : elle est sombre en clair. |
+| Aperçu de boisson : pointillés crème | SPEC §9 | fait | Conforme à DESIGN §2 : `--ghost` crème en sombre, encre en clair (crème sur crème serait invisible) ; la ligne d'audit se trompait |  |
 | Aperçu : impact au coucher | SPEC §9 | fait | src/sheets/AddSheet.tsx:125 |  |
 | Jour passé : prises modifiables | SPEC §9 | fait | src/sheets/JournalSheet.tsx:35 ; src/sheets/EditSheet.tsx:16 |  |
 | Jour passé : absence du trait maintenant | SPEC §9 | fait | src/state/dayModel.ts:45 ; src/state/dayModel.ts:53 ; src/chart/DitherChart.tsx:56 |  |
 | Jour passé : lecture au coucher | SPEC §9 | fait | src/state/dayModel.ts:45 ; src/state/dayModel.ts:53 ; src/chart/DitherChart.tsx:56 |  |
 | Minuit : aucune remise à zéro | SPEC §9 | fait | src/state/store.tsx:110 ; src/engine/daily.ts:8 ; src/state/dayModel.ts:40 |  |
 | Journée commençant à 06h, veille avant 06h | SPEC §9 | fait | src/state/store.tsx:110 ; src/engine/daily.ts:8 ; src/state/dayModel.ts:40 |  |
-| Dépassement 400 mg/j : mention neutre EFSA | SPEC §9 | absent | rg 'au-delà\|beyond\|above.*EFSA\|400\|200' src/screen src/sheets src/state --glob '*.{ts,tsx}' : aucun traitement de dépassement (occurrences numériques hors de ce flux) | Afficher la mention après dépassement du seuil concerné. |
-| Dépassement 200 mg/prise : mention neutre EFSA | SPEC §9 | absent | rg 'au-delà\|beyond\|above.*EFSA\|400\|200' src/screen src/sheets src/state --glob '*.{ts,tsx}' : aucun traitement de dépassement (occurrences numériques hors de ce flux) | Afficher la mention après dépassement du seuil concerné. |
+| Dépassement 400 mg/j : mention neutre EFSA | SPEC §9 | partiel | `efsaNoticeKeys` (`ui/logic.ts`, testée) dans Ajouter et Modifier, jour de la prise ; `e2e/divers.spec.ts` | Ajout rapide : aucune mention. Place à décider (toast ou légende). |
+| Dépassement 200 mg/prise : mention neutre EFSA | SPEC §9 | partiel | `efsaNoticeKeys` (`ui/logic.ts`, testée) dans Ajouter et Modifier, jour de la prise ; `e2e/divers.spec.ts` | Ajout rapide : aucune mention. Place à décider (toast ou légende). |
 | Dépassement EFSA : aucune alerte ni couleur rouge | SPEC §9 | fait | src/state/useAddDrink.ts:27 ; src/sheets/EditSheet.tsx:23 |  |
-| Stockage indisponible : bandeau Les données ne seront pas conservées | SPEC §9 | partiel | src/screen/Screen.tsx:108 ; src/storage/repository.ts:16 ; src/state/store.tsx:123 | Propager les échecs d’écriture aussi : persistent n’est renseigné qu’au chargement. |
+| Stockage indisponible : bandeau Les données ne seront pas conservées | SPEC §9 | fait | `store.tsx` : `persistent` passe à faux sur échec d'écriture ; `e2e/divers.spec.ts` |  |
 | Stockage indisponible : fonctionnement en mémoire | SPEC §9 | fait | src/storage/repository.ts:16 ; src/state/store.tsx:120 |  |
 | Pile de trois toasts visibles au plus avec conservation des précédents | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | Pile dépliable | SPEC §9.1 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
@@ -771,7 +791,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Sections Interne et Dépendances exclues | SPEC §9.5 | fait | scripts/changelog.ts:12 ; scripts/changelog.ts:34 ; CHANGELOG.md:17 |  |
 | Entrées grand public, sans jargon | SPEC §9.5 | fait | CHANGELOG.md:19 |  |
 | Tutoiement, une phrase par entrée | SPEC §9.5 | partiel | CHANGELOG.md:19 (groupes nominaux) | Rédiger les entrées comme des phrases destinées à l’utilisateur. |
-| Nouveautés en anglais via changelog anglais ou i18n | SPEC §9.5 | absent | src/sheets/NewsSheet.tsx:62 (changelog français seul) | Fournir et sélectionner les notes anglaises. |
+| Nouveautés en anglais via changelog anglais ou i18n | SPEC §9.5 | fait | `CHANGELOG.en.md` → `changelog.en.json`, `src/lib/releases.ts` ; repli français par version ; `release.sh` date les deux |  |
 | Feuille Nouveautés de 640 px | SPEC §9.5 | fait | src/sheets/sheetStack.ts:18 |  |
 | Nouveautés accessible depuis toast | SPEC §9.5 | fait | src/screen/UpdatePrompt.tsx:86 ; src/sheets/SettingsSheet.tsx:70 |  |
 | Nouveautés accessible depuis Réglages | SPEC §9.5 | fait | src/screen/UpdatePrompt.tsx:86 ; src/sheets/SettingsSheet.tsx:70 |  |
@@ -950,7 +970,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Structure `light-dark(clair, sombre)` avec `data-theme` | DESIGN §2.4 | fait | `tokens.css:3,6,71-72` | Garder |
 | Voile `rgba(13,10,8,.25)` derrière Ajouter et Modifier | DESIGN §2.2 | différent | `tokens.css:23` `rgba(17,17,15,.25)` ; usage `scrimFor` `sheetStack.ts:34-36` | Remplacer par `13,10,8` |
 | Voile `rgba(13,10,8,.55)` derrière les autres feuilles | DESIGN §2.2 | différent | `tokens.css:24` `rgba(17,17,15,.55)` | Remplacer par `13,10,8` |
-| Voile du projecteur `rgba(17,17,15,.66)` (prise en main) | DESIGN §5.2 bis | absent | `rg 'tour\|spotlight\|projecteur' src` : 0 résultat | Voir §5.2 bis ; noter la contradiction `17,17,15` contre `13,10,8` |
+| Voile du projecteur `rgba(17,17,15,.66)` (prise en main) | DESIGN §5.2 bis | fait | Voile `rgba(13,10,8,.66)` (décision du 2026-12-09) : `Tour.css` |  |
 | v4 Contrastes WCAG des 9 paires du tableau | DESIGN §2.3 | absent | aucun test de contraste : `rg 'contrast\|luminance' src scripts e2e` : 0 résultat | Ajouter un test Vitest qui calcule les 9 paires sur les 2 thèmes |
 | Texte ≥ 4,5:1, graphiques ≥ 3:1 | DESIGN §2.3 | partiel | non vérifiable avant le passage aux tokens v4 ; `--past` clair v4 = 3,8 sur `--s1` | Vérifier après les tokens |
 | Thèmes Auto / Clair / Sombre | DESIGN §2.4 | fait | `theme.ts:3` ; `tokens.css:71-72` |  |
@@ -989,7 +1009,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 La poussière ne touche jamais le trait `--line` | DESIGN §4.2 | absent | idem | Test unitaire dédié |
 | v4 Frisson : graine `40 + floor(t/70)`, part décroissante 100 % → 0 en 900 ms, `nz(x,y,99) < t/900` | DESIGN §4.2, §8 | absent | `rg 'frisson\|shiver\|shimmer\|99' src/chart` : 0 résultat ; `useAnimatedValues.ts:11` ne gère que la hauteur | Ajouter dans `DitherChart` un état « frisson » écrit en rAF (un attribut `d`), coupé en mouvement réduit |
 | Le grain ne scintille pas quand la courbe change | DESIGN §4.2 | absent | avec Bayer le motif est stable. À re-vérifier avec `nz` à graine fixe | Test : même `d` pour une même hauteur, avec `nz` à graine fixe. |
-| v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | absent | `JournalSheet.tsx:49` pixels HTML ; `rg 'calendar\|month' src/sheets` : 0 résultat | Voir feuille Suivi |
+| v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | partiel | Barres et carrés tramés par `dither.ts` (Bayer) | `noise.ts` en V4-3. |
 | Échelle `yMax = max(200, ceil((pic+150)/100)×100)` | DESIGN §4.3 | fait | `dither.ts:14-16` ; `dither.test.ts` |  |
 | Graduations tous les 100 mg | DESIGN §4.3 | fait | Décision : pas adaptatif gardé (`dither.ts`) ; DESIGN §4.3 corrigée |  |
 | Échelle calculée sans l'aperçu | DESIGN §4.3 | fait | `ChartCard.tsx:89` `yMax(Math.max(0, ...model.values))` ; l'aperçu est à part (`ChartCard.tsx:145`) |  |
@@ -1006,7 +1026,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Segmenté 10 / 8, toast 14, rond 999 | DESIGN §5.1 | fait | `tokens.css:36-39` |  |
 | En-tête : grain 14 px + `dose · ven. 4 déc.` à gauche | DESIGN §5.2 | fait | `Header.tsx:25-31` ; `Logo.tsx:15-16` |  |
 | Titre `Aujourd'hui` sous la date, 28 px | DESIGN §5.2 | différent | `tokens.css:31` 28 px ; DESIGN §3 dit 24 px | 24 / 30 px, 620 (DESIGN §3 et prototype v4 : `font-size:24px;font-weight:620`). |
-| v4 En-tête à droite : jour −, jour +, **Suivi** (3 barres), Réglages, ronds 36 px dans cibles 44 | DESIGN §5.2 | partiel | `Header.tsx:34-52` : jours + Réglages OK ; pas de bouton Suivi ; `round-button.css:16` 36 px / 44 px OK ; `rg 'bars\|Stats\|journal' src/ui/icons.tsx` : 0 résultat | Ajouter l'icône « trois barres » et le bouton qui ouvre la feuille Suivi |
+| v4 En-tête à droite : jour −, jour +, **Suivi** (3 barres), Réglages, ronds 36 px dans cibles 44 | DESIGN §5.2 | fait | `Header.tsx` : jour −, jour +, Suivi, Réglages ; ≤ 359 px : titre sur deux lignes à 16 px, wordmark, logo et date masqués (`Header.css`) ; `e2e/screen.spec.ts` « titre long » | Repli 320 px à valider par Andréa. |
 | Carte du graphique, hauteur fixe 322 px | DESIGN §5.2 | partiel | `ChartCard.css:2` `flex: 1 1 322px` (base, pas fixe) ; `ChartCard.css:121` 400 px tablette | Trancher « fixe » ou souple (replis de §7) |
 | Ligne de lecture : valeur + pastille (tendance `▼`, ⓘ ; `+ Ajouter à 17h30` ; Modifier et Supprimer) | DESIGN §5.2 | fait | `ChartCard.tsx:108-127` |  |
 | Légende gauche : `Estimation à 14h20, maintenant` ou prise sélectionnée | DESIGN §5.2 | fait | `ChartCard.tsx:66-73,131` |  |
@@ -1021,15 +1041,15 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 Panache : opacité 0 en .2 s `ease-out` quand un bandeau ou un toast passe dessus | DESIGN §5.2 | absent | idem | À la création |
 | Bandeau `Ajout à 17h30 · Maintenant` au-dessus du dock | DESIGN §5.2 | fait | `Dock.tsx:36-45` ; `Dock.css:92-108` |  |
 | Compteur de prises 1, 2, 3, puis `9+` | DESIGN §5.2 | fait | `Dock.tsx:20` `badgeLabel` ; `e2e/screen.spec.ts:59` |  |
-| v4 Visite guidée de 5 étapes au premier lancement, passable, relançable depuis Réglages | DESIGN §5.2 bis | absent | `rg 'tour\|onboarding\|spotlight\|tourDone\|Revoir' src` : 0 résultat ; `SettingsSheet.tsx` sans entrée | Créer le composant (V4-3) |
-| v4 Projecteur : voile `rgba(17,17,15,.66)`, `clip-path: path(evenodd, …)`, contour accent 2 px, passe les touchers dans la zone | DESIGN §5.2 bis | absent | idem |  |
-| v4 Glissement du projecteur 0,28 s ; fixe en mouvement réduit | DESIGN §5.2 bis, §8 | absent | idem |  |
-| v4 Carte : fond `--sheet`, filet `--sep`, rayon 16, au-dessus ou en dessous | DESIGN §5.2 bis | absent | idem |  |
-| v4 Carte : « Prise en main · 2 sur 5 », `Passer`, titre 18/600, texte 15 `--muted` | DESIGN §5.2 bis | absent | idem ; clés i18n à vérifier |  |
-| v4 Points de progression (pixels carrés 6 px, actif 16 px accent), `Retour`, `Suivant` → `C'est parti` | DESIGN §5.2 bis | absent | idem |  |
-| v4 5 étapes : courbe, dock (essayable), heure sur la courbe, Coucher, en-tête | DESIGN §5.2 bis | absent | idem |  |
-| Rien posé sur l'écran hors visite ; liste vide : « Aucune prise ce jour… » | DESIGN §5.2 bis | partiel | `intakes.empty` utilisé `JournalSheet.tsx:30` ; texte à comparer à la v4 | Comparer la clé dans `fr.json` |
-| Tablette et desktop : zones mesurées en `getBoundingClientRect`, étape dock = panneau d'ajout | DESIGN §5.2 bis | absent | idem |  |
+| v4 Visite guidée de 5 étapes au premier lancement, passable, relançable depuis Réglages | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 Projecteur : voile `rgba(17,17,15,.66)`, `clip-path: path(evenodd, …)`, contour accent 2 px, passe les touchers dans la zone | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 Glissement du projecteur 0,28 s ; fixe en mouvement réduit | DESIGN §5.2 bis, §8 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 Carte : fond `--sheet`, filet `--sep`, rayon 16, au-dessus ou en dessous | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 Carte : « Prise en main · 2 sur 5 », `Passer`, titre 18/600, texte 15 `--muted` | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 Points de progression (pixels carrés 6 px, actif 16 px accent), `Retour`, `Suivant` → `C'est parti` | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| v4 5 étapes : courbe, dock (essayable), heure sur la courbe, Coucher, en-tête | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
+| Rien posé sur l'écran hors visite ; liste vide : « Aucune prise ce jour… » | DESIGN §5.2 bis | fait | Visite démontée hors visite (`App.tsx`) ; liste vide : `intakes.emptyFirst` (`RecentIntakes.tsx`) |  |
+| Tablette et desktop : zones mesurées en `getBoundingClientRect`, étape dock = panneau d'ajout | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` ; desktop : panneau d'ajout ; tablette : dock (DESIGN §5.6) |  |
 | Mobile : feuille du bas avec poignée 36 × 5 px | DESIGN §5.3 | fait | `SheetHost.css:77-83` |  |
 | En-tête fixe : retour, pictogramme (Modifier seulement), titre, croix dans un rond de 30 px | DESIGN §5.3 | fait | `SheetHost.css:87-130` ; `.sheet__close > span` 30 px (l.116) |  |
 | Hauteurs : Ajouter 396, Modifier 360, Journal 640, Coucher et Raccourci 560, Comprendre 660, Réglages / Sources / Mentions 800 | DESIGN §5.3 | fait | `sheetStack.ts:8-19` | Hauteur Modifier : 360 (§5.3) contre 540 (§5.4), contradiction |
@@ -1053,18 +1073,18 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Pastille `Recharger` 32 px inversée, 13/600 | DESIGN §5.4 | fait | `UpdatePrompt.css:44-53` |  |
 | Lien `Nouveautés` 13 px souligné ; `×` 70 %, cible 36 × 44 | DESIGN §5.4 | fait | `UpdatePrompt.css:55-61` (13 px, 500) ; l.60 36 px, opacité .7 |  |
 | Reste jusqu'à l'action | DESIGN §5.4 | fait | `UpdatePrompt.tsx` (pas de minuteur) | Vérifier |
-| v4 Feuille Suivi 800 px ouverte par l'icône d'en-tête ou le Journal | DESIGN §5.4 | absent | `sheetStack.ts:8-19` : pas d'id `stats` ; `registry.tsx` | Ajouter l'id et la feuille |
-| v4 Segmenté `Semaine \| Mois`, période avec chevrons ronds | DESIGN §5.4 | absent | `rg 'week\|Mois\|month' src/sheets` : seulement `JournalSheet.tsx:47` (bloc semaine du Journal) |  |
-| v4 Semaine : 7 barres au grain, `--past`, barre sélectionnée `--line`, jour en gras, ligne pointillée 400 mg « repère EFSA », jours à venir 45 % | DESIGN §5.4 | absent | `JournalSheet.tsx:47-53` : barres HTML de 20 pixels sans repère, sans sélection |  |
-| v4 Mois : calendrier 7 colonnes, carrés 8 × 8 au grain, densité mg/400, contours accent / `--fg`, légende | DESIGN §5.4 | absent | idem |  |
-| v4 Carte détail : « Touche un jour… », « 180 mg bus · ≈ 61 mg au coucher · dernière à 16h45 », `Voir ce jour` | DESIGN §5.4 | absent | idem |  |
-| v4 4 tuiles 2 × 2 : moyenne/jour, au coucher, dernière boisson, nuits au-dessus du repère | DESIGN §5.4 | absent | idem | Vérifier la couverture par `src/engine/daily.ts` et `state/journal.ts` |
-| v4 Note : « Des estimations et des repères, jamais des objectifs. » | DESIGN §5.4 | absent | idem |  |
+| v4 Feuille Suivi 800 px ouverte par l'icône d'en-tête ou le Journal | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 Segmenté `Semaine \| Mois`, période avec chevrons ronds | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 Semaine : 7 barres au grain, `--past`, barre sélectionnée `--line`, jour en gras, ligne pointillée 400 mg « repère EFSA », jours à venir 45 % | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` ; trame Bayer pour l'instant | Grain stochastique en V4-3. |
+| v4 Mois : calendrier 7 colonnes, carrés 8 × 8 au grain, densité mg/400, contours accent / `--fg`, légende | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` ; trame Bayer pour l'instant | Grain stochastique en V4-3. |
+| v4 Carte détail : « Touche un jour… », « 180 mg bus · ≈ 61 mg au coucher · dernière à 16h45 », `Voir ce jour` | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 4 tuiles 2 × 2 : moyenne/jour, au coucher, dernière boisson, nuits au-dessus du repère | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
+| v4 Note : « Des estimations et des repères, jamais des objectifs. » | DESIGN §5.4 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | v4 Segmenté des catégories et rangée de boissons, boisson de la prise cochée | DESIGN §5.4 | absent | `EditSheet.tsx:19-37` : quantité et heure seulement | Réutiliser `AddForm` |
 | v4 Quantité −/+ 10 mg | DESIGN §5.4 | fait | `src/sheets/EditSheet.tsx` ; `e2e/intakes.spec.ts` |  |
 | Heure −/+ 15 min | DESIGN §5.4 | fait | `EditSheet.tsx:27-33` |  |
 | Supprimer et Terminé | DESIGN §5.4 | fait | `EditSheet.tsx:36-37` |  |
-| Hauteur 540 px (contre 360 en §5.3) | DESIGN §5.4 | différent | `sheetStack.ts:10` 360 | 540 px (prototype v4 : `H.edit = 540px`). |
+| Hauteur 540 px (contre 360 en §5.3) | DESIGN §5.4 | fait | `src/sheets/EditSheet.tsx`, `src/sheets/ui/DrinkPicker.tsx`, `sheetStack.ts` (540) ; `e2e/divers.spec.ts` |  |
 | Le pictogramme dans l'en-tête de Modifier | DESIGN §5.3 | absent | `rg 'icon' src/sheets/registry.tsx` : 0 résultat ; `SheetHost.tsx:12` prévoit `icon?` mais `EditSheet` n'en fournit pas | Vérifier à l'écran ; sinon fournir le pictogramme de la boisson |
 | Carte « prête » `--s2`, grain minimal dans un carré `--bg`, CTA accent `Recharger` | DESIGN §5.4 | fait | `NewsSheet.css:1-27` |  |
 | Versions 18/600 avec filet `--sep` | DESIGN §5.4 | fait | `NewsSheet.css:34-45` |  |
@@ -1121,7 +1141,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Segmenté : `translateX(n × 100 %)`, .24 s | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Couleur (sélection, fond) .18 s `ease` | DESIGN §8 | fait | `src/styles/tokens.css`, `src/styles/base.css`, `src/sheets/SheetHost.css` ; test `e2e/motion.spec.ts` (hors écran de lancement, refait en V4-4) |  |
 | Bulle d'heure, repère, glisser : aucune transition | DESIGN §8 | fait | `Explore.css` sans transition ; `Marks.css:4` `transform` .14 s sur le point (scale du repère) | Repère : mouvement d'appui, acceptable |
-| v4 Projecteur : `clip-path path(evenodd)` .28 s | DESIGN §8 | absent | voir §5.2 bis |  |
+| v4 Projecteur : `clip-path path(evenodd)` .28 s | DESIGN §8 | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
 | Badge « pop » à 1,3 au premier ajout | DESIGN §8 | fait | `Dock.css:66-71` | Passe en `@keyframes` : voir ci-dessus |
 | Retour haptique `navigator.vibrate(8)` | DESIGN §8 | fait | `useAddDrink.ts:23` ; `useDeleteIntakes.ts:10` ; `SheetHost.tsx:135` |  |
 | v4 Arrivée d'une boisson : pictogramme du raccourci qui se défait en pixels volants, puis frisson | DESIGN §8 | absent | `rg 'requestAnimationFrame' src` : 4 résultats, tous des courbes `useAnimatedValues.ts` ; aucun vol | Voir §8.2 |

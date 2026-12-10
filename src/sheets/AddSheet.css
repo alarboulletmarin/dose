@@ -161,6 +161,8 @@
 /* à l'étroit (anglais, grandes valeurs), le pic passe à la ligne */
 .add__detail { flex-wrap: wrap; row-gap: 0; font-size: 13px; color: var(--muted); }
 
+.add__efsa { margin: 0; font-size: 13px; color: var(--muted); }
+
 .add__cta {
   height: 50px;
   padding: 0 12px;
@@ -188,5 +190,6 @@
   .add__impact { padding-inline: 10px; }
   .add__bed { font-size: 13px; }
   .add__bed strong { font-size: var(--fs-body); }
-  .add__detail { font-size: 12px; }
+  .add__detail,
+  .add__efsa { font-size: 12px; }
 }

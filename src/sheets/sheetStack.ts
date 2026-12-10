@@ -1,4 +1,4 @@
-export type SheetId = 'add' | 'edit' | 'journal' | 'bed' | 'learn' | 'settings' | 'fav' | 'sources' | 'legal' | 'news';
+export type SheetId = 'add' | 'edit' | 'journal' | 'stats' | 'bed' | 'learn' | 'settings' | 'fav' | 'sources' | 'legal' | 'news';
 
 export type SheetStack = readonly SheetId[];
 
@@ -7,8 +7,9 @@ export type SheetAction = { type: 'open' | 'push'; id: SheetId } | { type: 'back
 /** Hauteurs fixes en px (DESIGN §5.3). */
 export const HEIGHTS: Record<SheetId, number> = {
   add: 396,
-  edit: 360,
+  edit: 540,
   journal: 640,
+  stats: 800,
   bed: 560,
   fav: 560,
   learn: 660,

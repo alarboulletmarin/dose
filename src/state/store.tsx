@@ -14,6 +14,10 @@ type Ctx = {
   selectedIntakeId: string | null;
   selectIntake: (id: string | null) => void;
   restoreIntakes: (intakes: Intake[]) => void;
+  tourStep: number | null;
+  startTour: () => void;
+  setTourStep: (step: number) => void;
+  finishTour: () => void;
   ready: boolean;
   persistent: boolean;
   settings: Settings;
@@ -64,6 +68,7 @@ function useNow(): number {
 export function DoseProvider({ children }: { children: ReactNode }) {
   const now = useNow();
   const [selectedIntakeId, selectIntake] = useState<string | null>(null);
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -82,6 +87,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       settingsRef.current = s.settings;
       intakesRef.current = s.intakes;
       setSettings(s.settings);
+      setTourStep(s.settings.tourDone ? null : 0);
       setIntakesState(s.intakes);
       setPersistent(s.persistent);
       applyTheme(s.settings.theme);
@@ -103,23 +109,37 @@ export function DoseProvider({ children }: { children: ReactNode }) {
     }
   }, [today]);
 
+  // une écriture qui échoue = les données ne seront pas conservées (bandeau)
+  const keepFlag = useCallback((ok: boolean) => { if (!ok) setPersistent(false); }, []);
+
   const commitIntakes = useCallback((next: Intake[]) => {
     intakesRef.current = next;
     setIntakesState(next);
-    void saveIntakes(next);
-  }, []);
+    void saveIntakes(next).then(keepFlag);
+  }, [keepFlag]);
 
   const commitSettings = useCallback((next: Settings) => {
     settingsRef.current = next;
     setSettings(next);
-    void saveSettings(next);
-  }, []);
+    void saveSettings(next).then(keepFlag);
+  }, [keepFlag]);
 
   const value = useMemo<Ctx>(
     () => ({
       selectedIntakeId,
       selectIntake,
       restoreIntakes: (restored) => commitIntakes([...intakesRef.current.filter((i) => !restored.some((r) => r.id === i.id)), ...restored]),
+      tourStep,
+      setTourStep,
+      startTour: () => {
+        setSheets([]);
+        selectIntake(null);
+        setTourStep(0);
+      },
+      finishTour: () => {
+        setTourStep(null);
+        commitSettings({ ...settingsRef.current, tourDone: true });
+      },
       ready,
       persistent,
       settings,
@@ -172,7 +192,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       backSheet: () => setSheets((s) => s.slice(0, -1)),
       closeSheets: () => setSheets([]),
     }),
-    [selectedIntakeId, ready, persistent, settings, intakes, now, day, sheets, sheetArg, commitIntakes, commitSettings],
+    [selectedIntakeId, tourStep, ready, persistent, settings, intakes, now, day, sheets, sheetArg, commitIntakes, commitSettings],
   );
 
   return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;

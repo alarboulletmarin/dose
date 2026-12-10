@@ -9,7 +9,7 @@ const intake = (i: number): Intake => ({
   mg: 60,
   takenAt: 1_790_000_000_000 + i * 60_000,
 });
-const current: Settings = { halfLifeH: 7, bedtime: '00:30', theme: 'dark', lang: 'en', shortcuts: ['col', 'mat', 'fil'] };
+const current: Settings = { tourDone: true, halfLifeH: 7, bedtime: '00:30', theme: 'dark', lang: 'en', shortcuts: ['col', 'mat', 'fil'] };
 const file = (over: object = {}) =>
   JSON.stringify({ app: 'dose', format: 1, settings: current, intakes: [intake(1)], ...over });
 const one = (over: object) => parseImport(file({ intakes: [{ ...intake(1), ...over }] }));

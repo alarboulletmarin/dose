@@ -3,7 +3,7 @@ import { currentLang } from '@/i18n';
 import { LANGUAGES } from '@/i18n/languages';
 import { useLayout } from '@/ui/useLayout';
 import { Logo } from '@/brand/Logo';
-import { ChevronLeft, ChevronRight, Sliders } from '@/ui/icons';
+import { ChevronLeft, Bars, ChevronRight, Sliders } from '@/ui/icons';
 import { useDose } from '@/state/store';
 import { doseDayOf } from '@/engine/daily';
 import './Header.css';
@@ -47,6 +47,9 @@ export function Header() {
         </button>
         </nav>
         {desktop && <button className="text-action header__learn" onClick={() => openSheet('learn')}>{t('header.learn')}</button>}
+        <button type="button" className="round-button" aria-label={t('header.stats')} onClick={() => openSheet('stats')}>
+          <span className="round-button__disc"><Bars /></span>
+        </button>
         <button type="button" className="round-button round-button--edge" aria-label={t('header.settings')} onClick={() => openSheet('settings')}>
           <span className="round-button__disc"><Sliders /></span>
         </button>

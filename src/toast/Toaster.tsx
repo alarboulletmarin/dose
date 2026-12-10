@@ -167,6 +167,7 @@ function useUpdateToast(later: boolean) {
       setPendingUpdate({
         version: info ? shortVersion(info.version) : null,
         releases: info?.releases ?? null,
+        releasesEn: info?.releasesEn ?? null,
         apply: () =>
           applyWaitingUpdate(
             r?.waiting,
@@ -198,7 +199,8 @@ export function Toaster() {
   const items = useToasts();
   const [expanded, setExpanded] = useState(false);
   const [later, setLater] = useState(false);
-  const hidden = dose.sheets.length > 0;
+  // pendant la visite, la pile attend comme sous une feuille : elle recouvrirait la carte
+  const hidden = dose.sheets.length > 0 || dose.tourStep !== null;
 
   useUpdateToast(later);
 

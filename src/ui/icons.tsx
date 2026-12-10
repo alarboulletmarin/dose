@@ -15,6 +15,7 @@ export const ChevronSmall = ({ size = 11 }: P) => (
 );
 export const Sliders = ({ size = 18 }: P) =>
   svg(size, 18, <g strokeWidth="1.6"><path d="M2 5h8M14 5h2M2 13h2M8 13h8" /><circle cx="12" cy="5" r="2" /><circle cx="6" cy="13" r="2" /></g>);
+export const Bars = ({ size = 18 }: P) => svg(size, 18, <path d="M3.5 15V10M9 15V3.5M14.5 15V7" strokeWidth="2" />);
 export const Plus = ({ size = 22 }: P) => svg(size, 22, <path d="M11 3v16M3 11h16" strokeWidth="2.6" />);
 export const Close = ({ size = 12 }: P) => svg(size, 12, <path d="m2 2 8 8M10 2l-8 8" strokeWidth="1.8" />);
 export const Pencil = ({ size = 16 }: P) => svg(size, 16, <path d="M10.5 2.5l3 3L5 14H2v-3z" strokeWidth="1.6" />);

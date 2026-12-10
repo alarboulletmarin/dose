@@ -13,8 +13,5 @@
 .journal__actions button:last-child, .journal__done { border: 0; background: var(--accent); color: var(--on-accent); }
 .journal__actions button:disabled { background: var(--s2); color: var(--muted); cursor: default; }
 .journal__done { flex: none; }
-.journal__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 12px; border-radius: var(--r-group); background: var(--s2); }
-.journal__day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: var(--fs-secondary); color: var(--muted); }
-.journal__pixels { min-height: 118px; display: flex; flex-direction: column-reverse; gap: 2px; }
-.journal__pixels > span { width: 18px; height: 4px; background: var(--accent); }
+.journal__stats { display: flex; align-items: center; gap: 12px; }
 @media (max-width: 359px) { .journal__row { gap: 7px; padding-inline: 8px; font-size: var(--fs-secondary); } }

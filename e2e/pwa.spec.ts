@@ -14,7 +14,7 @@ async function storeSettings(page: import('@playwright/test').Page, patch: Recor
       r.onerror = () => ko(r.error);
     });
     const tx = db.transaction('keyval', 'readwrite');
-    tx.objectStore('keyval').put({ halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'], ...p }, 'dose:v1:settings');
+    tx.objectStore('keyval').put({ tourDone: true, halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'], ...p }, 'dose:v1:settings');
     await new Promise((ok) => (tx.oncomplete = ok));
   }, patch);
 }

@@ -1,0 +1,37 @@
+# Changelog
+
+English notes shown in the app (News sheet) when the language is English. They mirror `CHANGELOG.md`: same versions, same sections (Added, Changed, Fixed, First version), one friendly sentence per entry. A version missing here is shown in French.
+
+## [Unreleased]
+
+### Added
+
+- Your weekly and monthly overview opens from the bars icon at the top of the screen or from the Journal: tap a day to see what you drank and what was left at bedtime, then show it.
+- Get to know dose in five steps on first launch, with areas you can really try, and replay the tour any time from Settings.
+- In Edit, pick another drink: its name and dose replace the intake's.
+- Beyond 200 mg per intake or 400 mg per day, a neutral EFSA reference note shows when you add or edit a drink.
+- What's new shows in English when dose is in English.
+
+### Changed
+
+- Confirmations stack: tap them to expand, swipe them down to dismiss, and several additions of the same drink merge into one message.
+- In Edit, the amount changes by 10 mg with − and +, no keyboard needed.
+- A sheet or a marker you drag now follows your finger smoothly.
+- The Journal links to the overview instead of its 7 bars.
+- When your day is empty, a hint invites you to tap a drink to start.
+- On a small screen, the day shown is written in full at the top.
+
+### Fixed
+
+- A confirmation's timer now pauses while a sheet hides it.
+- The drink's pictogram now shows properly at the top of Edit.
+- Dragging a drink onto the curve no longer places it after now.
+- If saving fails, you're told your data won't be kept.
+
+## [1.0.0] - AAAA-MM-JJ
+
+### First version
+
+- The estimated caffeine curve, from 6am to 2am.
+- Three shortcuts to add a drink in one tap.
+- What will be left at bedtime, and why.

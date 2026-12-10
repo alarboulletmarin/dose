@@ -6,6 +6,7 @@ export type PendingUpdate = {
   /** null : le worker en attente n'a pas répondu */
   version: string | null;
   releases: Release[] | null;
+  releasesEn?: Release[] | null;
   apply: () => void;
 };
 
@@ -24,7 +25,7 @@ const subscribe = (listener: () => void) => {
 
 export const usePendingUpdate = (): PendingUpdate | null => useSyncExternalStore(subscribe, () => pending);
 
-export type WorkerInfo = { version: string; releases: Release[] };
+export type WorkerInfo = { version: string; releases: Release[]; releasesEn?: Release[] };
 
 /** Demande sa version au worker en attente ; null s'il se tait. */
 export function askVersion(worker: Pick<ServiceWorker, 'postMessage'>, timeoutMs = 1500): Promise<WorkerInfo | null> {

@@ -70,6 +70,7 @@ export function SettingsSheet() {
           }
           onClick={() => pushSheet('news')}
         />
+        <Row label={t('tour.again')} onClick={dose.startTour} />
         <Row label={t('settings.method')} onClick={() => pushSheet('sources')} />
         <Row label={t('settings.legal')} onClick={() => pushSheet('legal')} />
         <a className="row" href={KOFI_URL} target="_blank" rel="noopener noreferrer" aria-label={t('settings.supportAria')}>

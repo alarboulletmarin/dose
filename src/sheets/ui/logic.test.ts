@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { amountAt } from '../../engine/model';
-import { equivalent, latestFor, phaseOf, shiftBedtime, swapShortcut } from './logic';
+import { efsaNoticeKeys, equivalent, latestFor, phaseOf, shiftBedtime, swapShortcut } from './logic';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 4, h, m).getTime();
 const params = { halfLifeH: 5 } as const;
@@ -58,4 +58,14 @@ describe('swapShortcut', () => {
     expect(swapShortcut(['esp', 'dbl', 'noi'], 1, 'col')).toEqual(['esp', 'col', 'noi']);
     expect(swapShortcut(['esp', 'dbl', 'noi'], 2, 'noi')).toEqual(['esp', 'dbl', 'noi']);
   });
+});
+
+describe('efsaNoticeKeys', () => {
+  it.each([
+    [0, 0, []],
+    [200, 400, []],
+    [201, 400, ['efsa.beyondIntake']],
+    [60, 401, ['efsa.beyondDay']],
+    [500, 1000, ['efsa.beyondIntake', 'efsa.beyondDay']],
+  ] as const)('%i mg, %i mg du jour', (intake, day, keys) => expect(efsaNoticeKeys(intake, day)).toEqual(keys));
 });

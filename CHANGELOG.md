@@ -12,16 +12,29 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Nouveau
+
+- Le suivi de ta semaine et de ton mois s'ouvre depuis l'icône à barres en haut de l'écran ou depuis le Journal : touche un jour pour voir ce que tu as bu et ce qu'il restait au coucher, puis affiche-le.
+- Découvre dose en cinq étapes à ton premier lancement, avec des zones que tu peux vraiment essayer, et relance cette prise en main quand tu veux depuis les Réglages.
+- Dans Modifier, choisis une autre boisson : son nom et sa dose remplacent ceux de la prise.
+- Au-delà de 200 mg par prise ou de 400 mg par jour, un repère EFSA neutre s'affiche quand tu ajoutes ou modifies une boisson.
+- Les Nouveautés s'affichent en anglais quand dose est en anglais.
+
 ### Amélioré
 
 - Les confirmations s'empilent : touche-les pour les déplier, glisse-les vers le bas pour les fermer, et plusieurs ajouts d'une même boisson se regroupent en un seul message.
 - Dans Modifier, la quantité se règle par 10 mg avec − et +, sans clavier.
 - Une feuille ou un repère que tu glisses suit ton doigt sans à-coups.
+- Le Journal renvoie vers le suivi au lieu de ses 7 barres.
+- Quand ta journée est vide, une indication t'invite à toucher une boisson pour commencer.
+- Sur un petit écran, le jour affiché s'écrit en entier en haut de l'écran.
 
 ### Corrigé
 
 - Le délai d'une confirmation s'arrête tant qu'une feuille la cache.
 - Le pictogramme de la boisson s'affiche bien en haut de Modifier.
+- Glisser une boisson sur la courbe ne la place plus après maintenant.
+- Si l'enregistrement échoue, tu es prévenu que tes données ne seront pas conservées.
 
 ### Interne
 

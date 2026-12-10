@@ -168,9 +168,9 @@ test('lâcher hors du graphique, Échap, et dans le futur', async ({ page }) => 
   await page.mouse.up();
   await expect(rows(page)).toHaveCount(0);
 
-  // on peut prévoir : un lâcher à 22h ajoute à 22h
+  // jamais après maintenant (14h20) : un lâcher à 22h ajoute à 14h15
   await drag(page, shortcut(page), await chartPoint(page, 22));
-  await expect(rows(page).first()).toContainText('22h00');
+  await expect(rows(page).first()).toContainText('14h15');
   await expect(rows(page)).toHaveCount(1);
 });
 

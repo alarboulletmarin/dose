@@ -30,7 +30,7 @@ export function RecentIntakes({ intakes, rows, total, fresh, onOpenJournal, onEd
       {/* hauteur fixe : autant de lignes que prévu, la liste vide en garde deux au plus */}
       <div className="recent__list card" style={{ '--rows': intakes.length ? Math.min(rows, intakes.length) : Math.min(rows, 2) } as React.CSSProperties}>
         {intakes.length === 0 ? (
-          <p className="recent__empty">{t('intakes.empty')}</p>
+          <p className="recent__empty">{t('intakes.emptyFirst')}</p>
         ) : (
           intakes.map((i) => {
             const time = formatTime(i.takenAt, lang);

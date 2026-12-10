@@ -9,6 +9,7 @@ import { formatTime } from '@/i18n/format';
 import { currentLang } from '@/i18n';
 import { DoseProvider, useDose } from '@/state/store';
 import { Launch, useLaunch } from '@/screen/Launch';
+import { Tour } from '@/screen/Tour';
 import { Screen } from '@/screen/Screen';
 import { Toaster } from '@/toast';
 import { useLayout } from '@/ui/useLayout';
@@ -42,6 +43,7 @@ function Shell() {
       <SheetHost stack={dose.sheets} onBack={dose.backSheet} onCloseAll={dose.closeSheets} render={render} layout={layout} />
       </div>
       {launching && <Launch ready />}
+      {!launching && dose.tourStep !== null && dose.sheets.length === 0 && <Tour step={dose.tourStep} />}
     </>
   );
 }

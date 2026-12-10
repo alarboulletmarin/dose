@@ -251,6 +251,7 @@
   "stats.nightsValue": "{n} sur {total}",
   "stats.nightsSub": "100 mg au coucher",
   "stats.daysCounted": "{n, plural, one {# jour compté} other {# jours comptés}}",
+  "stats.summary": "Caféine bue par jour, {period} : {days}.",
   "stats.note": "Des estimations et des repères, jamais des objectifs.",
   "journal.stats": "Suivi de la semaine et du mois",
   "edit.drink": "Boisson",
@@ -308,8 +309,6 @@
   "learn.diagram.blood": "Dans le sang · 45 min",
   "learn.diagram.half": "½ en {hours} h",
   "learn.diagram.aria": "Schéma : la caféine passe de la boisson au sang en 45 minutes environ, puis le corps l’élimine lentement, de moitié toutes les {hours} heures.",
-  "journal.week": "7 derniers jours",
-  "journal.weekAria": "Consommation des 7 derniers jours, moyenne {mg} mg par jour",
   "storage.unavailable": "Les données ne seront pas conservées.",
   "bed.tooLate": "dépasserait le repère",
   "bed.anytime": "reste sous le repère",
@@ -321,5 +320,7 @@
   "learn.phase.fallingText": "Demi-vie de 5 h environ, de 1,5 à 9,5 h selon les personnes.",
   "learn.halfLife": "Ta demi-vie réelle peut être deux fois plus courte ou plus longue que la moyenne. Choisis le préréglage qui correspond à ton ressenti.",
   "sources.formulaAria": "Q de t égale D fois k a sur k a moins k e, fois exponentielle de moins k e t moins exponentielle de moins k a t",
-  "toast.updateGeneric": "Une nouvelle version de dose est prête"
+  "toast.updateGeneric": "Une nouvelle version de dose est prête",
+  "efsa.beyondIntake": "Au-delà du repère EFSA de 200 mg par prise. C’est un repère, pas un objectif.",
+  "efsa.beyondDay": "Au-delà du repère EFSA de 400 mg par jour. C’est un repère, pas un objectif."
 }

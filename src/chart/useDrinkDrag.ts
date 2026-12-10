@@ -3,17 +3,17 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { useDose } from '@/state/store';
 import { getDraft, setDraft } from '@/state/addDraft';
 import { useAddDrink } from '@/state/useAddDrink';
-import { dropTime, exploreBounds } from './pick';
+import { dropTime, pickBounds } from './pick';
 import { dismissAll } from '@/toast';
 
 const THRESHOLD = 8;
 
-function timeUnder(x: number, y: number, day: Date): number | null {
+function timeUnder(x: number, y: number, day: Date, now: number): number | null {
   // la feuille ouverte masque le graphique : on ne lâche pas « à travers » elle
   const sheet = document.querySelector('.sheet-host[data-open] .sheet')?.getBoundingClientRect();
   if (sheet && y >= sheet.top && x >= sheet.left && x <= sheet.right) return null;
   const chart = document.querySelector('[data-drop-chart]');
-  return chart ? dropTime(x, y, chart.getBoundingClientRect(), exploreBounds(day)) : null;
+  return chart ? dropTime(x, y, chart.getBoundingClientRect(), pickBounds(day, now)) : null;
 }
 
 /** La source porte `data-drink`. */
@@ -68,7 +68,7 @@ export function useDrinkDrag() {
         };
       }
       // le pictogramme suit le doigt sans passer par React ; on ne re-rend la carte que si l'heure change (pas de 15 min)
-      const at = timeUnder(e.clientX, e.clientY, dose.day);
+      const at = timeUnder(e.clientX, e.clientY, dose.day, dose.now);
       const prev = getDraft().drag;
       const follower = document.querySelector<HTMLElement>('.explore__follower');
       if (follower && prev && prev.drinkId === drinkId && prev.at === at) {
@@ -82,7 +82,7 @@ export function useDrinkDrag() {
       const p = press.current;
       const drinkId = e.currentTarget.dataset.drink;
       if (!p || p.id !== e.pointerId || !drinkId) return;
-      const at = p.on ? timeUnder(e.clientX, e.clientY, dose.day) : null;
+      const at = p.on ? timeUnder(e.clientX, e.clientY, dose.day, dose.now) : null;
       end();
       if (at === null) return;
       add(drinkId, at);

@@ -251,6 +251,7 @@
   "stats.nightsValue": "{n} of {total}",
   "stats.nightsSub": "100 mg at bedtime",
   "stats.daysCounted": "{n, plural, one {# day counted} other {# days counted}}",
+  "stats.summary": "Caffeine drunk per day, {period}: {days}.",
   "stats.note": "Estimates and markers, never targets.",
   "journal.stats": "Weekly and monthly overview",
   "edit.drink": "Drink",
@@ -308,8 +309,6 @@
   "learn.diagram.blood": "In the blood · 45 min",
   "learn.diagram.half": "½ in {hours} h",
   "learn.diagram.aria": "Diagram: caffeine moves from the drink into the blood in about 45 minutes, then the body slowly clears it, halving every {hours} hours.",
-  "journal.week": "Last 7 days",
-  "journal.weekAria": "Intake over the last 7 days, average {mg} mg per day",
   "storage.unavailable": "Your data won’t be kept on this device.",
   "bed.tooLate": "would go over the mark",
   "bed.anytime": "stays under the mark",
@@ -321,5 +320,7 @@
   "learn.phase.fallingText": "Half-life of about 5 h, from 1.5 to 9.5 h depending on the person.",
   "learn.halfLife": "Your actual half-life can be twice as short or twice as long as average. Pick the preset that matches how you feel.",
   "sources.formulaAria": "Q of t equals D times k a over k a minus k e, times exponential of minus k e t minus exponential of minus k a t",
-  "toast.updateGeneric": "A new version of dose is ready"
+  "toast.updateGeneric": "A new version of dose is ready",
+  "efsa.beyondIntake": "Beyond the EFSA reference of 200 mg per serving. It is a reference point, not a target.",
+  "efsa.beyondDay": "Beyond the EFSA reference of 400 mg per day. It is a reference point, not a target."
 }

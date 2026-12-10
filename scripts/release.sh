@@ -25,7 +25,7 @@ dry=${DRY_RUN:-0}
 tag="v$ver"
 branch="release/$ver"
 today=$(date +%F)
-managed=(CHANGELOG.md package.json src/data/changelog.json)
+managed=(CHANGELOG.md CHANGELOG.en.md package.json src/data/changelog.json src/data/changelog.en.json)
 
 [ "$(git branch --show-current)" = develop ] || die "not on develop"
 git diff --quiet && git diff --cached --quiet || die "uncommitted changes"
@@ -53,6 +53,13 @@ else
     grep -q '^- ' <<<"$unreleased" || die "## [Unreleased] in CHANGELOG.md has no entry"
     # `## [Unreleased]` stays, empty, above the new section.
     sed -i "0,/^## \[Unreleased\]\$/s//## [Unreleased]\n\n## [$ver] - $today/" CHANGELOG.md
+fi
+# CHANGELOG.en.md mirrors CHANGELOG.md: same section, same date.
+grep -q '^## \[Unreleased\]' CHANGELOG.en.md || die "CHANGELOG.en.md has no ## [Unreleased]"
+if grep -q "^## \[$ver\]" CHANGELOG.en.md; then
+    sed -i "s/^## \[$ver\].*/## [$ver] - $today/" CHANGELOG.en.md
+else
+    sed -i "0,/^## \[Unreleased\]\$/s//## [Unreleased]\n\n## [$ver] - $today/" CHANGELOG.en.md
 fi
 sed -i "0,/\"version\": \".*\"/s//\"version\": \"$ver\"/" package.json
 grep -q "^## \[$ver\] - $today\$" CHANGELOG.md || die "could not date the CHANGELOG section"

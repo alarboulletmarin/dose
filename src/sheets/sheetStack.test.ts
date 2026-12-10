@@ -29,7 +29,7 @@ describe('sheetReducer', () => {
 describe('tables', () => {
   it('hauteurs de DESIGN §5.3', () => {
     expect(HEIGHTS).toEqual({
-      add: 396, edit: 360, journal: 640, bed: 560, fav: 560,
+      add: 396, edit: 540, journal: 640, stats: 800, bed: 560, fav: 560,
       learn: 660, settings: 800, sources: 800, legal: 800,
       news: 640, // SPEC §9.5
     });
@@ -41,7 +41,7 @@ describe('tables', () => {
 
   it('les clés utilisées existent en fr et en', () => {
     // les seules feuilles depuis lesquelles on empile (SPEC §8.1)
-    const parents: SheetId[] = ['settings', 'journal', 'learn', 'legal'];
+    const parents: SheetId[] = ['settings', 'journal', 'stats', 'learn', 'legal'];
     const keys = [...parents.map(backLabelKey), ...ids.map(titleKey).filter((k) => k !== null), 'sheet.close', 'sheet.back'];
     for (const key of keys) {
       expect(fr).toHaveProperty([key]);

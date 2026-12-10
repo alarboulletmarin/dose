@@ -4,6 +4,10 @@ import { pickBounds, STEP_MS } from '@/chart/pick';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import { Trash } from '@/ui/icons';
+import { drinkName, getBeverage } from '@/data/beverages';
+import { dailyIntake } from '@/engine/daily';
+import { efsaNoticeKeys } from './ui/logic';
+import { DrinkPicker } from './ui/DrinkPicker';
 import { Group, Note } from './ui/Group';
 import './EditSheet.css';
 
@@ -16,7 +20,13 @@ export function EditSheet() {
   const bounds = pickBounds(dose.day, dose.now);
   const earlier = Math.max(bounds.from, Math.min(bounds.max, intake.takenAt - STEP_MS));
   const later = Math.min(bounds.max, intake.takenAt + STEP_MS);
+  const pick = (id: string | null) => {
+    const drink = id ? getBeverage(id) : undefined;
+    if (drink) dose.updateIntake(intake.id, { drinkId: drink.id, name: drinkName(drink.id, t), mg: drink.mg });
+  };
+  const efsa = efsaNoticeKeys(intake.mg, dailyIntake(dose.intakes, dose.day));
   return <>
+    <DrinkPicker value={intake.drinkId} onPick={pick} keepOnRepeat />
     <Group>
       <div className="edit__row">
         <span>{t('edit.amount')}</span>
@@ -36,6 +46,7 @@ export function EditSheet() {
       </div>
     </Group>
     <Note>{t('edit.hint')}</Note>
+    {efsa.map((k) => <Note key={k}>{t(k)}</Note>)}
     <button type="button" className="edit__delete" onClick={() => remove([intake.id])}><Trash />{t('edit.delete')}</button>
     <button type="button" className="edit__done" onClick={dose.sheets.length > 1 ? dose.backSheet : dose.closeSheets}>{t('edit.done')}</button>
   </>;

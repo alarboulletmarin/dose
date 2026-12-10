@@ -24,9 +24,13 @@ export function bedtimeOn(day: Date, bedtime: string): number {
   return at(day, h < 12 ? 1 : 0, h, m);
 }
 
+/** Bornes de la journée dose : [06:00 ; 06:00 J+1). */
+export function dayBounds(day: Date): { from: number; to: number } {
+  return { from: at(day, 0, 6), to: at(day, 1, 6) };
+}
+
 export function dailyIntake(intakes: readonly Dose[], day: Date): number {
-  const from = at(day, 0, 6);
-  const to = at(day, 1, 6);
+  const { from, to } = dayBounds(day);
   return intakes.reduce((sum, i) => (i.takenAt >= from && i.takenAt < to ? sum + i.mg : sum), 0);
 }
 

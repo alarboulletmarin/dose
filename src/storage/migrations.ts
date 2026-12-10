@@ -28,6 +28,7 @@ export function normalizeSettings(raw: unknown, fallback: Settings = DEFAULT_SET
   const r = isRecord(raw) ? raw : {};
   const bedtime = r.bedtime;
   return {
+    tourDone: typeof r.tourDone === 'boolean' ? r.tourDone : fallback.tourDone,
     halfLifeH: oneOf(r.halfLifeH, [3, 5, 7] as const, fallback.halfLifeH),
     bedtime:
       typeof bedtime === 'string' && /^([01]\d|2[0-3]):(00|30)$/.test(bedtime) ? bedtime : fallback.bedtime,
