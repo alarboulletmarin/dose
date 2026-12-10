@@ -12,6 +12,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Nouveau
 
 - dose s'appelle désormais tadose, à l'adresse tadose.app ; l'ancienne adresse t'y renvoie et t'explique comment garder tes prises.

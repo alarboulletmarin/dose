@@ -4,6 +4,8 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Added
 
 - dose is now called tadose, at tadose.app; the old address points you there and explains how to keep your intakes.
