@@ -94,7 +94,8 @@ export function Marks({ intakes, from, to }: { intakes: Intake[]; from: number; 
             dose.updateIntake(intake.id, { takenAt: moveMark(intake.takenAt, e.key === 'ArrowLeft' ? -1 : 1, bounds) });
           } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove([intake.id]); }
           else if (e.key === 'Enter') { e.preventDefault(); edit(intake.id); }
-          else if (e.key === 'Escape') { e.preventDefault(); select(null); }
+          // Échap ne sert qu'à désélectionner : sinon il revient au panneau d'ajout (desktop)
+          else if (e.key === 'Escape' && selected) { e.preventDefault(); select(null); }
         }}>
         <span className="marks__dot"><Pictogram id={intake.drinkId} size={12} /></span>
       </button>;

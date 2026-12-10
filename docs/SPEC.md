@@ -97,7 +97,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 |---|---|---|
 | Ajout rapide | Toucher un raccourci | Prise ajoutée maintenant, ou à l'heure choisie sur la courbe. Les pixels du pictogramme volent jusqu'à la zone que la prise ajoute sous la courbe (DESIGN §8.2), la courbe se transforme puis son grain frissonne et se fige, et un toast `Espresso ajouté · Annuler` reste 5 s. Pas de vol au clavier ni en mouvement réduit. |
 | Autre boisson | Bouton **+** | Feuille Ajouter : catégories, grille de boissons, heure ±15 min, impact au coucher. La courbe montre l'aperçu en pointillés. |
-| Ajouter à une heure | Toucher ou glisser sur la courbe, puis `+ Ajouter à 17h30`, + ou un raccourci | L'heure est **gardée et visible** sur la courbe (trait pointillé accent et bulle) tant que l'ajout est ouvert |
+| Ajouter à une heure | Toucher ou glisser sur la courbe, puis `+ Ajouter à 17h30`, + ou un raccourci. Sur desktop, pas de `+ Ajouter à` : le panneau d'ajout reprend l'heure, on y choisit la boisson | L'heure est **gardée et visible** sur la courbe (trait pointillé accent et bulle) tant que l'ajout est ouvert |
 | Glisser-déposer | Maintenir un raccourci ou une boisson, la glisser sur la courbe, puis lâcher | Pendant le geste, le pictogramme suit le doigt et la bulle affiche `17h30 · +12 mg au coucher`. La prise est ajoutée à l'heure du lâcher, passée ou future (comme `+ Ajouter à 22h00`). Fonctionne au doigt, avec les Pointer Events. |
 | Sélectionner une prise | Toucher son repère | L'en-tête de la carte passe en mode prise : pictogramme, nom, heure, reste au coucher. Il propose aussi Modifier et Supprimer. |
 | Déplacer une prise | Glisser son repère | Pas de 15 min, passé ou futur. La courbe suit. |
@@ -119,6 +119,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Prise sélectionnée | Suppr ou Retour arrière | Supprimer |
 | Prise sélectionnée | Entrée | Modifier |
 | Prise sélectionnée | Échap | Désélectionner |
+| Desktop, boisson choisie ou heure explorée | Échap | Revenir à la lecture : aucune boisson, heure actuelle (comme `Annuler` du panneau) |
 | Feuille | Échap | Retour, ou fermeture |
 
 ## 7. Comprendre
@@ -207,7 +208,7 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 | Premier lancement | Visite guidée en 5 étapes (DESIGN §5.2 bis), que l'on peut passer à tout moment. Elle n'est montrée qu'une fois : `tourDone` est stocké. On la relance depuis Réglages, puis « Revoir la prise en main ». Accessibilité : la carte est un `role="dialog"` qui prend le focus. Échap passe la visite, ← et → changent d'étape. |
 | Résidu de la veille | La courbe décroissante s'affiche et la lecture montre ce résidu |
 | Tendance | `▲ En hausse`, `▼ En baisse`, `Au repos` (< 1 mg) : texte et glyphe |
-| Heure explorée | La lecture affiche l'estimation à cette heure, avec `+ Ajouter à 17h30` et `Maintenant` |
+| Heure explorée | La lecture affiche l'estimation à cette heure, avec `+ Ajouter à 17h30` (mobile et tablette) et `Maintenant` |
 | Prise sélectionnée | Mode prise (§6) |
 | Aperçu | Boisson choisie dans Ajouter : trame crème en pointillés et impact au coucher |
 | Jour passé | Prises modifiables, pas de trait « maintenant », lecture au coucher |
@@ -312,7 +313,7 @@ Les champs non remplis sont marqués `à compléter` dans le prototype, et **doi
 |---|---|
 | Mobile (< 640 px) | Écran DESIGN.md §5.2 |
 | Tablette (640–1023 px) | Même écran en plus large, avec une feuille de 640 px |
-| Desktop (≥ 1024 px) | Grille `1fr 400px`, panneau d'ajout permanent, footer, boîtes de dialogue centrées |
+| Desktop (≥ 1024 px) | Grille `1fr 400px`, panneau d'ajout permanent, footer, boîtes de dialogue centrées. Dans le panneau, retoucher la boisson cochée la désélectionne, et `Annuler` (ou Échap) revient à la simple lecture |
 
 Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientHeight` sur le conteneur principal en 320 × 568, 375 × 553, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1280 × 800 et 1440 × 900.
 

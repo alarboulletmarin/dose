@@ -126,7 +126,7 @@ export function Tour({ step }: { step: number }) {
           <button type="button" className="tour__skip" onClick={finishTour}>{t('tour.skip')}</button>
         </div>
         <h2 id="tour-title">{t(`tour.${step + 1}.title`)}</h2>
-        <p id="tour-description" tabIndex={0}>{t(`tour.${step + 1}.text`)}</p>
+        <p id="tour-description" tabIndex={0}>{t(layout === 'desktop' && step === 2 ? 'tour.3.textDesktop' : `tour.${step + 1}.text`)}</p>
         <div className="tour__footer">
           <span className="tour__progress" aria-hidden="true">
             {TARGETS.map((_, i) => <span key={i} data-active={i === step || undefined} />)}

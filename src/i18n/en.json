@@ -329,5 +329,7 @@
   "learn.preview": "{drink} · {mg} mg",
   "legal.fontCredit": "Mona Sans (GitHub), <licence>SIL OFL 1.1</licence>",
   "sources.limit5": "An espresso’s caffeine content varies with the bean, grind, extraction and coffee.",
-  "moved.text": "dose is now tadose, at a new address: <a>tadose.app</a>. To keep your intakes, export them from Settings, then import them there."
+  "moved.text": "dose is now tadose, at a new address: <a>tadose.app</a>. To keep your intakes, export them from Settings, then import them there.",
+  "add.reset": "Cancel",
+  "tour.3.textDesktop": "Click or slide on the curve to read a time: the panel on the right picks it up, choose a drink there to add it at that time. Drag its marker afterwards to adjust it."
 }

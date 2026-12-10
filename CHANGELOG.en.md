@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Changed
+
+- On a computer, clicking the curve sets the time in the add panel; tap the checked drink again, “Cancel” or Escape to go back to just reading the curve.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
