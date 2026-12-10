@@ -12,6 +12,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Nouveau
 
 - La courbe de caféine estimée dans ton corps, de 6h à 2h.
