@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Pictogram } from '@/brand/Pictogram';
 import { currentLang, useTranslation } from '@/i18n';
-import { formatTime } from '@/i18n/format';
+import { formatNumber, formatTime } from '@/i18n/format';
 import { dayModel } from '@/state/dayModel';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
-import { Bars } from '@/ui/icons';
+import { Bars, Check } from '@/ui/icons';
 import { Group, Note, Row } from './ui/Group';
 import './JournalSheet.css';
 
@@ -29,11 +29,11 @@ export function JournalSheet() {
         {intakes.length === 0 && <Note>{t('intakes.empty')}</Note>}
         {intakes.map((i) => <button key={i.id} type="button" className="journal__row"
           role={selecting ? 'checkbox' : undefined} aria-checked={selecting ? chosen.includes(i.id) : undefined}
-          aria-label={t('intakes.rowAria', { drink: i.name, mg: Math.round(i.mg), time: formatTime(i.takenAt, currentLang()) })}
+          aria-label={t('intakes.rowAria', { drink: i.name, mg: formatNumber(i.mg, currentLang()), time: formatTime(i.takenAt, currentLang()) })}
           onClick={() => selecting ? setSelected(chosen.includes(i.id) ? chosen.filter((id) => id !== i.id) : [...chosen, i.id]) : dose.pushSheet('edit', i.id)}>
-          {selecting && <span className="journal__check" aria-hidden="true">{chosen.includes(i.id) ? '✓' : ''}</span>}
+          {selecting && <span className="journal__check" aria-hidden="true">{chosen.includes(i.id) && <Check size={12} />}</span>}
           <time>{formatTime(i.takenAt, currentLang())}</time><Pictogram id={i.drinkId} size={18} />
-          <span className="journal__name">{i.name}</span><span>{i.mg} {t('read.unit')}</span>
+          <span className="journal__name">{i.name}</span><span>{t('drink.quantity', { mg: formatNumber(i.mg, currentLang()) })}</span>
         </button>)}
       </div>
     </Group>

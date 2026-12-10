@@ -1,5 +1,6 @@
 import { amountAt, trendAt } from '@/engine/model';
-import { useTranslation } from '@/i18n';
+import { currentLang, useTranslation } from '@/i18n';
+import { formatNumber } from '@/i18n/format';
 import { useDose } from '@/state/store';
 import { useAddDraft } from '@/state/addDraft';
 import { useLayout } from '@/ui/useLayout';
@@ -24,7 +25,7 @@ const PHASES = [
   ['falling', 'learn.phase.falling', 'learn.phase.fallingText'],
 ] as const;
 
-export const LIMITS = ['sources.limit1', 'sources.limit2', 'sources.limit3', 'sources.limit4'] as const;
+export const LIMITS = ['sources.limit1', 'sources.limit2', 'sources.limit3', 'sources.limit4', 'sources.limit5'] as const;
 
 export function LearnSheet() {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ export function LearnSheet() {
       <LearnDiagram hours={settings.halfLifeH} />
       <Group>
         <div className="learn__now">
-          <span className="learn__kicker">{preview ? `${t(`drink.${preview.id}`)} · ${preview.mg} ${t('read.unit')}` : t('learn.now')}</span>
+          <span className="learn__kicker">{preview ? t('learn.preview', { drink: t(`drink.${preview.id}`), mg: formatNumber(preview.mg, currentLang()) }) : t('learn.now')}</span>
           <strong>{t(title)}</strong>
           <span>{t(text, { h: settings.halfLifeH })}</span>
         </div>

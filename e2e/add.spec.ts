@@ -81,8 +81,8 @@ test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', asyn
   await dialog.getByRole('button', { name: /Double/ }).click();
   await expect(ghost(page).first()).toBeAttached();
   await expect(page.getByText('Pointillés : effet estimé de la boisson choisie')).toBeVisible();
-  const delta = Math.round(amountAt([{ mg: 120, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
-  await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg au coucher`);
+  const delta = Math.round(amountAt([{ mg: 130, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg estimés au coucher`);
   await expect(dialog.locator('.add__bed strong')).toHaveText(`≈ ${delta} mg`);
   await expect(dialog.locator('.add__detail')).toContainText(/pic ≈ \d+ mg vers 18h/);
 
@@ -142,8 +142,8 @@ test('glisser un raccourci jusqu’à une heure', async ({ page }) => {
   await drag(page, shortcut(page), await chartPoint(page, 10), false);
   await expect(page.locator('.explore__zone')).toBeVisible();
   await expect(page.locator('.explore__follower')).toBeAttached();
-  const delta = Math.round(amountAt([{ mg: 60, takenAt: at(10).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
-  await expect(page.locator('.explore__bubble--accent')).toHaveText(`10h00 · +${delta} mg au coucher`);
+  const delta = Math.round(amountAt([{ mg: 65, takenAt: at(10).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(page.locator('.explore__bubble--accent')).toHaveText(`10h00 · +${delta} mg estimés au coucher`);
   await expect(page.locator('.chart-card__hint')).toHaveText('Lâche pour ajouter Espresso à 10h00');
   if (SHOTS) {
     await page.clock.runFor(1000);

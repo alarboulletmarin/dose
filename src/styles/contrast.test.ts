@@ -41,6 +41,27 @@ describe('contrastes DESIGN §2.3', () => {
       });
     }
   }
+  // Paires réellement composées à l'écran (toast inversé, étiquettes sur s2, état choisi, focus) : le seuil seul, sans ratio documenté.
+  const COMPOSED: [string, string, number, string][] = [
+    ['bg', 'fg', 4.5, 'texte du toast inversé'],
+    ['fg', 'bg', 4.5, 'pastille d’action du toast'],
+    ['fg', 's2', 4.5, 'texte sur s2'],
+    ['fg', 'sheet', 4.5, 'texte de feuille'],
+    ['muted', 'sheet', 4.5, 'libellé secondaire de feuille'],
+    ['muted', 'bg', 4.5, 'libellé secondaire du fond'],
+    ['fg', 'seg-on', 4.5, 'option de segment choisie'],
+    ['muted', 's2', 4.5, 'option de segment non choisie, CTA désactivé'],
+    ['accent', 'bg', 3, 'anneau de focus sur le fond'],
+    ['accent', 'sheet', 3, 'anneau de focus en feuille'],
+    ['accent', 's2', 3, 'anneau de focus sur s2'],
+  ];
+  for (const [theme, label] of [[0, 'sombre'], [1, 'clair']] as const) {
+    for (const [fg, bg, min, what] of COMPOSED) {
+      it(`composé : ${what} (--${fg} sur --${bg}), ${label}`, () => {
+        expect(ratio(token(fg, theme), token(bg, theme))).toBeGreaterThanOrEqual(min);
+      });
+    }
+  }
   it('voiles en espresso rgba(13,10,8)', () => {
     expect(css).toMatch(/--scrim-light: rgba\(13, 10, 8, 0\.25\)/);
     expect(css).toMatch(/--scrim: rgba\(13, 10, 8, 0\.55\)/);

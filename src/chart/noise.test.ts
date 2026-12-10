@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nz, vnz } from './noise';
 
 describe('nz', () => {
-  it('valeurs de contrôle de V4.md §4', () => {
+  it('valeurs de contrôle de la v4', () => {
     expect(nz(0, 0)).toBe(0);
     expect(nz(1, 0)).toBeCloseTo(0.92169, 5);
     expect(nz(0, 1)).toBeCloseTo(0.18292, 5);

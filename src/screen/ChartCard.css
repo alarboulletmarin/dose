@@ -59,7 +59,7 @@
 }
 
 .chart-card__trend-label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.chart-card__glyph { font-size: 10px; }
+.chart-card__glyph { display: flex; }
 
 .chart-card__caption {
   height: 22px;
@@ -72,6 +72,7 @@
   color: var(--muted);
 }
 
+.chart-card__caption .text-action--small::after { inset-block: -7px -14px; } /* 44 px, sans mordre sur les ronds de la ligne au-dessus */
 .chart-card__caption-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* la trame garde des cellules carrées : la largeur suit la place, bornée par la hauteur disponible */
@@ -132,3 +133,4 @@
 .chart-card__mark-keys { display: none; }
 .chart-card:has(.marks[data-mark-keyboard='true']) .chart-card__mark-touch { display: none; }
 .chart-card:has(.marks[data-mark-keyboard='true']) .chart-card__mark-keys { display: inline; }
+.chart-card__caption .text-action--small { position: relative; z-index: 1; }

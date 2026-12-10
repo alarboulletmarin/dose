@@ -16,7 +16,7 @@ Les pages v3, v2 et v1 sont archivées.
 
 > v3 — décembre 2026 : dose se comporte comme une **app native** (feuilles, dock, gestes), livrée en PWA.
 >
-> **v4 — décembre 2026 : même interface que la v3 (structure, tailles, gestes, feuilles), nouvelle peau.** Police Mona Sans, palette espresso et ambre poussée, grain stochastique au lieu du damier régulier, et des pixels qui bougent seulement quand il se passe quelque chose. Le détail des changements est dans `docs/V4.md`.
+> **v4 — décembre 2026 : même interface que la v3 (structure, tailles, gestes, feuilles), nouvelle peau.** Police Mona Sans, palette espresso et ambre poussée, grain stochastique au lieu du damier régulier, et des pixels qui bougent seulement quand il se passe quelque chose.
 
 > Un instrument de mesure, pas un tracker. Le graphique est le produit.
 

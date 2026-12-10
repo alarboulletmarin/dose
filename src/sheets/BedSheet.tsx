@@ -9,6 +9,7 @@ import { BedtimeStepper } from './ui/BedtimeStepper';
 import { Group, Note } from './ui/Group';
 import { BED_THRESHOLD_MG, equivalent, GAUGE_MAX_MG, latestFor, type Latest } from './ui/logic';
 import './BedSheet.css';
+import { CursorDown } from '@/ui/icons';
 
 const CELLS = 30;
 const CELL_MG = GAUGE_MAX_MG / CELLS;
@@ -44,7 +45,7 @@ export function BedSheet() {
       </p>
       <div className="gauge" role="img" aria-label={t('bed.gauge', { mg: gaugeMg, zone })}>
         <span className="gauge__cursor" style={{ left: `${Math.min(99, (mg / GAUGE_MAX_MG) * 100)}%` }}>
-          ▼
+          <CursorDown />
         </span>
         <span className="gauge__cells">
           {Array.from({ length: CELLS }, (_, i) => (

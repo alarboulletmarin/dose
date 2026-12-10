@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useTranslation } from '@/i18n';
 import { Pictogram } from '@/brand/Pictogram';
 import { applyWaitingUpdate, watchForegroundUpdates } from '@/lib/swUpdate';
-import { askVersion, setPendingUpdate, shortVersion, usePendingUpdate } from '@/lib/updateState';
+import { askVersion, setPendingUpdate, shortVersion, usePendingUpdate, type WorkerInfo } from '@/lib/updateState';
 import { useAddDraft } from '@/state/addDraft';
 import { useDose } from '@/state/store';
 import { Close } from '@/ui/icons';
@@ -165,20 +165,24 @@ function useUpdateToast(later: boolean) {
     void (async () => {
       // la registration du plugin peut arriver après needRefresh
       const r = registration.current ?? (await navigator.serviceWorker?.getRegistration());
-      const info = r?.waiting ? await askVersion(r.waiting) : null;
-      if (!alive) return;
-      setPendingUpdate({
-        version: info ? shortVersion(info.version) : null,
-        releases: info?.releases ?? null,
-        releasesEn: info?.releasesEn ?? null,
-        apply: () =>
-          applyWaitingUpdate(
-            r?.waiting,
-            () => void apply.current(true),
-            () => window.location.reload(),
-            (listener) => navigator.serviceWorker?.addEventListener('controllerchange', listener, { once: true }),
-          ),
-      });
+      const activate = () =>
+        applyWaitingUpdate(
+          r?.waiting,
+          () => void apply.current(true),
+          () => window.location.reload(),
+          (listener) => navigator.serviceWorker?.addEventListener('controllerchange', listener, { once: true }),
+        );
+      const show = (info: WorkerInfo | null) => {
+        if (!alive) return;
+        setPendingUpdate({
+          version: info ? shortVersion(info.version) : null,
+          releases: info?.releases ?? null,
+          releasesEn: info?.releasesEn ?? null,
+          apply: activate,
+        });
+      };
+      // toast générique d'abord si le worker tarde, puis son numéro dès qu'il répond
+      show(r?.waiting ? await askVersion(r.waiting, 1500, show) : null);
     })();
     return () => {
       alive = false;

@@ -11,10 +11,11 @@ export const RULES: [string, RegExp][] = [
   ['flou', /blur\(|backdrop-filter/i],
   ['police monospace', /monospace|ui-monospace/i],
   ['police retirée', /Instrument Sans/],
+  ['glyphe à la place d’une icône (src/ui/icons.tsx)', /[▲△▼▽○●✓✔↗]/],
   ['capitales forcées', /text-transform\s*:\s*uppercase|textTransform\s*:\s*['"]uppercase/i],
 ];
 
-const EXT = /\.(css|tsx?|html)$/;
+const EXT = /\.(css|tsx?|html|json)$/;
 const SKIP = /\.test\.tsx?$/;
 
 function walk(dir: string): string[] {

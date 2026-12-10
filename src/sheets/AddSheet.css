@@ -102,7 +102,8 @@
   height: var(--target);
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: var(--r-seg-thumb);
+  background: var(--s1);
   color: var(--fg);
   cursor: pointer;
   display: flex;
@@ -111,10 +112,6 @@
 }
 
 .add__step > span {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--r-round);
-  background: var(--s2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +161,7 @@
 .add__efsa { margin: 0; font-size: 13px; color: var(--muted); }
 
 .add__cta {
-  height: 50px;
+  height: 52px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--r-button);
@@ -173,7 +170,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -193,3 +190,5 @@
   .add__detail,
   .add__efsa { font-size: 12px; }
 }
+.add__check, .add__arrow { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
+.add__arrow { margin: 0 4px; color: var(--muted); }

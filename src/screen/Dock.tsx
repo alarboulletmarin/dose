@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation, currentLang } from '@/i18n';
-import { formatTime } from '@/i18n/format';
+import { formatNumber, formatTime } from '@/i18n/format';
 import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { Pictogram } from '@/brand/Pictogram';
 import { getBeverage } from '@/data/beverages';
@@ -67,7 +67,7 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
             key={slot}
             type="button"
             className="dock__shortcut"
-            aria-label={t('dock.shortcutAria', { drink: name, mg: drink.mg })}
+            aria-label={t('dock.shortcutAria', { short, n, mg: formatNumber(drink.mg, currentLang()) })}
             data-drink={id}
             {...handlers}
             onPointerMove={(e) => {
@@ -104,7 +104,7 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
           >
             <Pictogram id={id} size={16} />
             <span className="dock__name">{short}</span>
-            <span className="dock__mg">+{drink.mg} {t('read.unit')}</span>
+            <span className="dock__mg">{t('dock.quantity', { mg: formatNumber(drink.mg, currentLang()) })}</span>
             {n > 0 && (
               <Badge n={n} pop={bump === id} label={t('dock.badge', { n })} />
             )}

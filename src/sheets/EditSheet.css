@@ -5,4 +5,4 @@
 .edit__stepper button { width: var(--target); height: var(--target); border: 0; border-radius: var(--r-seg-thumb); background: var(--s1); color: var(--fg); font: inherit; font-size: 22px; cursor: pointer; }
 .edit__stepper button:disabled { color: var(--muted); cursor: default; }
 .edit__delete, .edit__done { flex: none; width: 100%; min-height: 52px; padding: 10px; border: 1px solid var(--sep); border-radius: var(--r-button); background: none; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.edit__done { border: 0; background: var(--accent); color: var(--on-accent); }
+.edit__done { font-size: 17px; border: 0; background: var(--accent); color: var(--on-accent); }

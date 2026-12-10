@@ -6,12 +6,11 @@ PWA qui rend visible la caféine dans l'organisme. Front-only, offline, sans com
 
 | Document | Rôle | Fait foi pour |
 |---|---|---|
-| `docs/V4.md` | Ce qui change en v4, pièges, méthode (audit puis étapes V4-0 à V4-5) | L'ordre de travail |
 | `docs/SPEC.md` | Fonctionnel : interactions, feuilles, données, états, critères de recette | Le comportement |
 | `docs/DESIGN.md` | Design system : tokens, rayons, typo, graphique, composants, mouvement | Le visuel |
 | `docs/SCIENCE.md` | Modèle de Bateman, paramètres, valeurs de contrôle, sources | Les chiffres |
 | `src/i18n/fr.json`, `en.json` | Les 309 textes de l'interface | Les mots |
-| `reference/prototype/` | Prototype jouable (Claude Design). Voir `reference/README.md`. | En cas de doute sur un geste |
+| Prototype v4 en ligne (claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn) | Prototype jouable (Claude Design) | En cas de doute sur un geste |
 
 En cas de conflit : SCIENCE.md tranche les chiffres, DESIGN.md le visuel, SPEC.md le comportement. Le prototype ne départage que si les docs se taisent.
 
@@ -63,7 +62,6 @@ pnpm build      # build PWA, icônes générées depuis src/brand/bean.ts
 
 ## Façon de travailler
 
-- Avancer **étape par étape** (V4.md §3.2, après les jalons de HANDOFF.md §4). Chaque étape finit verte : tests, lint, build, et sa recette.
-- Ne pas réécrire ce qui marche déjà : on part de l'audit `docs/GAP.md`.
+- Avancer **étape par étape**. Chaque étape finit verte : tests, lint, build, et sa recette.
 - Avant de livrer un écran, le comparer à l'artboard correspondant du prototype v4.
 - Si une règle des docs gêne l'implémentation, le signaler plutôt que la contourner.

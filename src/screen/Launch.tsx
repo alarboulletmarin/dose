@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '@/i18n';
-import { beanCells } from '@/brand/bean';
+import { BEAN_GRID, beanCells } from '@/brand/bean';
 import {
   assignTargets, cellsOfPath, easeOut, makePixels, pixelAt, squarePath,
   END_AT, FLY_AT, LIVE_AT, PIXELS_OUT, TAG_AT, VEIL_AT, WORD_AT, WORD_OUT,
@@ -9,7 +9,9 @@ import {
 import './Launch.css';
 import './LaunchBlocks.css';
 
-const cells = beanCells('full');
+// DESIGN §1.3 : Diffusion 28 × 28 pour le grand format (le lancement dépasse toujours 96 px)
+const GRID = BEAN_GRID.diffusion;
+const cells = beanCells('diffusion');
 
 /** 0 : voile plein · 1 : l'app entre (1 520 ms) · 2 : touchers possibles (1 700 ms) · 3 : fini. */
 export type LaunchPhase = 0 | 1 | 2 | 3;
@@ -61,7 +63,7 @@ export function Launch({ ready, onPhase }: { ready: boolean; onPhase: (p: Launch
     const el = root.current!;
     const box = mark.current!.getBoundingClientRect();
     const size = box.width;
-    const g: Geometry = { ox: box.left, oy: box.top, cell: size / 24, small: 0 };
+    const g: Geometry = { ox: box.left, oy: box.top, cell: size / GRID, small: 0 };
     let phase = 0;
     const go = (p: 1 | 2 | 3) => {
       if (p <= phase) return;
@@ -72,7 +74,7 @@ export function Launch({ ready, onPhase }: { ready: boolean; onPhase: (p: Launch
 
     if (reducedMotion()) {
       // grain et nom en place ; fondu de 300 ms après 1,1 s ; pas d'entrée par blocs
-      px.current!.setAttribute('d', makePixels(cells, 24).map((p) => squarePath(g.ox + p.tx * g.cell, g.oy + p.ty * g.cell, g.cell * 0.88)).join(''));
+      px.current!.setAttribute('d', makePixels(cells, GRID).map((p) => squarePath(g.ox + p.tx * g.cell, g.oy + p.ty * g.cell, g.cell * 0.88)).join(''));
       let timers: number[] = [];
       let begun = false;
       const begin = () => {
@@ -89,7 +91,7 @@ export function Launch({ ready, onPhase }: { ready: boolean; onPhase: (p: Launch
       return () => { clearInterval(poll); timers.forEach(clearTimeout); timers = []; };
     }
 
-    const pixels: Pixel[] = makePixels(cells, 24);
+    const pixels: Pixel[] = makePixels(cells, GRID);
     let flying = false;
     let raf = 0;
     const t0 = performance.now();

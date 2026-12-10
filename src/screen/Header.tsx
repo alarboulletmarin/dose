@@ -10,14 +10,17 @@ import './Header.css';
 
 export function Header() {
   const { t } = useTranslation();
-  const desktop = useLayout() === 'desktop';
+  const layout = useLayout();
+  const desktop = layout === 'desktop';
   const { day, now, stepDay, openSheet } = useDose();
   const locale = LANGUAGES[currentLang()].locale;
   const todayMs = doseDayOf(now).getTime();
   const isToday = day.getTime() === todayMs;
   const isYesterday = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime() === todayMs;
   const short = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(day);
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+  // sur mobile, jour et mois abrégés : le titre tient en entier à côté des boutons
+  const long = layout === 'mobile' ? short : new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+  const relative = isToday || isYesterday;
   const title = isToday ? t('header.today') : isYesterday ? t('header.yesterday') : long;
 
   return (
@@ -25,8 +28,9 @@ export function Header() {
       <div className="header__titles">
         <span className="header__caption">
           <Logo variant="header" wordmark />
-          <span className="header__sep" aria-hidden="true">·</span>
-          <span className="header__date">{short}</span>
+          {/* la date n'est rappelée que sous « Aujourd'hui » ou « Hier » : sinon le titre la dit déjà */}
+          {relative && <span className="header__sep" aria-hidden="true">·</span>}
+          {relative && <span className="header__date">{short}</span>}
         </span>
         {!desktop && <h1 className="header__title">{title}</h1>}
       </div>

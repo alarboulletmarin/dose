@@ -6,6 +6,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Added
 
+- The estimated caffeine curve in your body, from 6am to 2am.
+- Three shortcuts to add a drink in one tap.
+- What will be left at bedtime, and why.
+- The legal notice and credits are complete.
 - When you add a drink, the pixels of its icon fly up into the curve, then the grain shivers and settles.
 - A new launch screen: the coffee bean breaks into pixels that settle onto your curve.
 - In Learn, an animated diagram shows caffeine entering your blood and clearing out, based on your half-life.
@@ -19,6 +23,12 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Changed
 
+- Caffeine amounts for drinks are now based on scientific and institutional sources.
+- Arrows, checkmarks and trends are now drawn like dose's other icons.
+- For a past day, the date shows only once, in full.
+- When you explore the curve, its spoken summary follows the selected time; shortcuts and estimated values are announced more clearly.
+- Imported intake amounts keep their decimals, in your language's number format.
+- Learn and Sources remind you how much real coffee varies.
 - You can drag a drink or move a serving into the future, to plan your day.
 - On a computer, the drink markers under the chart are larger.
 - Confirmations stack: tap them to expand, swipe them down to dismiss, and several additions of the same drink merge into one message.
@@ -34,14 +44,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Fixed
 
+- When a new version is slow to answer, its number shows as soon as it does.
 - A confirmation's timer now pauses while a sheet hides it.
 - The drink's pictogram now shows properly at the top of Edit.
 - If saving fails, you're told your data won't be kept.
-
-## [1.0.0] - AAAA-MM-JJ
-
-### First version
-
-- The estimated caffeine curve, from 6am to 2am.
-- Three shortcuts to add a drink in one tap.
-- What will be left at bedtime, and why.

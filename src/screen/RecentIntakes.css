@@ -12,6 +12,8 @@
 
 .recent__all {
   min-height: var(--target);
+  position: relative;
+  z-index: 2; /* au-dessus des voisins : sa cible de 44 px mord sur leurs bords, pas l'inverse */
   margin: -6px -4px -6px 0;
   padding: 0 4px;
   border: 0;

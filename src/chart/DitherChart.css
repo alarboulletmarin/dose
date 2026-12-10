@@ -15,5 +15,8 @@
   font-size: var(--fs-axis);
   line-height: 1.2;
   color: var(--muted);
+  /* aplat opaque : jamais de grain sous une graduation (DESIGN §1, règle 3) */
+  background: var(--s1);
+  padding-right: 3px;
   pointer-events: none;
 }

@@ -327,38 +327,38 @@ Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientH
 
 ## 15. Critères d'acceptation v1.0
 
-- [ ] Le moteur passe les valeurs de contrôle de SCIENCE.md : 99 mg à 14:20, 30 mg au coucher, 77 mg avec un double à 16:00.
-- [ ] Un raccourci ajoute une prise en un toucher, et on peut l'annuler pendant 5 s.
-- [ ] Dix touchers rapides sur le même raccourci donnent un seul toast « ×10 », dont l'Annuler retire les 10 prises.
-- [ ] Trois ajouts rapides empilent trois toasts. La pile se déplie, chaque `Annuler` n'annule que sa prise, un glissement vers le bas ferme un toast, et le minuteur s'arrête quand la pile est dépliée.
-- [ ] L'heure choisie sur la courbe reste visible pendant tout l'ajout.
-- [ ] La tête de lecture « Maintenant » (colonne de pixels accent) est à l'heure actuelle. Son étiquette accent se masque quand une autre bulle occupe le haut du graphique ; la colonne reste.
-- [ ] **v4** — Mona Sans auto-hébergée ; la version élargie (`wdth` 125) n'apparaît que sur la valeur principale et le wordmark. Tailles de DESIGN §3.
-- [ ] **v4** — Tokens de DESIGN §2.2 dans les deux thèmes ; contrastes de §2.3 vérifiés par un test.
-- [ ] **v4** — Le graphique et le suivi utilisent le grain stochastique (`src/chart/noise.ts`, testé) : le même état donne toujours les mêmes pixels, aucun damier régulier.
-- [ ] **v4** — Toucher un raccourci : les pixels du pictogramme volent jusqu'à la courbe en ≈ 500 ms, puis le grain se fige. Rien au clavier, rien en mouvement réduit.
-- [ ] **v4** — Panache tramé au-dessus du dock, filet de pixels ; il s'efface sous un toast ou le bandeau d'heure. Aucune trame sous du texte, aucun fond tramé.
-- [ ] **v4** — Comprendre : schéma animé (feuille ouverte seulement, image fixe en mouvement réduit) et colonne des phases.
-- [ ] **v4** — Au repos, rien ne bouge à l'écran (vérifié par un test Playwright : deux captures à 2 s d'écart sont identiques).
-- [ ] Prise en main : 5 étapes, `Passer` à tout moment, relançable depuis Réglages. Rien n'est posé par-dessus l'écran hors de la visite.
-- [ ] Suivi : semaine et mois, détail d'un jour, `Voir ce jour`. Les moyennes sont recalculées par le moteur.
-- [ ] Modifier : choisir un préréglage remplace la boisson, le nom et la dose. La quantité se règle par 10 mg.
-- [ ] Lancement : le grain se défait en pixels qui rejoignent la courbe pendant que l'app entre par blocs. Durée de 2,5 s au plus. Mouvement réduit respecté.
+- [x] Le moteur passe les valeurs de contrôle de SCIENCE.md : 99 mg à 14:20, 30 mg au coucher, 77 mg avec un double à 16:00.
+- [x] Un raccourci ajoute une prise en un toucher, et on peut l'annuler pendant 5 s.
+- [x] Dix touchers rapides sur le même raccourci donnent un seul toast « ×10 », dont l'Annuler retire les 10 prises.
+- [x] Trois ajouts rapides empilent trois toasts. La pile se déplie, chaque `Annuler` n'annule que sa prise, un glissement vers le bas ferme un toast, et le minuteur s'arrête quand la pile est dépliée.
+- [x] L'heure choisie sur la courbe reste visible pendant tout l'ajout.
+- [x] La tête de lecture « Maintenant » (colonne de pixels accent) est à l'heure actuelle. Son étiquette accent se masque quand une autre bulle occupe le haut du graphique ; la colonne reste.
+- [x] **v4** — Mona Sans auto-hébergée ; la version élargie (`wdth` 125) n'apparaît que sur la valeur principale et le wordmark. Tailles de DESIGN §3.
+- [x] **v4** — Tokens de DESIGN §2.2 dans les deux thèmes ; contrastes de §2.3 vérifiés par un test.
+- [x] **v4** — Le graphique et le suivi utilisent le grain stochastique (`src/chart/noise.ts`, testé) : le même état donne toujours les mêmes pixels, aucun damier régulier.
+- [x] **v4** — Toucher un raccourci : les pixels du pictogramme volent jusqu'à la courbe en ≈ 500 ms, puis le grain se fige. Rien au clavier, rien en mouvement réduit.
+- [x] **v4** — Panache tramé au-dessus du dock, filet de pixels ; il s'efface sous un toast ou le bandeau d'heure. Aucune trame sous du texte, aucun fond tramé.
+- [x] **v4** — Comprendre : schéma animé (feuille ouverte seulement, image fixe en mouvement réduit) et colonne des phases.
+- [x] **v4** — Au repos, rien ne bouge à l'écran (vérifié par un test Playwright : deux captures à 2 s d'écart sont identiques).
+- [x] Prise en main : 5 étapes, `Passer` à tout moment, relançable depuis Réglages. Rien n'est posé par-dessus l'écran hors de la visite.
+- [x] Suivi : semaine et mois, détail d'un jour, `Voir ce jour`. Les moyennes sont recalculées par le moteur.
+- [x] Modifier : choisir un préréglage remplace la boisson, le nom et la dose. La quantité se règle par 10 mg.
+- [x] Lancement : le grain se défait en pixels qui rejoignent la courbe pendant que l'app entre par blocs. Durée de 2,5 s au plus. Mouvement réduit respecté.
 - [ ] Le glisser-déposer fonctionne au doigt sur iOS et sur Android.
-- [ ] Une prise se sélectionne, se déplace, se modifie et se supprime **sans clavier**.
+- [x] Une prise se sélectionne, se déplace, se modifie et se supprime **sans clavier**.
 - [ ] Les feuilles :
-  - [ ] se ferment en glissant ;
-  - [ ] ramènent à la feuille précédente avec Retour ;
+  - [x] se ferment en glissant ;
+  - [x] ramènent à la feuille précédente avec Retour ;
   - [ ] ferment la feuille, sans quitter l'app, quand on fait retour sur Android en PWA installée ;
-  - [ ] rendent le focus au bouton d'origine.
-- [ ] Aucune feuille ne dépasse de l'écran en 320 × 568. Pas d'effet élastique sur la page derrière.
-- [ ] L'export suivi d'un import redonne des données identiques. Un import invalide ne modifie rien.
-- [ ] Le toast de nouvelle version affiche le numéro, et Recharger active la nouvelle version. Nouveautés ouvre le changelog, et × le reporte.
-- [ ] `changelog.json` est généré depuis `CHANGELOG.md` au build, et la feuille Nouveautés l'affiche.
-- [ ] FR et EN sont complets : test de parité des clés.
-- [ ] Les mentions légales sont remplies, sans aucun `à compléter`.
-- [ ] Le zéro scroll tient sur toutes les tailles du §13.
-- [ ] Le CSS ne contient aucun `gradient`, aucune police monospace, aucun `text-transform: uppercase` (vérification `grep` en CI).
-- [ ] « dose » n'apparaît jamais avec un point final ni une capitale initiale.
+  - [x] rendent le focus au bouton d'origine.
+- [x] Aucune feuille ne dépasse de l'écran en 320 × 568. Pas d'effet élastique sur la page derrière.
+- [x] L'export suivi d'un import redonne des données identiques. Un import invalide ne modifie rien.
+- [x] Le toast de nouvelle version affiche le numéro, et Recharger active la nouvelle version. Nouveautés ouvre le changelog, et × le reporte.
+- [x] `changelog.json` est généré depuis `CHANGELOG.md` au build, et la feuille Nouveautés l'affiche.
+- [x] FR et EN sont complets : test de parité des clés.
+- [x] Les mentions légales sont remplies, sans aucun `à compléter`.
+- [x] Le zéro scroll tient sur toutes les tailles du §13.
+- [x] Le CSS ne contient aucun `gradient`, aucune police monospace, aucun `text-transform: uppercase` (vérification `grep` en CI).
+- [x] « dose » n'apparaît jamais avec un point final ni une capitale initiale.
 - [ ] L'app fonctionne hors ligne après la première visite et s'installe sur iOS, Android et desktop.
-- [ ] Lighthouse : PWA ✓, Accessibilité ≥ 95.
+- [ ] Lighthouse : PWA ✓, Accessibilité ≥ 95, SEO 100. (Accessibilité et SEO mesurés à 100 en mobile et desktop ; Lighthouse n'a plus de catégorie PWA : l'installabilité se vérifie sur appareil.)

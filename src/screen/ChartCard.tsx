@@ -5,11 +5,11 @@ import { DitherChart, FOOT_ROWS } from '@/chart/DitherChart';
 import { Axis } from '@/chart/Axis';
 import { yMax } from '@/chart/dither';
 import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
-import { Info, Plus, Pencil, Trash } from '@/ui/icons';
+import { Info, Plus, Pencil, Trash, TrendUp, TrendDown, Peak, Rest } from '@/ui/icons';
 import { Bubble, DragFollower, NowTag, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
 import { drinkName, getBeverage } from '@/data/beverages';
-import { amountAt } from '@/engine/model';
+import { amountAt, trendAt } from '@/engine/model';
 import { simulate } from '@/engine/series';
 import { useDose } from '@/state/store';
 import { setDraft, useAddDraft } from '@/state/addDraft';
@@ -22,12 +22,12 @@ import './ChartCard.css';
 import { useLayout } from '@/ui/useLayout';
 import { dismissAll } from '@/toast';
 
-const TREND: Record<Trend, { key: string; glyph: string }> = {
-  rising: { key: 'read.trend.up', glyph: '▲' },
-  falling: { key: 'read.trend.down', glyph: '▼' },
+const TREND: Record<Trend, { key: string; Glyph: typeof TrendUp }> = {
+  rising: { key: 'read.trend.up', Glyph: TrendUp },
+  falling: { key: 'read.trend.down', Glyph: TrendDown },
   // dQ/dt ≈ 0 au-dessus de 1 mg : on est au pic
-  stable: { key: 'read.trend.peak', glyph: '○' },
-  rest: { key: 'read.trend.rest', glyph: '○' },
+  stable: { key: 'read.trend.peak', Glyph: Peak },
+  rest: { key: 'read.trend.rest', Glyph: Rest },
 };
 
 type Props = { model: DayModel; cols: number; rows: number; onLearn: () => void; onNow: () => void; onAdd: () => void };
@@ -71,15 +71,17 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
       mgNode.current.toggleAttribute('data-long', v >= 999.5);
     }
   };
-  const read = useAnimatedValues([picked === null ? model.readMg : amountAt(intakes, picked, params)], (v) => write(v[0] ?? 0), { ms: picked === null ? MORPH_MS : 0 });
+  const readAt = picked ?? model.readAt;
+  const readMg = picked === null ? model.readMg : amountAt(intakes, picked, params);
+  const read = useAnimatedValues([readMg], (v) => write(v[0] ?? 0), { ms: picked === null ? MORPH_MS : 0 });
   // le préfixe « ≈ » (prise sélectionnée) change sans animation
   const approx = Boolean(selected);
   useLayoutEffect(() => {
     prefix.current = approx ? '≈ ' : '';
     write(read.current[0] ?? 0);
   }, [approx, read]);
-  const trend = TREND[model.trend];
-  const readTime = formatTime(model.readAt, lang);
+  const trend = TREND[picked === null ? model.trend : trendAt(intakes, readAt, params)];
+  const readTime = formatTime(readAt, lang);
   const caption =
     selected && selectedParams
       ? t(selectedMg < 1 ? 'mark.captionGone' : 'mark.caption', { ...selectedParams, mg: `≈ ${formatMg(selectedMg)}` })
@@ -89,7 +91,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
           ? t('read.estimateNow', { time: readTime })
           : t('read.estimateBed', { time: readTime });
   const summary = t('chart.summary', {
-    mg: formatMg(model.readMg),
+    mg: formatMg(readMg),
     time: readTime,
     trend: t(trend.key),
     bedMg: formatMg(model.bedMg),
@@ -132,7 +134,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
         ) : picked === null ? (
           <button type="button" className="chart-card__trend" onClick={onLearn}>
             <span className="chart-card__trend-label">
-              <span className="chart-card__glyph" aria-hidden="true">{trend.glyph}</span>
+              <span className="chart-card__glyph" aria-hidden="true"><trend.Glyph /></span>
               {t(trend.key)}
             </span>
             <Info />

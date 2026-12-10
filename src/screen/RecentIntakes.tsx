@@ -1,6 +1,6 @@
 import { useTranslation } from '@/i18n';
 import { currentLang } from '@/i18n';
-import { formatTime } from '@/i18n/format';
+import { formatNumber, formatTime } from '@/i18n/format';
 import { Pictogram } from '@/brand/Pictogram';
 import { ChevronSmall } from '@/ui/icons';
 import { usePop } from '@/ui/usePop';
@@ -39,7 +39,7 @@ export function RecentIntakes({ intakes, rows, total, fresh, onOpenJournal, onEd
                 key={i.id}
                 type="button"
                 className="recent__row"
-                aria-label={t('intakes.rowAria', { drink: i.name, mg: Math.round(i.mg), time })}
+                aria-label={t('intakes.rowAria', { drink: i.name, mg: formatNumber(i.mg, lang), time })}
                 onClick={() => onEdit(i)}
               >
                 <span className="recent__picto"><Pictogram id={i.drinkId} size={20} /></span>
@@ -47,7 +47,7 @@ export function RecentIntakes({ intakes, rows, total, fresh, onOpenJournal, onEd
                   <span className="recent__name">{i.name}</span>
                   <span className="recent__time">{time}</span>
                 </span>
-                <span className="recent__mg">{Math.round(i.mg)} {t('read.unit')}</span>
+                <span className="recent__mg">{t('drink.quantity', { mg: formatNumber(i.mg, lang) })}</span>
                 <span className="recent__chevron"><ChevronSmall /></span>
               </button>
             );

@@ -16,7 +16,7 @@ async function scenario(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(10, 30));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(14, 20));
   await page.clock.runFor(31_000);
 }
@@ -32,17 +32,17 @@ test('Coucher : valeur estimée, jauge, encore un café, note EFSA', async ({ pa
   await scenario(page);
   await page.locator('.bed-row').click();
   await expect(title(page)).toHaveText('Au coucher, 23h00');
-  await expect(page.locator('.bed-sheet__value')).toHaveText('≈ 30 mg');
+  await expect(page.locator('.bed-sheet__value')).toHaveText('≈ 32 mg');
   await expect(page.locator('.bed-sheet__text')).toContainText('la moitié d’un espresso');
   await expect(page.locator('.bed-sheet__text')).toContainText('Tu es sous le repère de 100 mg.');
-  await expect(dialog(page).getByRole('img', { name: /≈ 30 mg au coucher/ })).toBeVisible();
-  await expect(page.locator('.gauge__cells [data-on]')).toHaveCount(6);
+  await expect(dialog(page).getByRole('img', { name: /≈ 32 mg au coucher/ })).toBeVisible();
+  await expect(page.locator('.gauge__cells [data-on]')).toHaveCount(7);
   await expect(page.locator('.bed-sheet__drink strong')).toHaveCount(2);
   await expect(dialog(page)).toContainText('c’est un repère, pas une limite');
   // le coucher change la valeur, ici et sur l'écran
   await row(page, '30 minutes plus tôt').click();
   await expect(page.locator('.stepper__value')).toHaveText('22h30');
-  await expect(page.locator('.bed-sheet__value')).not.toHaveText('≈ 30 mg');
+  await expect(page.locator('.bed-sheet__value')).not.toHaveText('≈ 32 mg');
 });
 
 test('Comprendre : la première section suit l’état, puis les sources s’empilent', async ({ page }) => {
@@ -73,7 +73,11 @@ test('Réglages, Mentions, Sources : la pile et ses retours', async ({ page }) =
   await row(page, 'Retour : Réglages').click();
   await row(page, /Mentions/).click();
   await expect(title(page)).toHaveText('Mentions légales et crédits');
-  await expect(dialog(page).locator('.legal__todo').first()).toHaveText('à compléter');
+  // SPEC §11 : plus aucun champ à compléter, hébergeur et date renseignés
+  await expect(dialog(page)).not.toContainText('à compléter');
+  await expect(dialog(page)).toContainText('Vercel Inc.');
+  await expect(dialog(page)).toContainText('Covina, CA 91723');
+  await expect(dialog(page)).toContainText('Dernière mise à jour : 10 décembre 2026');
   await row(page, /Méthode/).click();
   await expect(row(page, 'Retour : Mentions')).toBeVisible();
   await row(page, 'Retour : Mentions').click();
@@ -83,7 +87,7 @@ test('Réglages, Mentions, Sources : la pile et ses retours', async ({ page }) =
 
 test('thème, langue, demi-vie et coucher : appliqués puis gardés au rechargement', async ({ page }) => {
   await scenario(page);
-  await expect(bedRow(page)).toHaveText('≈ 30 mg');
+  await expect(bedRow(page)).toHaveText('≈ 32 mg');
   await openSettings(page);
   await dialog(page).getByRole('radio', { name: 'Lente' }).check();
   await expect(dialog(page)).toContainText('en 7 h environ');
@@ -92,7 +96,7 @@ test('thème, langue, demi-vie et coucher : appliqués puis gardés au rechargem
   await dialog(page).getByRole('radio', { name: 'English' }).check();
   await expect(title(page)).toHaveText('Settings');
   await close(page);
-  await expect(bedRow(page)).not.toHaveText('≈ 30 mg');
+  await expect(bedRow(page)).not.toHaveText('≈ 32 mg');
   const slow = await bedRow(page).textContent();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

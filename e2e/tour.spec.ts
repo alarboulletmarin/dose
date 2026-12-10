@@ -170,7 +170,7 @@ test('redimensionnement et mouvement réduit : zones remesurées et projecteur f
   await expect(page.locator('.recent__row')).toHaveCount(1);
   await checkViewport(page);
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await expect(page.locator('.recent__row')).toHaveCount(1);
   await checkViewport(page);
 });

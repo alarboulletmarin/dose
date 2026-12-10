@@ -1,4 +1,4 @@
-// Trame du graphique (DESIGN.md §4), portée de reference/prototype/App.dc.html. Pur.
+// Trame du graphique (DESIGN.md §4), portée du prototype v4 (claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn). Pur.
 // Coordonnées en cellules, y vers le bas ; la ligne 0 des données est en bas.
 import { nz } from './noise.ts';
 
@@ -82,7 +82,6 @@ export function topLinePath(
   return d;
 }
 
-/** Graduations tous les 100 mg, une colonne sur deux. `y` est la ligne SVG. */
 /** Graduations tous les 100 mg (DESIGN §4.3) ; au-delà, 200, 500 ou 1000 mg pour garder au moins 8 lignes entre deux. */
 export function gridLines(rows: number, max: number): { mg: number; y: number }[] {
   const step = [100, 200, 500, 1000].find((s) => (s / max) * rows >= 8) ?? 1000;

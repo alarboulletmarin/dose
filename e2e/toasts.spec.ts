@@ -25,7 +25,7 @@ test('dix touchers sur le même raccourci : un seul toast ×10, dont Annuler ret
 test('trois ajouts : pile de 3, rangs, dépliage, Annuler du 2e, glisser pour fermer', async ({ page }) => {
   await open(page);
   await shortcut(page, 'Espresso').click();
-  await shortcut(page, 'Double espresso').click();
+  await shortcut(page, 'Double \\+130 mg').click();
   await shortcut(page, 'Thé').click();
   await expect(live(page)).toHaveCount(3);
   await expect(rows(page)).toHaveCount(3);
@@ -141,7 +141,7 @@ test('Annuler pressé puis relâché hors de la pile : les toasts expirent quand
 test('au clavier, le focus déplie la pile et chaque Annuler reste atteignable', async ({ page }) => {
   await open(page);
   await shortcut(page, 'Espresso').click();
-  await shortcut(page, 'Double espresso').click();
+  await shortcut(page, 'Double \\+130 mg').click();
   await expect(live(page)).toHaveCount(2);
   for (let i = 0; i < 40 && !(await page.evaluate(() => !!document.activeElement?.closest('.toaster'))); i++) await page.keyboard.press('Tab');
   await expect(page.locator('.toaster--open')).toHaveCount(1);

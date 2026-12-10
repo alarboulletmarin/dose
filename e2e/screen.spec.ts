@@ -8,22 +8,22 @@ async function scenario(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(10, 30));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(14, 20));
   await page.clock.runFor(31_000);
 }
 
-test('scénario de la maquette : 99 mg à 14h20, ≈ 30 mg au coucher', async ({ page }) => {
+test('scénario de la maquette : 107 mg à 14h20, ≈ 32 mg au coucher', async ({ page }) => {
   await scenario(page);
   await page.clock.runFor(1000); // fin de l'animation du chiffre
-  await expect(page.locator('.chart-card__mg')).toHaveText('99');
+  await expect(page.locator('.chart-card__mg')).toHaveText('107');
   await expect(page.getByText('Estimation à 14h20, maintenant')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toContainText('≈ 30 mg');
+  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toContainText('≈ 32 mg');
   await expect(page.getByText('sous le repère de 100 mg')).toBeVisible();
   await expect(page.locator('.recent__row')).toHaveCount(2);
   await expect(page.locator('.recent__row').first()).toContainText('10h30');
   await expect(page.locator('.recent__count')).toHaveText('2');
-  await expect(page.getByRole('img', { name: /Caféine estimée 99 mg à 14h20/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Caféine estimée 107 mg à 14h20/ })).toBeVisible();
 });
 
 test('ajout rapide : toast, puis Annuler retire la prise', async ({ page }) => {
@@ -144,7 +144,7 @@ for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous
         const r = t.getBoundingClientRect();
         const acts = document.querySelector('.header__actions')!.getBoundingClientRect();
         const rounds = [...document.querySelectorAll('.header .round-button')].map((b) => b.getBoundingClientRect());
-        return { text: t.textContent, cutX: t.scrollWidth > t.clientWidth, cutY: t.scrollHeight - t.clientHeight > 1, right: r.right, actsLeft: acts.left, n: rounds.length, doc: document.documentElement.scrollHeight, vh: innerHeight, hdr: document.querySelector('.header')!.getBoundingClientRect().height, th: r.height, dateShown: getComputedStyle(document.querySelector('.header__date')!).display !== 'none', dateCut: document.querySelector('.header__date')!.getBoundingClientRect().right > document.querySelector('.header__titles')!.getBoundingClientRect().right, tw: r.width, sw: t.scrollWidth };
+        return { text: t.textContent, cutX: t.scrollWidth > t.clientWidth, cutY: t.scrollHeight - t.clientHeight > 1, right: r.right, actsLeft: acts.left, n: rounds.length, doc: document.documentElement.scrollHeight, vh: innerHeight, hdr: document.querySelector('.header')!.getBoundingClientRect().height, th: r.height, dateShown: !!document.querySelector('.header__date'), tw: r.width, sw: t.scrollWidth };
       });
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/title-${locale}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: 120 } });
       expect(m.text).toMatch(/30/);
@@ -153,8 +153,8 @@ for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous
         expect(m.cutY).toBe(false);
         expect(m.th).toBeLessThanOrEqual(44.5); // deux lignes au plus, dans la hauteur des ronds
       } else {
-        expect(m.dateShown).toBe(true); // le titre peut être tronqué : la date courte porte le jour
-        expect(m.dateCut).toBe(false);
+        expect(m.cutX).toBe(false); // jour et mois abrégés : le titre tient en entier
+        expect(m.dateShown).toBe(false); // et la date n'est pas répétée au-dessus
       }
       expect(m.right).toBeLessThanOrEqual(m.actsLeft + 0.5);
       expect(m.doc).toBeLessThanOrEqual(m.vh);

@@ -13,7 +13,7 @@ async function open(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(10, 30));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(14, 20));
   await page.clock.runFor(31_000);
 }
@@ -123,11 +123,11 @@ test('double toucher, quantité bornée, heure, suppression puis Annuler à l’
   await expect(dialog(page).getByRole('spinbutton')).toHaveCount(0);
   const before = await page.locator('.dither-chart__past').getAttribute('d');
   await more.tap();
-  await expect(amount).toHaveText('70 mg');
+  await expect(amount).toHaveText('75 mg');
   await page.clock.runFor(1000);
   expect(await page.locator('.dither-chart__past').getAttribute('d')).not.toBe(before);
   await less.tap();
-  await expect(amount).toHaveText('60 mg');
+  await expect(amount).toHaveText('65 mg');
   for (let i = 0; i < 6; i++) await less.tap();
   await expect(amount).toHaveText('5 mg');
   await expect(less).toBeDisabled();

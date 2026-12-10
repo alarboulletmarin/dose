@@ -5,6 +5,7 @@ import { useDose } from '@/state/store';
 import { LIMITS } from './LearnSheet';
 import { Group, Heading, Note } from './ui/Group';
 import './SourcesSheet.css';
+import { ExternalArrow } from '@/ui/icons';
 
 const STUDIES = [
   ['sources.f.iom', 'iom-2001'],
@@ -45,7 +46,7 @@ export function SourcesSheet() {
               <strong>{t(finding)}</strong>
               <span>{ref.label}</span>
               <a href={ref.url} target="_blank" rel="noopener noreferrer" aria-label={t('sources.readAria', { ref: ref.label })}>
-                {t('sources.read')}
+                {t('sources.read')} <ExternalArrow size={10} />
               </a>
             </li>
           );

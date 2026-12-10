@@ -1,5 +1,5 @@
 import { currentLang, useTranslation } from '@/i18n';
-import { formatTime } from '@/i18n/format';
+import { formatNumber, formatTime } from '@/i18n/format';
 import { exploreBounds, STEP_MS } from '@/chart/pick';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
@@ -32,7 +32,7 @@ export function EditSheet() {
         <span>{t('edit.amount')}</span>
         <div className="edit__stepper edit__amount">
           <button type="button" aria-label={t('edit.less')} disabled={intake.mg <= 5} onClick={() => dose.updateIntake(intake.id, { mg: Math.max(5, Math.min(500, intake.mg - 10)) })}>−</button>
-          <span aria-live="polite">{intake.mg} {t('read.unit')}</span>
+          <span aria-live="polite">{t('drink.quantity', { mg: formatNumber(intake.mg, currentLang()) })}</span>
           <button type="button" aria-label={t('edit.more')} disabled={intake.mg >= 500} onClick={() => dose.updateIntake(intake.id, { mg: Math.max(5, Math.min(500, intake.mg + 10)) })}>+</button>
         </div>
       </div>

@@ -137,6 +137,8 @@ describe('géométrie', () => {
   it('graduations tous les 100 mg, sans le plafond', () => {
     expect(gridLines(46, 200)).toEqual([{ mg: 100, y: 22 }]);
     expect(gridLines(46, 400).map((l) => l.mg)).toEqual([100, 200, 300]);
+    // même 1000 mg ne laisse pas 8 lignes : on garde 1000 mg
+    expect(gridLines(10, 5000).map((l) => l.mg)).toEqual([1000, 2000, 3000, 4000]);
   });
   it.each([[320, 96], [639, 96], [640, 160], [1023, 160], [1024, 200], [1440, 200]])(
     'largeur %d → %d colonnes', (w, cols) => expect(chartGrid(w).cols).toBe(cols),

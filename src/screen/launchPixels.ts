@@ -1,4 +1,4 @@
-// Pixels du lancement (DESIGN §8.1), portés de reference/prototype/Launch.dc.html. Pur, déterministe.
+// Pixels du lancement (DESIGN §8.1), portée du prototype v4 (claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn). Pur, déterministe.
 
 export const GRAIN_END = 1040;
 export const WORD_AT = 900;

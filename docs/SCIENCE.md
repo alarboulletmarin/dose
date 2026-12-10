@@ -172,26 +172,27 @@ Formulation dans l'app : « Ta demi-vie réelle peut être deux fois plus courte
 
 ## 7. Catalogue des boissons
 
-Valeurs **de départ**. En v1, l'utilisateur ne les modifie pas, et les boissons personnalisées arrivent en v1.1. Colonne « Statut » : **sourcé** (repris d'une source), **arrondi** (source arrondie), **à vérifier** (estimation de départ non sourcée, à confirmer avant la v1).
+Valeurs **médianes d'une portion type européenne**, retenues parmi des mesures publiées (sources institutionnelles ou articles à comité de lecture, §9). En v1, l'utilisateur ne les modifie pas, et les boissons personnalisées arrivent en v1.1. Colonne « Statut » : **sourcé** (valeur reprise telle quelle d'une source), **arrondi** (médiane ou calcul sur plusieurs sources, arrondi). Aucune boisson n'est « à vérifier ». La première source de chaque ligne est la principale.
 
-| id | Nom FR / EN | Volume | mg | Statut | Source |
+| id | Nom FR / EN | Volume | mg | Statut | Sources |
 |---|---|---|---|---|---|
-| `espresso` | Espresso / Espresso | 30 ml | 60 | arrondi | USDA : ≈ 63 mg pour 1 oz (30 ml) |
-| `double` | Double espresso / Double espresso | 60 ml | 120 | arrondi | 2 × espresso. EFSA : 80 mg pour 60 ml |
-| `ristretto` | Ristretto | 20 ml | 50 | à vérifier | — |
-| `lungo` | Lungo | 90 ml | 80 | à vérifier | — |
-| `americano` | Americano | 150 ml | 60 | à vérifier | 1 espresso allongé |
-| `filter` | Café filtre / Filter coffee | 200 ml | 90 | sourcé | EFSA |
-| `cappuccino` | Cappuccino | 150 ml | 60 | à vérifier | 1 espresso |
-| `latte` | Latte | 250 ml | 60 | à vérifier | 1 espresso |
-| `decaf` | Décaféiné / Decaf | 200 ml | 2 | arrondi | USDA : ≈ 2 mg par tasse |
-| `black-tea` | Thé noir / Black tea | 220 ml | 50 | sourcé | EFSA |
-| `green-tea` | Thé vert / Green tea | 220 ml | 22 | sourcé | Table EFSA reprise par l'AGES |
-| `matcha` | Matcha | 200 ml | 60 | à vérifier | Très variable selon la dose de poudre |
-| `mate` | Maté | 200 ml | 70 | à vérifier | — |
-| `energy` | Energy drink (canette) | 250 ml | 80 | sourcé | EFSA |
-| `energy-large` | Energy drink (grande canette) | 500 ml | 160 | arrondi | 32 mg / 100 ml, comme ci-dessus |
-| `cola` | Cola (canette) | 355 ml | 40 | sourcé | EFSA |
+| `espresso` | Espresso / Espresso | 30 ml | 65 | arrondi | `usda-fdc` (212 mg/100 g, soit 64 mg), `desbrow-2019` (66 ± 7), `gloess-2013` (42–63). Plage : `crozier-2012`, `ludwig-2014`, `desbrow-2007` |
+| `double` | Double espresso / Double espresso | 60 ml | 130 | arrondi | 2 × espresso. `usda-fdc` (127), `desbrow-2019` (132). EFSA (`efsa-topic`) : 80 mg pour 60 ml |
+| `ristretto` | Ristretto | 25 ml | 50 | arrondi | `desbrow-2019` (51 ± 7), `usda-fdc` (53 pour 25 ml) |
+| `lungo` | Lungo | 110 ml | 65 | arrondi | `desbrow-2019` (66 ± 10), `gloess-2013` (66–68 pour 120 ml) |
+| `filter` | Café filtre / Filter coffee | 200 ml | 90 | sourcé | `efsa-topic` (90). `usda-fdc` (80), `mext-2023` (120) |
+| `cappuccino` | Cappuccino | 150 ml | 65 | arrondi | 1 dose d'espresso (`crozier-2012`, `usda-fdc`, `desbrow-2019`) |
+| `latte` | Latte | 250 ml | 65 | arrondi | 1 dose d'espresso (`crozier-2012`, `usda-fdc`). Deux doses : 130 mg |
+| `decaf` | Décaféiné / Decaf | 200 ml | 2 | arrondi | `usda-fdc` (1 mg/100 g), `mccusker-2006-decaf` (0–6 mg pour 200 ml) |
+| `black-tea` | Thé noir / Black tea | 220 ml | 50 | sourcé | `efsa-topic` (50). `usda-fdc` (44), `chin-2008` (14–61 par tasse) |
+| `green-tea` | Thé vert / Green tea | 220 ml | 30 | arrondi | `usda-fdc` (26), `mext-2023` (44 pour du sencha), `chin-2008` |
+| `matcha` | Matcha | 200 ml (2 g de poudre) | 60 | arrondi | `mext-2023` (32 mg/g, soit 56–64 mg pour 1,75–2 g), `kochman-2020` (18,9–44,4 mg/g), `jakubczyk-2024` (dose de poudre) |
+| `mate` | Maté (infusion) / Maté (infusion) | 200 ml | 35 | arrondi | `fragale-2026` (17,3–18,4 mg/100 ml) |
+| `energy` | Energy drink (canette) | 250 ml | 80 | sourcé | `efsa-topic` (80), `keaver-2017` (30,7 mg/100 ml en moyenne), `dtu-2026` |
+| `energy-large` | Energy drink (grande canette) | 500 ml | 160 | arrondi | 32 mg / 100 ml, comme ci-dessus (`keaver-2017`, `dtu-2026`) |
+| `cola` | Cola (canette) | 330 ml | 35 | arrondi | `usda-fdc` (9 mg/100 g, soit 30), `chou-bell-2007` (9,5–11 mg/100 ml), `mccusker-2006-soda`. EFSA : 40 mg pour 355 ml |
+
+**Méthode.** Chaque valeur est la médiane des mesures publiées pour une portion type européenne (volume usuel d'une tasse, d'une capsule ou d'une canette), arrondie à 5 mg près (2 mg pour le déca). Sources institutionnelles (EFSA, USDA, MEXT, DTU) ou articles à comité de lecture ; aucune valeur ne vient d'un site commercial ou d'un magazine.
 
 **Pas de noms de marques** dans le catalogue livré : « Energy drink », pas Red Bull ou Monster. Les teneurs changent d'une marque à l'autre. À partir de la v1.1, l'utilisateur pourra créer sa propre boisson.
 
@@ -202,11 +203,11 @@ Valeurs **de départ**. En v1, l'utilisateur ne les modifie pas, et les boissons
 
 Bornes de saisie : 0–500 mg par portion et 1–2000 ml.
 
-**Variabilité à rappeler dans l'app** : la teneur d'un espresso varie avec le grain, la mouture, l'extraction et le café. Les mesures publiées vont d'environ 45 mg à plus de 100 mg pour une seule dose. EFSA (80 mg pour 60 ml) et USDA (63 mg pour 30 ml) ne s'accordent d'ailleurs pas sur l'espresso.
+**Variabilité à rappeler dans l'app** : la teneur d'un espresso varie avec le grain, la mouture, l'extraction et le café. Les mesures publiées vont d'environ 45 mg à plus de 100 mg pour une seule dose (48–317 mg en café-bar, Ludwig 2014 ; 65 mg décrit un espresso de capsule ou de machine domestique). EFSA (80 mg pour 60 ml) et USDA (63 mg pour 30 ml) ne s'accordent d'ailleurs pas sur l'espresso.
 
 **Correspondance avec le prototype v3**, qui utilise des ids courts : `espresso`→`esp`, `double`→`dbl`, `ristretto`→`ris`, `lungo`→`lun`, `filter`→`fil`, `cappuccino`→`cap`, `latte`→`lat`, `decaf`→`dec`, `black-tea`→`noi`, `green-tea`→`ver`, `matcha`→`mat`, `mate`→`mte`, `energy`→`ene`, `energy-large`→`enl`, `cola`→`col`. `americano` n'a pas de pictogramme : on le retire de la v1, ou on lui dessine un pictogramme.
 
-`src/data/beverages.ts` contient pour chaque boisson : `id`, `category`, `volumeMl`, `mg`, `status`, `sourceId` (facultatif pour les valeurs « à vérifier »). Les noms affichés viennent de l'i18n (`drink.*`), qui fait foi pour les mots.
+`src/data/beverages.ts` contient pour chaque boisson : `id`, `category`, `volumeMl`, `mg`, `status`, `sources` (liste d'ids de `references.ts`, au moins un, le principal en premier). Les noms affichés viennent de l'i18n (`drink.*`), qui fait foi pour les mots.
 `src/data/references.ts` contient : `id`, `label`, `url`, `year` (facultatif pour une page web sans date).
 
 ## 8. Limites du modèle (à afficher dans « Comprendre › Limites »)
@@ -224,8 +225,6 @@ Bornes de saisie : 0–500 mg par portion et 1–2000 ml.
 |---|---|---|
 | `efsa-2015` | EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine.* EFSA Journal 13(5):4102 | https://efsa.europa.eu/en/efsajournal/pub/4102 |
 | `efsa-topic` | EFSA, page thématique « Caffeine » | https://www.efsa.europa.eu/en/topics/topic/caffeine |
-| `eufic-2015` | EUFIC, *EFSA opinion on the safety of caffeine* (teneurs : espresso, filtre, thé, canettes) | https://www.eufic.org/en/whats-in-food/article/efsa-opinion-on-the-safety-of-caffeine |
-| `ages` | AGES, table des teneurs (thé vert, thé blanc…) d'après EFSA | https://www.ages.at/en/human/nutrition-food/residues-contaminants-from-a-to-z/caffeine |
 | `bfr-faq` | BfR, FAQ caféine (étiquetage > 150 mg/L) | https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/frequently-asked-questions-on-caffeine-and-foods-containing-caffeine-including-energy-drinks/ |
 | `iom-2001` | Institute of Medicine (2001), *Caffeine for the Sustainment of Mental Task Performance* : demi-vie ≈ 5 h (1,5–9,5 h), pic à 15–120 min | https://www.ncbi.nlm.nih.gov/books/NBK223808/ |
 | `grzegorzewski-2021` | Grzegorzewski et al. (2021). *Pharmacokinetics of Caffeine: A Systematic Analysis of Reported Data.* Front. Pharmacol. | https://pmc.ncbi.nlm.nih.gov/articles/PMC8914174 |
@@ -237,6 +236,20 @@ Bornes de saisie : 0–500 mg par portion et 1–2000 ml.
 | `pregnancy-1982` | Effet de la grossesse sur la pharmacocinétique de la caféine, Arch Toxicol Suppl (1982) | https://pubmed.ncbi.nlm.nih.gov/6954898/ |
 | `statpearls` | StatPearls, *Caffeine* (tabac : −50 % ; grossesse : jusqu'à 15 h) | https://www.statpearls.com/point-of-care/18756 |
 | `drake-2013` | Drake et al. (2013). *Caffeine Effects on Sleep Taken 0, 3, or 6 Hours before Going to Bed.* J Clin Sleep Med 9(11) | https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807 |
-| `usda-espresso` | USDA FoodData Central, espresso ≈ 63 mg pour 1 oz (repris par Consumer Reports) | https://www.consumerreports.org/coffee/is-there-more-caffeine-in-espresso-than-in-coffee/ |
+| `usda-fdc` | USDA FoodData Central, SR Legacy : espresso 212 mg/100 g (171891), café filtre 40 (171890), déca 1 (171889), thé noir 20 (173227), thé vert 12 (171917), cola 9 (174852) | https://fdc.nal.usda.gov/fdc-app.html#/food-details/171891/nutrients |
+| `mext-2023` | MEXT, Standard Tables of Food Composition in Japan, 8e éd. (révision 2023) : matcha 3,2 g/100 g ; sencha 0,02 g/100 g ; thé noir 0,03 g/100 g | https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=16_16035_7 |
+| `desbrow-2019` | Desbrow B, Hall S, Irwin C (2019). Caffeine content of Nespresso® pod coffee. Nutrition and Health 25(1):3–7 | https://doi.org/10.1177/0260106018810941 |
+| `gloess-2013` | Gloess AN et al. (2013). Comparison of nine common coffee extraction methods: instrumental and sensory analysis. Eur Food Res Technol 236(4):607–627 | https://doi.org/10.1007/s00217-013-1917-x |
+| `crozier-2012` | Crozier TWM, Stalmach A, Lean MEJ, Crozier A (2012). Espresso coffees, caffeine and chlorogenic acid intake: potential health implications. Food Funct 3(1):30–33 | https://doi.org/10.1039/c1fo10240k |
+| `ludwig-2014` | Ludwig IA et al. (2014). Variations in caffeine and chlorogenic acid contents of coffees: what are we drinking? Food Funct 5(8):1718–1726 | https://doi.org/10.1039/c4fo00290c |
+| `desbrow-2007` | Desbrow B, Hughes R, Leveritt M, Scheelings P (2007). An examination of consumer exposure to caffeine from retail coffee outlets. Food Chem Toxicol 45(9):1588–1592 | https://doi.org/10.1016/j.fct.2007.02.020 |
+| `mccusker-2006-decaf` | McCusker RR et al. (2006). Caffeine content of decaffeinated coffee. J Anal Toxicol 30(8):611–613 | https://doi.org/10.1093/jat/30.8.611 |
+| `chin-2008` | Chin JM et al. (2008). Caffeine content of brewed teas. J Anal Toxicol 32(8):702–704 | https://doi.org/10.1093/jat/32.8.702 |
+| `kochman-2020` | Kochman J et al. (2020). Health Benefits and Chemical Composition of Matcha Green Tea: A Review. Molecules 26(1):85 | https://doi.org/10.3390/molecules26010085 |
+| `jakubczyk-2024` | Jakubczyk K et al. (2024). Exploring the Influence of Origin, Harvest Time, and Cultivation Method on Antioxidant Capacity and Bioactive Compounds of Matcha Teas. Foods 13(8):1270 | https://doi.org/10.3390/foods13081270 |
+| `fragale-2026` | Fragale DJ et al. (2026). Comparison of Caffeine Content in Coffee and Yerba Mate Prepared According to Traditional Consumption Methods in Argentina. Beverages 12(9):112 | https://doi.org/10.3390/beverages12090112 |
+| `keaver-2017` | Keaver L et al. (2017). Energy drinks available in Ireland: a description of caffeine and sugar content. Public Health Nutr 20(9):1534–1539 | https://doi.org/10.1017/S1368980017000362 |
+| `dtu-2026` | DTU Fødevareinstituttet (2026). Nutrient Content in Energy Drinks (Langwagen M, Poulsen A, Sall P, Jakobsen J) | https://www.food.dtu.dk/english/-/media/institutter/foedevareinstituttet/publikationer/pub-2026/nutrient_content_in_energy_drinks.pdf |
+| `chou-bell-2007` | Chou KH, Bell LN (2007). Caffeine content of prepackaged national-brand and private-label carbonated beverages. J Food Sci 72(6):C337–C342 | https://doi.org/10.1111/j.1750-3841.2007.00414.x |
+| `mccusker-2006-soda` | McCusker RR, Goldberger BA, Cone EJ (2006). Caffeine content of energy drinks, carbonated sodas, and other beverages. J Anal Toxicol 30(2):112–114 | https://doi.org/10.1093/jat/30.2.112 |
 
-À faire avant la v1 : passer chaque ligne « à vérifier » du §7 au statut « sourcé », ou la retirer du catalogue livré.

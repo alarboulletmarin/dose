@@ -11,7 +11,7 @@ async function open(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(3, 22));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(4, 8));
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(4, 14, 20));
@@ -36,8 +36,8 @@ test('le bouton Suivi de l’en-tête ouvre la semaine : 7 jours nommés, à ven
   await expect(d.getByRole('heading', { name: 'Cette semaine' })).toBeVisible();
   await expect(d.getByText('Touche un jour pour voir son détail.')).toBeVisible();
   await expect(d.getByText('400 mg, repère EFSA')).toBeVisible();
-  await expect(d.getByRole('button', { name: /^Lun\. 30 nov\., 0 mg, 0 mg au coucher$/ })).toBeVisible();
-  await expect(d.getByRole('button', { name: /^Mar\. 1 déc\., \d+ mg, \d+ mg au coucher$/ })).toBeEnabled();
+  await expect(d.getByRole('button', { name: /^Lun\. 30 nov\., 0 mg, 0 mg estimés au coucher$/ })).toBeVisible();
+  await expect(d.getByRole('button', { name: /^Mar\. 1 déc\., \d+ mg, \d+ mg estimés au coucher$/ })).toBeEnabled();
   await expect(d.getByRole('button', { name: 'Sam. 5 déc., à venir' })).toBeDisabled();
   await expect(d.getByRole('button', { name: 'Dim. 6 déc., à venir' })).toBeDisabled();
   // résumé pour lecteurs d'écran
@@ -64,7 +64,7 @@ test('toucher un jour : détail, puis « Voir ce jour » affiche ce jour', async
   await tue.click();
   await d.getByRole('button', { name: 'Voir ce jour' }).click();
   await expect(dialog(page)).toHaveCount(0);
-  await expect(page.locator('.header__title')).toHaveText(/mardi 1 décembre/i);
+  await expect(page.locator('.header__title')).toHaveText(/^mar\. 1 déc\.$/i);
 });
 
 test('semaine et mois : chevrons plafonnés à la période en cours', async ({ page }) => {

@@ -14,6 +14,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Nouveau
 
+- La courbe de caféine estimée dans ton corps, de 6h à 2h.
+- Trois raccourcis pour ajouter une boisson en un toucher.
+- Ce qu'il te restera au coucher, et pourquoi.
+- Les mentions légales et les crédits sont complets.
 - Quand tu ajoutes une boisson, les pixels de son icône s'envolent jusqu'à la courbe, puis le grain frissonne et se fige.
 - Un nouvel écran de lancement : le grain de café se défait en pixels qui rejoignent ta courbe.
 - Dans Comprendre, un schéma animé montre la caféine passer dans le sang puis s'éliminer, selon ta demi-vie.
@@ -27,6 +31,12 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Amélioré
 
+- Les teneurs en caféine des boissons s'appuient désormais sur des sources scientifiques et institutionnelles.
+- Les flèches, les coches et les tendances sont dessinées comme les autres icônes de dose.
+- Pour un jour passé, la date ne s'affiche plus qu'une fois, en entier.
+- Quand tu explores la courbe, le résumé lu suit l'heure choisie ; les raccourcis et les valeurs estimées sont mieux annoncés.
+- Tu retrouves les décimales de tes prises importées, avec la virgule en français.
+- Dans Comprendre et Sources, tu retrouves un rappel de la variabilité réelle du café.
 - Tu peux glisser une boisson ou déplacer une prise dans le futur, pour prévoir ta journée.
 - Sur ordinateur, les repères des prises sous le graphique sont plus grands.
 - Les confirmations s'empilent : touche-les pour les déplier, glisse-les vers le bas pour les fermer, et plusieurs ajouts d'une même boisson se regroupent en un seul message.
@@ -42,6 +52,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Corrigé
 
+- Quand une nouvelle version tarde à se présenter, son numéro s'affiche dès qu'elle répond.
 - Le délai d'une confirmation s'arrête tant qu'une feuille la cache.
 - Le pictogramme de la boisson s'affiche bien en haut de Modifier.
 - Si l'enregistrement échoue, tu es prévenu que tes données ne seront pas conservées.
@@ -49,16 +60,5 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 ### Interne
 
 - Durées et courbes d'animation alignées sur le design, sans animation en boucle.
-- Tokens de couleur v4, test des contrastes, police Instrument Sans retirée, grain stochastique (`noise.ts`).
-
-## [1.0.0] - AAAA-MM-JJ
-
-### Première version
-
-- La courbe de caféine estimée, de 6h à 2h.
-- Trois raccourcis pour ajouter une boisson en un toucher.
-- Ce qu'il restera au coucher, et pourquoi.
-
-### Interne
-
-- Socle Vite, React, TypeScript et PWA.
+- Tokens de couleur, test des contrastes, police Instrument Sans retirée, grain stochastique (`noise.ts`).
+- Socle Vite, React, TypeScript et PWA ; recettes e2e des cibles de 44 px, du zéro scroll et des textes ; `robots.txt`.

@@ -10,7 +10,7 @@ import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { useDose } from '@/state/store';
 import { setDraft, useAddDraft } from '@/state/addDraft';
 import { useAddDrink } from '@/state/useAddDrink';
-import { Plus } from '@/ui/icons';
+import { Plus, ArrowRight } from '@/ui/icons';
 import { DrinkPicker } from './ui/DrinkPicker';
 import { efsaNoticeKeys } from './ui/logic';
 import './AddSheet.css';
@@ -95,7 +95,7 @@ export function AddForm() {
             {formatApproxMg(sim ? sim.without : amountAt(intakes, bedAt, params), t)}
             {sim && (
               <>
-                <span aria-hidden="true"> → </span>
+                <span className="add__arrow" aria-hidden="true"><ArrowRight size={12} /></span>
                 <strong>{formatApproxMg(sim.with, t)}</strong>
               </>
             )}

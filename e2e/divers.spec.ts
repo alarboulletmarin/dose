@@ -1,3 +1,4 @@
+import releases from '../src/data/changelog.json' with { type: 'json' };
 import { expect, test, type Page } from './test';
 
 const SHOTS = process.env.SHOTS_DIR;
@@ -51,7 +52,10 @@ test('mentions neutres EFSA : 200 mg par prise puis 400 mg par jour, sans alerte
   const intake = dialog(page).getByText(/200 mg par prise/);
   const day = dialog(page).getByText(/400 mg par jour/);
   await expect(intake).toHaveCount(0);
-  for (let i = 0; i < 14; i++) await dialog(page).getByRole('button', { name: '10 mg de plus' }).click();
+  // l'espresso (65 mg) ne tombe pas sur 200 par pas de 10 : on part du thé noir (50 mg)
+  await dialog(page).getByRole('button', { name: 'Thé', exact: true }).click();
+  await dialog(page).getByRole('button', { name: /^Thé noir/ }).click();
+  for (let i = 0; i < 15; i++) await dialog(page).getByRole('button', { name: '10 mg de plus' }).click();
   await expect(dialog(page).locator('.edit__amount > span')).toHaveText('200 mg');
   await expect(intake).toHaveCount(0); // 200 pile : pas au-delà
   await dialog(page).getByRole('button', { name: '10 mg de plus' }).click();
@@ -71,7 +75,7 @@ test('mentions neutres EFSA : 200 mg par prise puis 400 mg par jour, sans alerte
 
 test('Ajouter : la mention EFSA suit le total du jour avec la boisson essayée', async ({ page }) => {
   await start(page);
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).click(); // 7 × 60 = 420
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).click(); // 7 × 65 = 455
   await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
   await expect(dialog(page).getByText(/400 mg par jour/)).toHaveCount(0);
   await dialog(page).getByRole('button', { name: /^Espresso/ }).click();
@@ -111,6 +115,8 @@ test('sans échec d’écriture, pas de bandeau', async ({ page }) => {
 test.describe('anglais', () => {
   test.use({ locale: 'en-US' });
   test('What’s new affiche les notes anglaises', async ({ page }) => {
+    // aucune version publiée tant que release.sh n'a pas daté [Unreleased] : il rejoue ce test à la publication
+    test.skip(releases.length === 0, 'aucune version publiée');
     await page.goto('/');
     await page.getByRole('button', { name: 'Settings' }).click();
     await dialog(page).getByRole('button', { name: /^What’s new/ }).click();
@@ -137,10 +143,10 @@ test.describe('bureau', () => {
     for (let i = 0; i < 7; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).first().click(); // 420 mg le 3
     await page.clock.setSystemTime(at(9));
     await page.clock.runFor(31_000);
-    // l'écran reste sur le 3, jour de 420 mg ; maintenant est le 4
+    // l'écran reste sur le 3, jour de 455 mg ; maintenant est le 4
     await expect(page.locator('header')).toContainText('Hier');
     await page.locator('.add-panel').getByRole('button', { name: /^Espresso/ }).click();
-    // la prise irait aujourd'hui (60 mg) : pas de mention
+    // la prise irait aujourd'hui (65 mg) : pas de mention
     await expect(page.locator('.add-panel').getByText(/400 mg par jour/)).toHaveCount(0);
   });
 });

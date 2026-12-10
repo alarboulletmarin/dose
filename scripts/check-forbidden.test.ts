@@ -16,3 +16,8 @@ it('repère chaque règle et laisse passer le reste', () => {
   expect(v).toHaveLength(7);
   expect(v.some((l) => l.startsWith('x.css:8'))).toBe(false);
 });
+
+it('refuse les glyphes qui remplacent une icône', () => {
+  expect(findViolations('x.tsx', "<span>{on ? '✓' : ''}</span>\nconst up = '▲';\nlabel: 'Lire ↗'")).toHaveLength(3);
+  expect(findViolations('x.json', '"k": "Glisse ← → 15 min"')).toEqual([]);
+});

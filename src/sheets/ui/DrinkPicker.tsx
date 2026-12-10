@@ -4,6 +4,7 @@ import { Pictogram } from '@/brand/Pictogram';
 import { BEVERAGES, getBeverage, type Category } from '@/data/beverages';
 import type { useDrinkDrag } from '@/chart/useDrinkDrag';
 import '../AddSheet.css';
+import { Check } from '@/ui/icons';
 
 const CATEGORIES: readonly Category[] = ['coffee', 'tea', 'energy'];
 
@@ -50,7 +51,7 @@ export function DrinkPicker({ value, onPick, keepOnRepeat, drag }: Props) {
             >
               <Pictogram id={b.id} size={20} />
               <span className="add__name">
-                {on && <span aria-hidden="true">✓ </span>}
+                {on && <span className="add__check" aria-hidden="true"><Check size={12} /></span>}
                 {t(`drink.${b.id}Short`, { defaultValue: name })}
               </span>
               <span className="add__mg">{b.mg} {t('read.unit')}</span>

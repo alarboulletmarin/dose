@@ -14,10 +14,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('7 espressos : la mention du jour apparaît à la 7e, pas avant', async ({ page }) => {
-  for (let i = 0; i < 6; i++) await add(page, 'Espresso'); // 360 mg
+  for (let i = 0; i < 6; i++) await add(page, 'Espresso'); // 390 mg
   await expect(page.locator('.toast__text')).toContainText('×6');
   await expect(note(page)).toHaveCount(0);
-  await add(page, 'Espresso'); // 420 mg
+  await add(page, 'Espresso'); // 455 mg
   await expect(page.locator('.toast__text')).toContainText('×7');
   await expect(note(page)).toHaveCount(1);
   await expect(note(page)).toHaveText('Au-delà du repère EFSA de 400 mg par jour. C’est un repère, pas un objectif.');
@@ -31,11 +31,9 @@ test('7 espressos : la mention du jour apparaît à la 7e, pas avant', async ({ 
 });
 
 test('400 mg pile : rien ; un de plus : la mention', async ({ page }) => {
-  for (let i = 0; i < 5; i++) await add(page, 'Espresso'); // 300
-  await add(page, 'Thé noir'); // 350
-  await add(page, 'Thé noir'); // 400 pile
+  for (let i = 0; i < 8; i++) await add(page, 'Thé noir'); // 400 pile
   await expect(note(page)).toHaveCount(0);
-  await add(page, 'Espresso'); // 460
+  await add(page, 'Espresso'); // 465
   await expect(note(page)).toHaveCount(1);
 });
 

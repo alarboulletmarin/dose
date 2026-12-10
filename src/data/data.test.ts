@@ -24,11 +24,15 @@ describe('beverages', () => {
   });
 
   it('matches SCIENCE §7 amounts', () => {
-    expect(BEVERAGES.map((b) => b.mg)).toEqual([60, 120, 90, 60, 80, 50, 60, 2, 50, 22, 60, 70, 80, 160, 40]);
+    expect(BEVERAGES.map((b) => b.mg)).toEqual([65, 130, 90, 65, 65, 50, 65, 2, 50, 30, 60, 35, 80, 160, 35]);
   });
 
-  it('only points to existing sources', () => {
-    for (const b of BEVERAGES) if (b.sourceId) expect(getReference(b.sourceId)).toBeDefined();
+  it('has at least one existing source per drink, none left to verify', () => {
+    for (const b of BEVERAGES) {
+      expect(b.sources.length).toBeGreaterThanOrEqual(1);
+      for (const id of b.sources) expect(getReference(id), `${b.id} → ${id}`).toBeDefined();
+      expect(b.status).not.toBe('toVerify');
+    }
   });
 
   it('names unknown ids as a generic drink', () => {
@@ -40,9 +44,9 @@ describe('beverages', () => {
 });
 
 describe('references', () => {
-  it('lists the 16 sources of SCIENCE §9 with https links', () => {
-    expect(REFERENCES).toHaveLength(16);
-    expect(new Set(REFERENCES.map((r) => r.id)).size).toBe(16);
+  it('lists the sources of SCIENCE §9 with https links', () => {
+    expect(REFERENCES).toHaveLength(29);
+    expect(new Set(REFERENCES.map((r) => r.id)).size).toBe(29);
     for (const r of REFERENCES) expect(r.url).toMatch(/^https:\/\//);
   });
 });

@@ -17,9 +17,17 @@ test('schéma : cadence, visibilité, fermeture et mouvement réduit dynamique',
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  const hidden = await grains(page).getAttribute('d');
-  await page.clock.runFor(440);
-  expect(await grains(page).getAttribute('d')).toBe(hidden);
+  // une image déjà demandée peut encore passer : on attend que le schéma soit figé, puis on vérifie qu'il le reste
+  const settled = async () => {
+    let d = '';
+    await expect(async () => {
+      d = (await grains(page).getAttribute('d'))!;
+      await page.clock.runFor(440);
+      expect(await grains(page).getAttribute('d')).toBe(d);
+    }).toPass({ timeout: 3000 });
+    return d;
+  };
+  const hidden = await settled();
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -29,9 +37,7 @@ test('schéma : cadence, visibilité, fermeture et mouvement réduit dynamique',
   const moving = await grains(page).getAttribute('d');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => grains(page).getAttribute('d')).not.toBe(moving);
-  const still = await grains(page).getAttribute('d');
-  await page.clock.runFor(440);
-  expect(await grains(page).getAttribute('d')).toBe(still);
+  const still = await settled();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(async () => {
     await page.clock.runFor(220);
