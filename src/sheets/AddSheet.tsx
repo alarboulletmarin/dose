@@ -26,7 +26,7 @@ export function AddForm() {
   const add = useAddDrink();
   const { at, drinkId } = useAddDraft();
   const { handlers, swallowsClick } = useDrinkDrag();
-  // chaque ouverture repart sans boisson choisie
+  // chaque ouverture repart sans dose choisie
   useLayoutEffect(() => setDraft({ drinkId: null }), []);
 
   const { intakes, settings, day, now } = dose;
@@ -66,7 +66,7 @@ export function AddForm() {
 
   return (
     <>
-      <DrinkPicker value={drinkId} onPick={(id) => setDraft({ drinkId: id })} drag={{ handlers, swallowsClick }} />
+      <DrinkPicker value={drinkId} onPick={(id) => setDraft({ drinkId: id === drinkId ? null : id })} drag={{ handlers, swallowsClick }} />
       <div className="add__time">
         <span className="add__time-label">{t('add.time')}</span>
         <div className="add__stepper">

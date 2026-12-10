@@ -76,7 +76,7 @@ async function settle(page: Page) {
 }
 
 const open = {
-  add: async (page: Page) => page.getByRole('button', { name: 'Ajouter une autre boisson ou voir son effet' }).click(),
+  add: async (page: Page) => page.getByRole('button', { name: 'Ajouter une autre dose ou voir son effet' }).click(),
   edit: async (page: Page) => page.locator('.recent__row').first().click(),
   journal: async (page: Page) => page.getByRole('button', { name: /^Tout voir/ }).click(),
   stats: async (page: Page) => page.getByRole('button', { name: 'Suivi de la semaine et du mois' }).click(),

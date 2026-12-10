@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.1.1",
+    "date": "2026-12-10",
+    "sections": {
+      "changed": [
+        "The app now speaks of doses: “Add a dose”, “Choose your dose”.",
+        "On a computer, clicking the curve sets the time in the add panel; tap the checked drink again, “Cancel” or Escape to go back to just reading the curve."
+      ]
+    }
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-10",
     "sections": {

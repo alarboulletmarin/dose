@@ -70,7 +70,7 @@ test('toucher et glisser sur la courbe, futur compris', async ({ page }) => {
 test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', async ({ page }) => {
   await open(page);
   await explore(page, 17.5);
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(page.locator('.explore__bubble--accent')).toHaveText('17h30');
   await expect(page.locator('.explore__add-line')).toHaveCount(1);
@@ -80,7 +80,7 @@ test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', asyn
 
   await dialog.getByRole('button', { name: /Double/ }).click();
   await expect(ghost(page).first()).toBeAttached();
-  await expect(page.getByText('Pointillés : effet estimé de la boisson choisie')).toBeVisible();
+  await expect(page.getByText('Pointillés : effet estimé de la dose choisie')).toBeVisible();
   const delta = Math.round(amountAt([{ mg: 130, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
   await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg estimés au coucher`);
   await expect(dialog.locator('.add__bed strong')).toHaveText(`≈ ${delta} mg`);
@@ -104,10 +104,10 @@ test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', asyn
 
 test('Ajouter maintenant, puis prévoir : une heure à venir ne survit pas à la feuille', async ({ page }) => {
   await open(page, at(14, 20));
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('.add__relative')).toHaveText('maintenant');
-  await expect(dialog.getByRole('button', { name: 'Choisis une boisson' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(dialog.getByRole('button', { name: 'Choisis ta dose' })).toHaveAttribute('aria-disabled', 'true');
   await dialog.getByRole('button', { name: /Espresso/ }).first().click();
   await expect(dialog.locator('.add__cta')).toHaveText('Ajouter Espresso');
   await dialog.getByRole('button', { name: '15 minutes plus tard' }).click();
@@ -176,7 +176,7 @@ test('lâcher hors du graphique, Échap, et dans le futur', async ({ page }) => 
 
 test('glisser une boisson de la feuille Ajouter', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   const dialog = page.getByRole('dialog');
   await page.clock.runFor(1000);
   await page.waitForTimeout(500); // transition CSS de la feuille

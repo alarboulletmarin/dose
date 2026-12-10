@@ -94,7 +94,7 @@ test('mouvement réduit : ni vol ni frisson', async ({ page }) => {
 
 test('depuis la feuille Ajouter : aucun vol', async ({ page }) => {
   await spy(page);
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /Double/ }).click();
   await dialog.getByRole('button', { name: /^Ajouter Double/ }).click();

@@ -122,7 +122,7 @@ for (const [w, h] of [[320, 568], [390, 844]] as const) {
   test(`CTA Ajouter 52 px 17/600 et pas à pas 44 px --s1, ${w} × ${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await scenario(page);
-    await page.getByRole('button', { name: 'Ajouter une autre boisson ou voir son effet' }).click();
+    await page.getByRole('button', { name: 'Ajouter une autre dose ou voir son effet' }).click();
     await page.waitForTimeout(450);
     await page.locator('.add__drink').first().click(); // un CTA actif est en --accent
     const cta = page.locator('.add__cta');

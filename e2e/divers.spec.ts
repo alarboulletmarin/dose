@@ -1,4 +1,5 @@
 import releases from '../src/data/changelog.json' with { type: 'json' };
+import releasesEn from '../src/data/changelog.en.json' with { type: 'json' };
 import { expect, test, type Page } from './test';
 
 const SHOTS = process.env.SHOTS_DIR;
@@ -76,7 +77,7 @@ test('mentions neutres EFSA : 200 mg par prise puis 400 mg par jour, sans alerte
 test('Ajouter : la mention EFSA suit le total du jour avec la boisson essayée', async ({ page }) => {
   await start(page);
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).click(); // 7 × 65 = 455
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   await expect(dialog(page).getByText(/400 mg par jour/)).toHaveCount(0);
   await dialog(page).getByRole('button', { name: /^Espresso/ }).click();
   await expect(dialog(page).getByText(/400 mg par jour/)).toBeVisible();
@@ -85,7 +86,7 @@ test('Ajouter : la mention EFSA suit le total du jour avec la boisson essayée',
 
 test('Comprendre : une boisson essayée puis abandonnée ne reste pas en aperçu', async ({ page }) => {
   await start(page);
-  await page.getByRole('button', { name: /^Ajouter une autre boisson/ }).click();
+  await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
   await dialog(page).getByRole('button', { name: /^Espresso/ }).click();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
@@ -123,7 +124,7 @@ test.describe('anglais', () => {
     const list = page.locator('.news__release ul').first();
     await expect(list).toHaveAttribute('lang', 'en');
     await expect(page.locator('.news__release li').first()).not.toContainText(/Les |La |Dans /);
-    await expect(page.locator('.news__release').first()).toContainText('The estimated caffeine curve');
+    await expect(page.locator('.news__release').first()).toContainText(Object.values(releasesEn[0]!.sections)[0]![0]!);
   });
 });
 

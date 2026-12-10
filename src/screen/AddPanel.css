@@ -7,6 +7,7 @@
   gap: 8px;
   padding: 20px;
 }
+.add-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .add-panel h2 { margin: 0; font-size: var(--fs-sheet-title); }
 .add-panel > * { flex: none; }
 .add-panel .dock { padding: 0; border: 0; }

@@ -131,7 +131,8 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
             <button type="button" className="round-button" aria-label={t('mark.edit', selectedParams)} onClick={() => dose.openSheet('edit', selected.id)}><span className="round-button__disc"><Pencil /></span></button>
             <button type="button" className="round-button" aria-label={t('mark.delete', selectedParams)} onClick={() => remove([selected.id])}><span className="round-button__disc"><Trash /></span></button>
           </div>
-        ) : picked === null ? (
+        ) : picked === null || desktop ? (
+          // desktop : le panneau d'ajout reprend l'heure explorée, pas de « Ajouter à » ici
           <button type="button" className="chart-card__trend" onClick={onLearn}>
             <span className="chart-card__trend-label">
               <span className="chart-card__glyph" aria-hidden="true"><trend.Glyph /></span>

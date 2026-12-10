@@ -12,6 +12,13 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+### Amélioré
+
+- On parle maintenant de dose : « Ajouter une dose », « Choisis ta dose ».
+- Sur ordinateur, cliquer sur la courbe règle l'heure du panneau d'ajout ; retouche la boisson cochée, « Annuler » ou Échap pour revenir à la simple lecture.
+
 ## [0.1.0] - 2026-12-10
 
 ### Nouveau

@@ -51,7 +51,7 @@ These pages are in French.
 
 ## Contributing
 
-Bug reports and small fixes are welcome. For a feature, open an issue first: tadose does one thing, and the list of what it will not do is in [SPEC.md §1](docs/SPEC.md). Pull requests target `develop`; `main` only receives releases.
+Bug reports, sourced drinks and translations are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (in French). For a feature, open an issue first: tadose does one thing, and the list of what it will not do is in [SPEC.md §1](docs/SPEC.md). Pull requests target `develop`; `main` only receives releases.
 
 ## Support
 
