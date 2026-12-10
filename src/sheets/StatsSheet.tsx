@@ -20,8 +20,8 @@ const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 const barPath = (mg: number, scale: number) =>
   ditherPath([0, ...Array<number>(8).fill(mg > 0 ? Math.max(mg, scale / ROWS) : 0), 0], { rows: ROWS, yMax: scale, density: 1 });
 // Un carré de calendrier : 8 × 8 pixels, densité mg / 400.
-const cellPath = (mg: number) => ditherPath(Array<number>(8).fill(8), { rows: 8, yMax: 8, density: Math.min(1, mg / REF_MG) });
-const squarePath = (density: number) => ditherPath(Array<number>(8).fill(8), { rows: 8, yMax: 8, density });
+const cellPath = (mg: number) => ditherPath(Array<number>(8).fill(8), { rows: 8, yMax: 8, density: Math.min(1, mg / REF_MG), flat: true });
+const squarePath = (density: number) => ditherPath(Array<number>(8).fill(8), { rows: 8, yMax: 8, density, flat: true });
 
 const Pixels = ({ d, className, viewBox }: { d: string; className: string; viewBox: string }) => (
   <svg className={className} viewBox={viewBox} aria-hidden="true" shapeRendering="crispEdges"><path d={d} fill="currentColor" /></svg>

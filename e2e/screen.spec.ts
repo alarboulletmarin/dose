@@ -148,7 +148,7 @@ for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous
       });
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/title-${locale}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: 120 } });
       expect(m.text).toMatch(/30/);
-      if (w < 360) {
+      if (w < 375) {
         expect(m.cutX).toBe(false); // le titre porte le jour, en entier
         expect(m.cutY).toBe(false);
         expect(m.th).toBeLessThanOrEqual(44.5); // deux lignes au plus, dans la hauteur des ronds
@@ -162,3 +162,34 @@ for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous
     });
   }
 }
+
+test('tête de lecture : colonne accent de pixels et étiquette « Maintenant », masquée sous une autre bulle', async ({ page }) => {
+  await scenario(page);
+  const tag = page.locator('.explore__now-tag');
+  await expect(tag).toHaveText('Maintenant');
+  // colonne : un pixel par ligne, une seule colonne, en --accent
+  const now = page.locator('.dither-chart__now');
+  const [cells, xs, fill] = await now.evaluate((el) => {
+    const d = el.getAttribute('d')!;
+    const x = [...d.matchAll(/M([\d.]+) /g)].map((m) => m[1]);
+    return [x.length, new Set(x).size, getComputedStyle(el).fill];
+  });
+  expect(cells).toBeGreaterThan(40);
+  expect(xs).toBe(1);
+  const accent = await page.evaluate(() => { const s = document.createElement('i'); s.style.color = 'var(--accent)'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; });
+  expect(fill).toBe(accent);
+  // une heure explorée prend le haut : l'étiquette part, la colonne reste
+  const box = (await page.locator('.dither-chart').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.4);
+  await expect(tag).toHaveCount(0);
+  await expect(now).toHaveCount(1);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/grain-explore.png` });
+});
+
+test('le grain ne bouge pas quand la courbe ne change pas', async ({ page }) => {
+  await scenario(page);
+  const d = () => page.locator('.dither-chart__past').getAttribute('d');
+  const a = await d();
+  await page.clock.runFor(2000);
+  expect(await d()).toBe(a);
+});

@@ -59,4 +59,4 @@ dose is free and will stay free. If it is useful to you, you can [buy me a coffe
 
 ## License
 
-[AGPL-3.0](LICENSE). The Instrument Sans font is under the [SIL Open Font License 1.1](licenses/instrument-sans-OFL.txt).
+[AGPL-3.0](LICENSE). The Mona Sans font (GitHub) is under the [SIL Open Font License 1.1](licenses/mona-sans-OFL.txt).

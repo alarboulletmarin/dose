@@ -24,8 +24,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
-        background_color: '#11110F',
-        theme_color: '#11110F',
+        background_color: '#0D0A08',
+        theme_color: '#0D0A08',
         // PNG seulement : iOS élit un SVG « sizes: any » sans le rastériser (leçon de zoned)
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

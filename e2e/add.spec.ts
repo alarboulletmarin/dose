@@ -251,20 +251,24 @@ for (const [width, height] of [[390, 844], [320, 568]] as const) {
   }
 }
 
-test.describe('anglais, 320 px, grandes valeurs', () => {
-  test.use({ locale: 'en-US', viewport: { width: 320, height: 568 } });
+for (const width of [320, 360, 375] as const) test.describe(`anglais, ${width} px, grandes valeurs`, () => {
+  test.use({ locale: 'en-US', viewport: { width, height: 568 } });
 
   test('rien ne déborde avec quatre chiffres', async ({ page }) => {
     await open(page, at(14, 20));
     const esp = page.locator('.dock__shortcut').nth(1);
     for (let i = 0; i < 12; i++) await esp.click();
     await page.clock.runFor(2 * 3_600_000);
+    // la pastille de tendance tient aussi à côté de quatre chiffres
+    const trend = (await page.locator('.chart-card__trend').boundingBox())!;
+    const box = (await page.locator('.chart-card').boundingBox())!;
+    expect(trend.x + trend.width).toBeLessThanOrEqual(box.x + box.width);
     await explore(page, 15.5);
     await page.clock.runFor(1000);
     const card = (await page.locator('.chart-card').boundingBox())!;
     const pill = (await page.locator('.chart-card__trend--add').boundingBox())!;
     expect(pill.x + pill.width).toBeLessThanOrEqual(card.x + card.width);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-scrub.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-scrub-${width}.png` });
     await page.locator('.chart-card__trend--add').click();
     const dialog = page.getByRole('dialog');
     await dialog.locator('.add__drink').nth(1).click();
@@ -273,6 +277,6 @@ test.describe('anglais, 320 px, grandes valeurs', () => {
     for (const sel of ['.add__bed', '.add__detail', '.add__cats']) {
       expect(await dialog.locator(sel).evaluate((el) => el.scrollWidth <= el.clientWidth), sel).toBe(true);
     }
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add-${width}.png` });
   });
 });

@@ -10,6 +10,7 @@ export const RULES: [string, RegExp][] = [
   ['ombre', /box-shadow|text-shadow|drop-shadow/i],
   ['flou', /blur\(|backdrop-filter/i],
   ['police monospace', /monospace|ui-monospace/i],
+  ['police retirée', /Instrument Sans/],
   ['capitales forcées', /text-transform\s*:\s*uppercase|textTransform\s*:\s*['"]uppercase/i],
 ];
 

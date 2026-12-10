@@ -11,6 +11,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 - In Edit, pick another drink: its name and dose replace the intake's.
 - Beyond 200 mg per intake or 400 mg per day, a neutral EFSA reference note shows when you add or edit a drink.
 - What's new shows in English when dose is in English.
+- A “Now” marker shows the current time on the chart.
 
 ### Changed
 
@@ -20,6 +21,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 - The Journal links to the overview instead of its 7 bars.
 - When your day is empty, a hint invites you to tap a drink to start.
 - On a small screen, the day shown is written in full at the top.
+- dose has a new typeface, Mona Sans, with a wide headline number and deeper espresso colors.
+- The logo and app icon now use a bolder amber on espresso.
+- The chart now has a more natural grain, with a few specks drifting off the curve.
+- A light cloud of grain rises toward the shortcuts at the bottom, and fades when a message passes over it.
 
 ### Fixed
 

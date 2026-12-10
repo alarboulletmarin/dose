@@ -20,8 +20,9 @@
 .chart-card__mg {
   white-space: nowrap;
   font-size: var(--fs-value);
-  font-weight: 500;
-  line-height: 1;
+  font-weight: 760;
+  font-variation-settings: 'wdth' 125;
+  line-height: 0.92;
   letter-spacing: var(--ls-value);
 }
 
@@ -112,9 +113,14 @@
   .chart-card__read { height: auto; min-height: 60px; padding-top: 4px; }
 }
 
+/* 360 à 383 px : quatre chiffres et la pastille de tendance tiennent */
+@media (max-width: 383px) {
+  .chart-card__mg[data-long] { font-size: 34px; }
+}
+
 /* 320 px : quatre chiffres et « Add at 3:30 PM » tiennent sur la ligne de lecture */
 @media (max-width: 359px) {
-  .chart-card__mg { font-size: 44px; }
+  .chart-card__mg { font-size: 34px; }
   .chart-card__unit { font-size: 16px; }
   .chart-card__trend { min-width: 0; padding: 0 10px; font-size: 13px; }
 }

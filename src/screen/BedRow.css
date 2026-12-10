@@ -29,6 +29,8 @@
 
 @media (max-width: 360px) {
   .bed-row { gap: 10px; padding: 0 10px 0 12px; }
-  .bed-row__title { font-size: 15px; }
+  .bed-row__title { font-size: 15px; line-height: 1.2; }
   .bed-row__value { font-size: 16px; }
+  /* Mona Sans est plus large : la zone passe sur deux lignes plutôt que d'être coupée */
+  .bed-row__zone { white-space: normal; overflow: visible; line-height: 1.1; }
 }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from '../i18n';
-import { ditherPath, gridLines, pixel, topLinePath } from './dither';
+import { ditherPath, gridLines, nowColumn, pixel, topLinePath } from './dither';
 import { useAnimatedValues } from './useAnimatedValues';
 import './DitherChart.css';
 
@@ -54,8 +54,8 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
         if (y >= 0) for (let i = 0; i < cols; i += 2) grid += pixel(i, y);
       }
       set(gridPath, grid);
-      set(pastPath, ditherPath(shown, { rows, yMax: max, density: 1, toCol: split }));
-      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.5, fromCol: split }));
+      set(pastPath, ditherPath(shown, { rows, yMax: max, density: 1, dust: true, toCol: split }));
+      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.5, dust: true, fromCol: split }));
       set(linePath, topLinePath(shown, rows, max, 0, split) + topLinePath(shown, rows, max, split, cols, 2));
       for (const el of root.current?.querySelectorAll<HTMLElement>('.dither-chart__scale') ?? []) {
         const y = gridY(Number(el.dataset.mg));
@@ -64,7 +64,7 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
       }
     }
     if (!withGhost) return;
-    set(ghostPath, ditherPath(ghost, { rows, yMax: max, density: 0.34, base: shown }));
+    set(ghostPath, ditherPath(ghost, { rows, yMax: max, density: 0.34, base: shown, flat: true }));
     // le trait de l'aperçu n'existe que là où il dépasse la courbe
     set(ghostLinePath, topLinePath(ghost.map((v, i) => (Math.floor((v / max) * rows) > Math.floor((shown[i]! / max) * rows) ? v : 0)), rows, max, 0, cols, 2));
   };
@@ -97,7 +97,7 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
         <path className="dither-chart__future" ref={futurePath} />
         <path className="dither-chart__line" ref={linePath} />
         <path className="dither-chart__bed" d={bed} />
-        {nowCol !== null && nowCol >= 0 && nowCol <= cols && <path className="dither-chart__now" d={`M${nowCol} 0h.4v${rows}h-.4z`} />}
+        {nowCol !== null && nowCol >= 0 && nowCol <= cols && <path className="dither-chart__now" d={nowColumn(nowCol, cols, rows)} />}
       </svg>
       {/* calque à part : l'aperçu et les repères bougent sans faire redessiner la trame */}
       <svg className="dither-chart__overlay" viewBox={viewBox} shapeRendering="crispEdges" aria-hidden={children ? undefined : true}>

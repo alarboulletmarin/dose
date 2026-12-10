@@ -3,8 +3,11 @@
 .logo--full { gap: 12px; }
 .logo__wordmark {
   font-family: var(--font);
-  font-weight: 600;
+  font-weight: 760;
+  font-variation-settings: 'wdth' 125;
   letter-spacing: var(--ls-wordmark);
   line-height: 1;
 }
+/* wordmark : 20 px partout où il est affiché (en-tête, À propos) */
+.logo__wordmark { font-size: var(--fs-wordmark); }
 .logo--full .logo__wordmark { font-size: var(--fs-wordmark); }

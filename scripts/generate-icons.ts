@@ -7,8 +7,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import sharp, { type Sharp } from 'sharp';
 import { BEAN_GRID, beanCells, type BeanVersion } from '../src/brand/bean.ts';
 
-const ESPRESSO = '#11110F';
-const AMBER = '#E8AC43';
+const ESPRESSO = '#0D0A08';
+const AMBER = '#F7A928';
 
 // Pixels alignés sur des pixels entiers : cellule de `cell` px, gap arrondi au px.
 function iconSvg(size: number, v: BeanVersion, cell: number, gap: number, bg: string | null): string {

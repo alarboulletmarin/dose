@@ -6,7 +6,7 @@ import { Axis } from '@/chart/Axis';
 import { yMax } from '@/chart/dither';
 import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
 import { Info, Plus, Pencil, Trash } from '@/ui/icons';
-import { Bubble, DragFollower, ExploreMarks, Scrubber } from '@/chart/Explore';
+import { Bubble, DragFollower, NowTag, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
 import { drinkName, getBeverage } from '@/data/beverages';
 import { amountAt } from '@/engine/model';
@@ -65,7 +65,11 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
   const mgNode = useRef<HTMLSpanElement>(null);
   const prefix = useRef('');
   const write = (v: number) => {
-    if (mgNode.current) mgNode.current.textContent = prefix.current + formatMg(v);
+    if (mgNode.current) {
+      mgNode.current.textContent = prefix.current + formatMg(v);
+      // quatre chiffres : la valeur cède de la place sur les écrans étroits (ChartCard.css)
+      mgNode.current.toggleAttribute('data-long', v >= 999.5);
+    }
   };
   const read = useAnimatedValues([picked === null ? model.readMg : amountAt(intakes, picked, params)], (v) => write(v[0] ?? 0), { ms: picked === null ? MORPH_MS : 0 });
   // le préfixe « ≈ » (prise sélectionnée) change sans animation
@@ -191,6 +195,9 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
               <Bubble ratio={ratio(picked)} accent={adding}>
                 {formatTime(picked, lang)}
               </Bubble>
+            )}
+            {model.nowCol !== null && picked === null && !selected && !drag && (
+              <NowTag nowCol={model.nowCol} cols={cols}>{t('chart.nowTag')}</NowTag>
             )}
             {drag && <div className="explore__zone" aria-hidden="true" />}
             {drag && drag.at !== null && sim && (

@@ -7,7 +7,7 @@
 .dither-chart__ghost { fill: var(--ghost); }
 .dither-chart__line { fill: var(--line); }
 .dither-chart__bed { fill: var(--muted); }
-.dither-chart__now { fill: var(--fg); }
+.dither-chart__now { fill: var(--accent); }
 .dither-chart__scale {
   position: absolute;
   left: 0;

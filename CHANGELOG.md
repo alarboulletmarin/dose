@@ -19,6 +19,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 - Dans Modifier, choisis une autre boisson : son nom et sa dose remplacent ceux de la prise.
 - Au-delà de 200 mg par prise ou de 400 mg par jour, un repère EFSA neutre s'affiche quand tu ajoutes ou modifies une boisson.
 - Les Nouveautés s'affichent en anglais quand dose est en anglais.
+- Un repère « Maintenant » marque l'heure actuelle sur le graphique.
 
 ### Amélioré
 
@@ -28,6 +29,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 - Le Journal renvoie vers le suivi au lieu de ses 7 barres.
 - Quand ta journée est vide, une indication t'invite à toucher une boisson pour commencer.
 - Sur un petit écran, le jour affiché s'écrit en entier en haut de l'écran.
+- dose adopte une nouvelle typographie, Mona Sans, avec un grand chiffre élargi et des couleurs d'espresso plus profondes.
+- Le logo et l'icône de l'app passent à un ambre plus franc sur fond espresso.
+- Le graphique prend un grain plus naturel, avec quelques grains qui s'échappent de la courbe.
+- Un fin nuage de grain monte vers les raccourcis du bas, et s'efface quand un message passe dessus.
 
 ### Corrigé
 
@@ -39,6 +44,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 ### Interne
 
 - Durées et courbes d'animation alignées sur le design, sans animation en boucle.
+- Tokens de couleur v4, test des contrastes, police Instrument Sans retirée, grain stochastique (`noise.ts`).
 
 ## [1.0.0] - AAAA-MM-JJ
 

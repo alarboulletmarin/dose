@@ -67,6 +67,12 @@ export function Bubble({ ratio, accent, children }: { ratio: number; accent?: bo
   );
 }
 
+/** Étiquette « Maintenant » en tête de la colonne de lecture (DESIGN §4.4). Aucune animation. */
+export function NowTag({ nowCol, cols, children }: { nowCol: number; cols: number; children: string }) {
+  const left = Math.max(9, Math.min(91, ((Math.min(cols - 1, Math.floor(nowCol)) + 0.5) / cols) * 100));
+  return <div className="explore__now-tag" aria-hidden="true" style={{ left: `${left}%` }}>{children}</div>;
+}
+
 type RangeProps = { bounds: Bounds; value: number; label: string; valueText: string; onPick: (t: number) => void; onDeselect?: () => void };
 
 /** Le vrai curseur (SPEC §14), transparent, posé sur la courbe. */

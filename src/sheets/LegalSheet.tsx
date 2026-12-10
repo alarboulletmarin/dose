@@ -70,7 +70,7 @@ export function LegalSheet() {
           [
             t('legal.font'),
             <>
-              Instrument Sans, <External href="https://openfontlicense.org">SIL OFL 1.1</External>
+              Mona Sans (GitHub), <External href="https://openfontlicense.org">SIL OFL 1.1</External>
             </>,
           ],
           [t('legal.art'), t('legal.artValue')],

@@ -19,15 +19,15 @@ Aucun seuil de couverture n'est configuré : le « testé à 100 % » de CLAUDE.
 
 ## Résumé par état
 
-État après V4-2 (après V4-1 : 691 fait, 101 partiel, 140 absent, 45 différent ; au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
+État après V4-3 (après V4-2 : 759 fait, 94 partiel, 81 absent, 43 différent ; après V4-1 : 691 fait, 101 partiel, 140 absent, 45 différent ; au départ : 605 fait, 114 partiel, 161 absent, 88 différent, 5 bug).
 
 | Tranche | Lignes | fait | partiel | absent | différent | bug |
 |---|---|---|---|---|---|---|
-| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 254 | 39 | 27 | 8 | 0 |
-| SPEC §5 à §8 | 147 | 131 | 6 | 9 | 1 | 0 |
-| SPEC §4, §9 à §14 | 248 | 220 | 25 | 1 | 2 | 0 |
-| DESIGN §0 à §8 | 254 | 154 | 24 | 44 | 32 | 0 |
-| **Total** | **977** | **759** | **94** | **81** | **43** | **0** |
+| SPEC §15 et CLAUDE.md, SCIENCE | 328 | 274 | 38 | 15 | 1 | 0 |
+| SPEC §5 à §8 | 147 | 134 | 5 | 7 | 1 | 0 |
+| SPEC §4, §9 à §14 | 248 | 221 | 25 | 1 | 1 | 0 |
+| DESIGN §0 à §8 | 254 | 202 | 23 | 26 | 3 | 0 |
+| **Total** | **977** | **831** | **91** | **49** | **6** | **0** |
 
 Une même exigence peut apparaître dans deux tranches (par exemple la pile de toasts, dans SPEC §9.1, §15 et DESIGN §5.4) : chaque source est auditée à part.
 
@@ -112,6 +112,24 @@ Reste en `différent` ou `bug` (45 lignes) : ce sont des lignes d'étapes suivan
 - 1 520–1 940 ms : fond espresso s'efface (DESIGN §8.1)
 - 2 120–2 410 ms : pixels volants effacés ; fin à 2 420 ms ; réactif dès 1 700 ms (DESIGN §8.1)
 
+### V4-3 — Identité v4 (2026-12-10)
+
+Fait :
+- **Peau** : Mona Sans variable auto-hébergée (latin et latin étendu, axes largeur et graisse vérifiés), préchargée ; 16 tokens × 2 thèmes, voiles en `13,10,8`, `theme-color` et manifest en espresso ; tailles de §3 (valeur, wordmark, titres) ; logo, icônes PWA et couleurs du lancement ; test des contrastes de §2.3 ; Instrument Sans retirée et refusée par le lint.
+- **Grain** : `noise.ts` (valeurs de contrôle de V4.md §4) ; trame stochastique du graphique et du Suivi, poussière au-dessus de la courbe ; seuil fixe pour l'aperçu et les carrés du mois ; tête de lecture accent et étiquette « Maintenant », masquée par les autres bulles.
+- **Dock** : filet de pixels et panache de grain, effacés sous le bandeau d'heure et sous un toast ; panache sous les cartes de la liste et de Coucher (décision d'Andréa : jamais de grain sous du texte).
+- **Relectures** : 7 défauts trouvés et corrigés avec un test chacun (aperçu et carrés trop clairs en bas, panache sur la carte Coucher en tablette, lancement crème en clair, valeur à quatre chiffres hors de la carte de 360 à 383 px, point orphelin dans l'en-tête, masque du filet sans préfixe Safari) ; plus, vu sur les captures après fusion, la zone de Coucher coupée à 320 px (désormais sur deux lignes).
+
+Décisions et écarts à confirmer :
+- En-tête sous 375 px : titre sur deux lignes à 16 px, date et point masqués (le wordmark de 20 px de §3 ne laisse plus la place ; le prototype l'écrit en 13 px).
+- Valeur principale à 34 px sous 360 px, et sous 384 px quand elle a quatre chiffres.
+- DESIGN §2.3 annonce 2,1 pour `--fut` clair sur `--s1` : le calcul donne 2,6.
+- Chiffres tabulaires de Mona Sans (`tabular-nums`, comme le prototype) : ils ont un dessin très « machine », à regarder.
+
+Vérifié : `pnpm test` 346, `pnpm lint`, `pnpm build`, `pnpm e2e` 188 ; captures 320 clair, 390 sombre, 820 × 1180, Suivi semaine 390 clair, dock à toutes les tailles.
+
+Non vérifié : comparaison pixel à pixel avec le prototype, rendu Safari et vrais téléphones, couverture mesurée à 100 %.
+
 ### V4-2 — Manques v3 (2026-12-10)
 
 Fait :
@@ -193,28 +211,28 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Les minuteurs sont suspendus quand la pile est dépliée | SPEC §15 | fait | `src/toast/store.ts`, `src/toast/Toaster.tsx` ; tests `src/toast/store.test.ts`, `e2e/toasts.spec.ts` |  |
 | L’heure choisie reste visible pendant tout l’ajout | SPEC §15 | fait | src/screen/Dock.tsx:36-43 ; src/screen/ChartCard.tsx:177-180 ; e2e/add.spec.ts:70 |  |
 | v4 — La tête de lecture est positionnée à maintenant | SPEC §15 | fait | src/state/dayModel.ts:53 ; src/chart/DitherChart.tsx:56 |  |
-| v4 — La tête de lecture est une colonne de pixels accent | SPEC §15 | différent | src/chart/DitherChart.tsx:56 : rectangle continu ; src/chart/DitherChart.css:10 : var(--fg) | Dessiner la colonne de pixels avec --accent. |
-| v4 — La tête de lecture porte une étiquette accent Maintenant | SPEC §15 | absent | src/screen/ChartCard.tsx:138-188 : bulles pour heure choisie et glissement seulement | Ajouter l’étiquette Maintenant. |
-| v4 — Une autre bulle masque l’étiquette Maintenant sans retirer la colonne | SPEC §15 | partiel | src/chart/DitherChart.tsx:56 garde la colonne ; src/screen/ChartCard.tsx:177-186 ne rend pas d’étiquette Maintenant | Gérer l’exclusion entre les bulles du haut. |
-| v4 — Mona Sans variable est auto-hébergée | SPEC §15 | différent | src/styles/fonts.css:1-20 ; index.html:19 : Instrument Sans ; rg --files -uu public : seulement favicon.svg | Livrer Mona Sans woff2 et changer la déclaration ainsi que le préchargement. |
-| v4 — wdth 125 est réservé à la valeur principale et au wordmark | SPEC §15 | absent | rg 'wdth\\|font-stretch' src : aucun résultat | Appliquer l’axe 125 aux deux seuls usages autorisés. |
-| v4 — Les tailles suivent DESIGN §3 | SPEC §15 | différent | src/styles/tokens.css:28-35,75-82 : 58/76/88 px pour la valeur, wordmark 24 ; DESIGN §3 : 50/66/76 et 20 | Reporter les tailles v4 dans les tokens et composants. |
-| v4 — Tokens sombres de DESIGN §2.2 | SPEC §15 | différent | src/styles/tokens.css:6-21 : ancien fond #11110F, accent #E8AC43 | Appliquer la palette sombre v4. |
-| v4 — Tokens clairs de DESIGN §2.2 | SPEC §15 | différent | src/styles/tokens.css:6-21 : ancien fond #F5EFDF, accent #8A4A1C | Appliquer la palette claire v4. |
-| v4 — Contrastes de DESIGN §2.3 vérifiés par un test | SPEC §15 | absent | rg -i 'contrast' src e2e scripts vite.config.ts : aucun résultat | Ajouter les assertions de contraste sur les paires documentées. |
-| v4 — Le graphique utilise noise.ts testé | SPEC §15 | absent | rg --files src/chart : aucun noise.ts ; src/chart/dither.ts:3,35 utilise BAYER4 | Implémenter et tester le bruit stochastique puis le brancher au graphique. |
-| v4 — Le suivi utilise le grain stochastique | SPEC §15 | différent | src/sheets/JournalSheet.tsx:48-50 : pile de span réguliers | Utiliser le grain stochastique dans les vues de suivi. |
+| v4 — La tête de lecture est une colonne de pixels accent | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 — La tête de lecture porte une étiquette accent Maintenant | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 — Une autre bulle masque l’étiquette Maintenant sans retirer la colonne | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 — Mona Sans variable est auto-hébergée | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 — wdth 125 est réservé à la valeur principale et au wordmark | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 — Les tailles suivent DESIGN §3 | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` ; valeur à 34 px avec quatre chiffres sous 384 px, et sous 360 px | Repli à valider. |
+| v4 — Tokens sombres de DESIGN §2.2 | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 — Tokens clairs de DESIGN §2.2 | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 — Contrastes de DESIGN §2.3 vérifiés par un test | SPEC §15 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 — Le graphique utilise noise.ts testé | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 — Le suivi utilise le grain stochastique | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 — Un même état donne les mêmes pixels | SPEC §15 | fait | src/chart/dither.test.ts:61 : test déterministe ; src/chart/dither.ts:29-38 |  |
-| v4 — Aucun damier régulier dans le graphique | SPEC §15 | différent | src/chart/dither.ts:35 : seuil BAYER4[r % 4][i % 4] | Remplacer le Bayer du graphique par le bruit figé. |
+| v4 — Aucun damier régulier dans le graphique | SPEC §15 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 — Les pixels du raccourci volent jusqu’à la courbe au toucher | SPEC §15 | absent | src/screen/Dock.tsx:84-95 ; src/state/useAddDrink.ts:21-35 : ajout et marque fresh seulement | Implémenter le composant de vol depuis le pictogramme touché. |
 | v4 — Le vol dure environ 500 ms | SPEC §15 | absent | rg -i 'flight\\|pixelFlight' src : aucun résultat ; src/state/useAddDrink.ts:8 : fresh de 1600 ms | Régler le vol à environ 500 ms. |
 | v4 — Le grain frissonne puis se fige après le vol | SPEC §15 ; DESIGN §4.2 | absent | rg 'frisson\\|noise' src --glob '!*.json' : aucun résultat ; src/chart/useAnimatedValues.ts:26-27 interpole les valeurs | Ajouter le frisson de graine puis son état figé. |
 | v4 — Aucun vol au clavier | SPEC §15 | partiel | src/screen/Dock.tsx:84-86 traite tout onClick ; aucun vol existant | Distinguer l’activation clavier lors de l’ajout du vol. |
 | v4 — Aucun vol en mouvement réduit | SPEC §15 | partiel | src/styles/base.css:26-32 coupe les animations existantes ; vol absent | Appliquer aussi cette préférence au futur vol. |
-| v4 — Un panache tramé surmonte le dock | SPEC §15 | absent | src/screen/Dock.tsx:34-103 : bandeau et boutons seulement | Ajouter le panache stochastique. |
-| v4 — Le dock possède un filet de pixels | SPEC §15 | absent | src/screen/Dock.tsx:34-103 : aucun filet de pixels | Ajouter le filet de pixels. |
-| v4 — Le panache et le filet s’effacent sous un toast | SPEC §15 | absent | src/screen/Dock.tsx:10-19 ne reçoit aucun état toast ni ambiance | Conditionner l’ambiance à la présence du toast. |
-| v4 — Le panache et le filet s’effacent sous le bandeau d’heure | SPEC §15 | absent | src/screen/Dock.tsx:36-43 : bandeau seul, sans ambiance à masquer | Masquer l’ambiance quand l’heure est choisie. |
+| v4 — Un panache tramé surmonte le dock | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
+| v4 — Le dock possède un filet de pixels | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
+| v4 — Le panache et le filet s’effacent sous un toast | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
+| v4 — Le panache et le filet s’effacent sous le bandeau d’heure | SPEC §15 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | Aucune trame sous le texte | SPEC §15 ; CLAUDE règles | partiel | src/chart/DitherChart.tsx:70-72 superpose les graduations au SVG ; src/screen/ChartCard.tsx:177-186 superpose les bulles sans exclusion dans ditherPath | Vérifier les intersections et découper la trame sous les textes. |
 | Aucun fond tramé | SPEC §15 ; CLAUDE règles | fait | src/styles/base.css:9 ; src/screen/Screen.css:1-9 ; src/screen/Launch.css:9 : fonds unis |  |
 | v4 — Comprendre contient un schéma animé | SPEC §15 | absent | src/sheets/LearnSheet.tsx:32-68 : texte et liste, aucun schéma | Ajouter le schéma pédagogique. |
@@ -288,19 +306,19 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | IndexedDB via idb-keyval | CLAUDE stack | fait | src/storage/repository.ts:1,13,22 |  |
 | Aucune autre dépendance de données | CLAUDE stack | fait | package.json : idb-keyval seul stockage déclaré |  |
 | Vitest couvre le moteur | CLAUDE stack | fait | src/engine/model.test.ts:11-78 ; src/engine/daily.test.ts:12-83 ; src/engine/series.test.ts:23-58 |  |
-| Vitest couvre la trame | CLAUDE stack | partiel | src/chart/dither.test.ts:19-85 ; aucun noise.test.ts dans rg --files src/chart | Ajouter les tests du bruit v4. |
+| Vitest couvre la trame | CLAUDE stack | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Vitest couvre l’i18n | CLAUDE stack | fait | src/i18n/i18n.test.ts:12-29 |  |
 | Vitest couvre le stockage | CLAUDE stack | fait | src/storage/transfer.test.ts:22-56 ; src/storage/repository.test.ts ; src/storage/migrations.test.ts |  |
 | Playwright couvre le zéro scroll | CLAUDE stack | fait | e2e/formats.spec.ts:14-21 ; e2e/screen.spec.ts:104-119 |  |
 | Playwright couvre les feuilles | CLAUDE stack | fait | e2e/sheets.spec.ts:16,24,38,56 |  |
 | Playwright couvre les gestes | CLAUDE stack | fait | e2e/add.spec.ts:139 ; e2e/intakes.spec.ts:60 ; e2e/sheets.spec.ts:56 |  |
-| v4 — Police Mona Sans à axes largeur et graisse en woff2 | CLAUDE stack | absent | src/styles/fonts.css:3-8 déclare Instrument Sans sans font-stretch ; rg --files -uu public : aucun woff2 | Installer la police variable v4 avec ses deux axes. |
+| v4 — Police Mona Sans à axes largeur et graisse en woff2 | CLAUDE stack | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Jamais de Google Fonts à l’exécution | CLAUDE stack | fait | rg 'fonts.googleapis\\|fonts.gstatic' index.html src : aucun résultat ; src/styles/fonts.css:8,18 : chemins locaux |  |
 | Aucune ombre | CLAUDE règles | fait | rg 'box-shadow\\|text-shadow\\|drop-shadow' src index.html --glob '!*.test.ts' : aucun résultat ; scripts/check-forbidden.ts:10 |  |
 | Aucun flou | CLAUDE règles | fait | rg 'blur\(\\|backdrop-filter' src index.html --glob '!*.test.ts' : aucun résultat ; scripts/check-forbidden.ts:11 |  |
 | Les interdits sont contrôlés en CI | CLAUDE règles | fait | .github/workflows/ci.yml:29-31 ; scripts/check-forbidden.ts:8-13 |  |
 | Seules les feuilles défilent | CLAUDE règles | fait | src/screen/Screen.css:2-3 ; src/sheets/SheetHost.css:151-152 |  |
-| v4 — Grain stochastique du panache du dock | CLAUDE règles | absent | src/screen/Dock.tsx:34-103 ; aucun noise.ts dans rg --files src/chart | Ajouter le panache utilisant le moteur de bruit partagé. |
+| v4 — Grain stochastique du panache du dock | CLAUDE règles | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | v4 — Grain stochastique du schéma Comprendre | CLAUDE règles | absent | src/sheets/LearnSheet.tsx:32-68 ; aucun noise.ts dans rg --files src/chart | Dessiner le schéma avec le moteur de bruit partagé. |
 | Bayer 4×4 pour le logo | CLAUDE règles | fait | src/brand/bean.ts:54 : seuil BAYER4[y % 4][x % 4] |  |
 | Pictogrammes en pixels maison | CLAUDE règles | fait | src/brand/pictograms.json ; src/screen/Dock.tsx:89 ; src/data/data.test.ts:9-16 |  |
@@ -320,10 +338,10 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Commentaires rares, brefs, en français | CLAUDE code | fait | src/engine/model.ts:7,18,33 ; src/engine/daily.ts:3-4 ; src/chart/useAnimatedValues.ts:6-9 |  |
 | Le moteur est pur sans DOM ni React | CLAUDE code | fait | src/engine/model.ts:1-48 ; src/engine/daily.ts:1-35 ; src/engine/series.ts:1-44 ; rg 'document\\|window\\|React\\|Date.now\\|Math.random' src/engine : aucun résultat |  |
 | dither.ts est pur sans DOM ni React | CLAUDE code | fait | src/chart/dither.ts:1-38 ; rg 'document\\|window\\|React\\|Date.now\\|Math.random' src/chart/dither.ts : aucun résultat |  |
-| v4 — noise.ts est pur sans DOM ni React | CLAUDE code | absent | rg --files src/chart : aucun noise.ts | Implémenter noise.ts sans dépendance au navigateur. |
+| v4 — noise.ts est pur sans DOM ni React | CLAUDE code | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Le moteur est testé à 100 % | CLAUDE code | partiel | src/engine/model.test.ts:11-78 ; rg 'coverage\\|threshold' vite.config.ts package.json .github : aucun résultat | Mesurer et imposer 100 % de couverture du moteur. |
 | dither.ts est testé à 100 % | CLAUDE code | partiel | src/chart/dither.test.ts:19-85 ; aucune configuration coverage dans vite.config.ts:45 | Mesurer et imposer 100 % de couverture de dither.ts. |
-| v4 — noise.ts est testé à 100 % | CLAUDE code | absent | rg --files src/chart : aucun noise.ts ni noise.test.ts | Ajouter les tests exhaustifs du bruit et le seuil de couverture. |
+| v4 — noise.ts est testé à 100 % | CLAUDE code | partiel | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` ; toutes les branches testées | Couverture non mesurée : pas de @vitest/coverage-v8. |
 | v4 — Le vol des pixels vit dans son propre composant | CLAUDE code | absent | src/screen/Dock.tsx:84-95 ; rg -i 'flight\\|pixelFlight' src : aucun résultat | Isoler l’animation de vol dans un composant. |
 | v4 — Le frisson vit dans son propre composant | CLAUDE code | absent | rg 'frisson\\|noise' src --glob '!*.json' : aucun résultat | Isoler l’animation de frisson dans un composant. |
 | v4 — Le schéma animé vit dans son propre composant | CLAUDE code | absent | src/sheets/LearnSheet.tsx:32-68 : aucun schéma | Isoler le schéma animé. |
@@ -516,11 +534,11 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | En-tête avec date, chevrons jour, Réglages | SPEC §5 | fait | `src/screen/Header.tsx:348-379` |  |
 | En-tête : bouton Suivi (icône à barres) — v4 | SPEC §5, §6 | fait | `src/engine/stats.ts` (+ test), `src/sheets/StatsSheet.tsx`, `Header.tsx`, `JournalSheet.tsx` ; `e2e/stats.spec.ts` |  |
 | Carte du graphique | SPEC §5 | fait | `src/screen/ChartCard.tsx:232-323` |  |
-| Tête de lecture « Maintenant » : colonne de pixels accent + étiquette — v4 | SPEC §5 | partiel | Colonne : `DitherChart.tsx:56` (`dither-chart__now`, rectangle plein 0,4 de large). `rg 'now' src/i18n/fr.json` : pas d'étiquette portée sur le graphique | Passer la colonne en pixels (noise/dither) et ajouter l'étiquette « Maintenant » (DESIGN §5.2). |
+| Tête de lecture « Maintenant » : colonne de pixels accent + étiquette — v4 | SPEC §5 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Rangée Coucher | SPEC §5 | fait | `src/screen/BedRow.tsx`, `Screen.tsx:113` |  |
 | 2 dernières prises (nombre variable selon la hauteur sur mobile) | SPEC §5 | fait | Décision : repli adaptatif gardé (`Screen.tsx:33-36`) ; SPEC §5 corrigée |  |
 | Dock | SPEC §5 | fait | `src/screen/Dock.tsx:34-103` |  |
-| Dock : filet et panache de grain — v4 | SPEC §5 (DESIGN) | absent | `rg -il 'noise\|stochast\|panache' src` : 0 fichier ; pas de `src/chart/noise.ts` | Créer `noise.ts` puis le filet et le panache du dock. |
+| Dock : filet et panache de grain — v4 | SPEC §5 (DESIGN) | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | Desktop : panneau d'ajout permanent | SPEC §5 | fait | `Screen.tsx:124` (`AddPanel`), `e2e/formats.spec.ts:43` |  |
 | Desktop : footer | SPEC §5 | fait | `Screen.tsx:125`, `src/screen/Footer.tsx` |  |
 | Ajout rapide : prise ajoutée maintenant, ou à l'heure choisie | SPEC §6 | fait | `Screen.tsx:96` (`add(drinkId, getDraft().at)`), `useAddDrink.ts:51-58`, `e2e/add.spec.ts:123` |  |
@@ -658,7 +676,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Focus piégé dans la feuille | SPEC §8.5 | fait | `SheetHost.tsx:86-92`, `focus.ts:13`, `e2e/sheets.spec.ts:38` |  |
 | Focus rendu au bouton d'origine | SPEC §8.5 | fait | `SheetHost.tsx:52-57`, `e2e/sheets.spec.ts:24`, `e2e/screen.spec.ts:86` |  |
 | Échap : retour, ou fermeture | SPEC §8.5 | fait | `SheetHost.tsx:82-85` |  |
-| Écrans et feuilles : Mona Sans, tokens v4, tailles §3 — v4 | SPEC §5 (DESIGN) | absent | `rg -i 'mona' src public index.html` : 0 résultat dans `src/styles/fonts.css` | Hors tranche précise ; à confirmer avec l'audit DESIGN. |
+| Écrans et feuilles : Mona Sans, tokens v4, tailles §3 — v4 | SPEC §5 (DESIGN) | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 
 ### SPEC §4, §9 à §14 (données, états, toasts, export, import, mise à jour, Nouveautés, réglages, mentions, langues, responsive, accessibilité)
 
@@ -845,7 +863,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Licence AGPL-3.0 | SPEC §11 | fait | src/sheets/LegalSheet.tsx:62 |  |
 | Dépôt renseigné et accessible | SPEC §11 | partiel | src/sheets/LegalSheet.tsx:63 | Renseigner le lien du dépôt. |
 | Crédits conception et code | SPEC §11 | fait | src/sheets/LegalSheet.tsx:69 |  |
-| v4 — Crédit Mona Sans de GitHub | SPEC §11 | différent | src/sheets/LegalSheet.tsx:73 ; index.html:19 | Remplacer Instrument Sans par Mona Sans et citer GitHub. |
+| v4 — Crédit Mona Sans de GitHub | SPEC §11 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Crédit licence SIL OFL 1.1 | SPEC §11 | fait | src/sheets/LegalSheet.tsx:73 |  |
 | Crédits créations originales | SPEC §11 | fait | src/sheets/LegalSheet.tsx:76 ; src/sheets/LegalSheet.tsx:77 ; src/sheets/LegalSheet.tsx:78 |  |
 | Crédits sources | SPEC §11 | fait | src/sheets/LegalSheet.tsx:76 ; src/sheets/LegalSheet.tsx:77 ; src/sheets/LegalSheet.tsx:78 |  |
@@ -918,11 +936,11 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Exigence | Source | État | Preuve | Action |
 |---|---|---|---|---|
 | Aucun dégradé CSS nulle part | DESIGN §0.1 | fait | `scripts/check-forbidden.ts:9` (RULES `gradient`) ; `rg 'gradient' src` : 0 résultat |  |
-| Courbe, barres du suivi, pictogrammes et grain du logo en pixels carrés | DESIGN §0.1 | partiel | courbe `src/chart/dither.ts:12` ; logo `bean.ts:58` ; barres du suivi : `JournalSheet.tsx:49` en `<span>` HTML, pas de SVG de pixels | Refaire les barres du suivi en SVG de pixels avec grain (V4-4) |
-| v4 Grain stochastique `nz`/`vnz` pour courbe, suivi, panache du dock, schéma de Comprendre | DESIGN §0.2, §4.2 | absent | `rg 'noise\|vnz\|nz\(' src` : 0 résultat ; `src/chart/noise.ts` n'existe pas ; `dither.ts:36` utilise `BAYER4` | Créer `src/chart/noise.ts` (pur, testé à 100 %) et basculer la courbe dessus |
-| Bayer 4×4 réservé au minuscule (pictos 16 × 16, logo) | DESIGN §0.2 | partiel | pictos `drinks.ts:20` et logo `bean.ts:54` OK ; mais la courbe utilise aussi Bayer, `dither.ts:3,36` | Retirer Bayer de `dither.ts` en passant au grain |
+| Courbe, barres du suivi, pictogrammes et grain du logo en pixels carrés | DESIGN §0.1 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 Grain stochastique `nz`/`vnz` pour courbe, suivi, panache du dock, schéma de Comprendre | DESIGN §0.2, §4.2 | partiel | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` ; `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` | Schéma de Comprendre en V4-4. |
+| Bayer 4×4 réservé au minuscule (pictos 16 × 16, logo) | DESIGN §0.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Jamais de trame sous du texte, pas de fond tramé | DESIGN §0.3 | fait | aucun fond tramé : `rg 'background-image\|pattern' src --glob '*.css'` : 0 résultat |  |
-| v4 Panache du dock effacé quand un texte passe dessus (bandeau d'heure, toast) | DESIGN §0.3, §5.2 | absent | pas de panache : `Dock.css` sans calque tramé | Voir ligne panache (§5.2) |
+| v4 Panache du dock effacé quand un texte passe dessus (bandeau d'heure, toast) | DESIGN §0.3, §5.2 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | Le mouvement porte une information, aucune animation permanente | DESIGN §0.4 | fait | aucune boucle au repos : `rg 'infinite' src` : 0 résultat. Ponctuels : `Dock.css:66`, `Explore.css:24`, `Launch.css` |  |
 | Un seul écran, aucune route, feuilles ou dialogues | DESIGN §0.5 | fait | `src/App.tsx`, `src/sheets/SheetHost.tsx:42-120` ; `rg 'react-router' src package.json` : 0 résultat |  |
 | Zéro scroll sur l'écran principal de 320 × 568 au desktop | DESIGN §0.6 | partiel | `Screen.css:2-3` (`100dvh`, `overflow: hidden`) ; e2e `e2e/screen.spec.ts:104` joue les tailles | Rejouer l'e2e quand l'en-tête (icône Suivi), la tête de lecture et le dock changent |
@@ -942,53 +960,53 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Version Plein 24 × 24 : logo, icône PWA, carte « À propos » | DESIGN §1.3 | fait | `bean.ts:12` ; `Logo.tsx:15` (`full` dans les réglages) |  |
 | Version Diffusion 28 × 28, jamais sous 96 px | DESIGN §1.3 | partiel | grille `bean.ts:12` ; `rg "'diffusion'" src` : défini mais non utilisé ; lancement utilise `full` : `Launch.tsx:6` | Le lancement v4 doit utiliser le grain de diffusion à ≥ 96 px (§8.1 dit « grain », à trancher, voir contradictions) |
 | Version Minimal 16 × 16 : favicon, en-tête 14 px | DESIGN §1.3 | fait | `Logo.tsx:15-16` (14 px) ; `generate-icons.ts:35-36` |  |
-| v4 Wordmark : Mona Sans `wdth` 125, graisse 760, −0,02em, minuscules | DESIGN §1.4 | absent | `Logo.css:6-8` : `font-weight: 600`, `--ls-wordmark: -0.035em` (`tokens.css:48`) ; `rg 'wdth' src` : 0 résultat | Passer en `font-variation-settings: 'wdth' 125`, 760, −0,02em |
+| v4 Wordmark : Mona Sans `wdth` 125, graisse 760, −0,02em, minuscules | DESIGN §1.4 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Tagline « Vois ce que tu bois. » / « See what you drink. » | DESIGN §1.4 | fait | `Launch.tsx:35` `app.tagline` ; `index.html:9` | Vérifier la clé dans `en.json` |
-| v4 Couleurs du logo : sombre `#F7A928`/`#F8EEDB`/`#0D0A08`, clair `#B4560E`/`#120D09`/`#F7EEDC` | DESIGN §1.5 | absent | `Logo.css:3` `fill: var(--past)` (valeur v3 `#E8AC43`) ; `generate-icons.ts:11-12` `#11110F`, `#E8AC43` | Basculer les tokens v4 ; en clair, le logo doit prendre `#B4560E` (= `--past` clair v4) |
+| v4 Couleurs du logo : sombre `#F7A928`/`#F8EEDB`/`#0D0A08`, clair `#B4560E`/`#120D09`/`#F7EEDC` | DESIGN §1.5 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Ne jamais poser l'ambre vif sur la crème | DESIGN §1.5 | fait | `--past` clair différent du sombre : `tokens.css:15` | Recontrôler après le passage aux tokens v4 |
-| v4 Icônes PWA : ambre `#F7A928` sur espresso `#0D0A08` | DESIGN §1.6 | absent | `generate-icons.ts:11-12` (v3) ; PNG générés avec ces valeurs | Changer les deux constantes et régénérer |
+| v4 Icônes PWA : ambre `#F7A928` sur espresso `#0D0A08` | DESIGN §1.6 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | `icon-maskable-512` : grain ≤ 69 % du côté | DESIGN §1.6 | fait | `generate-icons.ts:30` commentaire ; cellule 17 × 24 = 408 / 512 = 79,7 % de la grille, mais le grain occupe ≈ 69 % | Mesurer les pixels allumés sur le PNG |
 | `apple-touch-icon` 180 px, fond espresso sans transparence | DESIGN §1.6 | fait | `generate-icons.ts:32,46` (`flatten`) |  |
 | `favicon.svg`, `favicon-32.png`, `favicon-16.png` au pixel près | DESIGN §1.6 | fait | `generate-icons.ts:33-34,38` ; `public/favicon.svg` (`crispEdges`) |  |
-| `manifest` : `background_color` et `theme_color` espresso v4 | DESIGN §1.5 (implicite) | absent | `vite.config.ts:27-28` `#11110F` | Mettre `#0D0A08` |
-| v4 `--bg` `#0D0A08` / `#F7EEDC` | DESIGN §2.2 | différent | `tokens.css:5` `#11110F` / `#F5EFDF` | Remplacer |
-| v4 `--s1` `#1A1410` / `#EEE1C6` | DESIGN §2.2 | différent | `tokens.css:6` `#1A1916` / `#EDE6D4` | Remplacer |
-| v4 `--s2` `#2A211A` / `#E3D2B2` | DESIGN §2.2 | différent | `tokens.css:7` `#25231F` / `#E3DBC6` | Remplacer |
-| v4 `--sheet` `#1A1410` / `#F7EEDC` | DESIGN §2.2 | différent | `tokens.css:8` `#1A1916` / `#F5EFDF` | Remplacer |
-| v4 `--sep` `#3A2E24` / `#D2BF9C` | DESIGN §2.2 | différent | `tokens.css:9` `#36332C` / `#D2C8B1` | Remplacer |
-| v4 `--grabber` `#55463A` / `#B7A27E` | DESIGN §2.2 | différent | `tokens.css:10` `#4A463E` / `#B9AE96` | Remplacer |
-| v4 `--fg` `#F8EEDB` / `#120D09` | DESIGN §2.2 | différent | `tokens.css:11` `#F5EFDF` / `#11110F` | Remplacer |
-| v4 `--muted` `#B8A88D` / `#54473A` | DESIGN §2.2 | différent | `tokens.css:12` `#ABA391` / `#575146` | Remplacer |
-| v4 `--grid` `#3A2E24` / `#D2BF9C` | DESIGN §2.2 | différent | `tokens.css:13` `#36332C` / `#D2C8B1` | Remplacer |
-| v4 `--past` `#F7A928` / `#B4560E` | DESIGN §2.2 | différent | `tokens.css:14` `#E8AC43` / `#A65D27` | Remplacer |
-| v4 `--fut` `#B9661C` / `#C77A33` | DESIGN §2.2 | différent | `tokens.css:15` `#A65D27` / `#C48A4A` | Remplacer |
-| v4 `--line` `#FFD68A` / `#120D09` | DESIGN §2.2 | différent | `tokens.css:16` `#F4D58A` / `#11110F` | Remplacer |
-| v4 `--ghost` `#F8EEDB` / `#120D09` | DESIGN §2.2 | différent | `tokens.css:17` `#F5EFDF` / `#11110F` | Remplacer |
-| v4 `--accent` `#F7A928` / `#9B4A0C` | DESIGN §2.2 | différent | `tokens.css:18` `#E8AC43` / `#8A4A1C` | Remplacer |
-| v4 `--on-accent` `#0D0A08` / `#F7EEDC` | DESIGN §2.2 | différent | `tokens.css:19` `#11110F` / `#F5EFDF` | Remplacer |
-| v4 `--seg-on` `#3A2E24` / `#F7EEDC` | DESIGN §2.2 | différent | `tokens.css:20` `#36332C` / `#F5EFDF` | Remplacer |
+| `manifest` : `background_color` et `theme_color` espresso v4 | DESIGN §1.5 (implicite) | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--bg` `#0D0A08` / `#F7EEDC` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--s1` `#1A1410` / `#EEE1C6` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--s2` `#2A211A` / `#E3D2B2` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--sheet` `#1A1410` / `#F7EEDC` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--sep` `#3A2E24` / `#D2BF9C` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--grabber` `#55463A` / `#B7A27E` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--fg` `#F8EEDB` / `#120D09` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--muted` `#B8A88D` / `#54473A` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--grid` `#3A2E24` / `#D2BF9C` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--past` `#F7A928` / `#B4560E` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--fut` `#B9661C` / `#C77A33` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--line` `#FFD68A` / `#120D09` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--ghost` `#F8EEDB` / `#120D09` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--accent` `#F7A928` / `#9B4A0C` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--on-accent` `#0D0A08` / `#F7EEDC` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `--seg-on` `#3A2E24` / `#F7EEDC` | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Structure `light-dark(clair, sombre)` avec `data-theme` | DESIGN §2.4 | fait | `tokens.css:3,6,71-72` | Garder |
-| Voile `rgba(13,10,8,.25)` derrière Ajouter et Modifier | DESIGN §2.2 | différent | `tokens.css:23` `rgba(17,17,15,.25)` ; usage `scrimFor` `sheetStack.ts:34-36` | Remplacer par `13,10,8` |
-| Voile `rgba(13,10,8,.55)` derrière les autres feuilles | DESIGN §2.2 | différent | `tokens.css:24` `rgba(17,17,15,.55)` | Remplacer par `13,10,8` |
+| Voile `rgba(13,10,8,.25)` derrière Ajouter et Modifier | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| Voile `rgba(13,10,8,.55)` derrière les autres feuilles | DESIGN §2.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Voile du projecteur `rgba(17,17,15,.66)` (prise en main) | DESIGN §5.2 bis | fait | Voile `rgba(13,10,8,.66)` (décision du 2026-12-09) : `Tour.css` |  |
-| v4 Contrastes WCAG des 9 paires du tableau | DESIGN §2.3 | absent | aucun test de contraste : `rg 'contrast\|luminance' src scripts e2e` : 0 résultat | Ajouter un test Vitest qui calcule les 9 paires sur les 2 thèmes |
+| v4 Contrastes WCAG des 9 paires du tableau | DESIGN §2.3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Texte ≥ 4,5:1, graphiques ≥ 3:1 | DESIGN §2.3 | partiel | non vérifiable avant le passage aux tokens v4 ; `--past` clair v4 = 3,8 sur `--s1` | Vérifier après les tokens |
 | Thèmes Auto / Clair / Sombre | DESIGN §2.4 | fait | `theme.ts:3` ; `tokens.css:71-72` |  |
 | Une balise `<meta name="theme-color">` par thème | DESIGN §2.4 | fait | Décision : une balise réécrite par script (`theme.ts`) ; DESIGN §2.4 corrigée | Valeurs v4 en V4-3. |
-| `THEME_COLOR` aux valeurs v4 (`#0D0A08` / `#F7EEDC`) | DESIGN §2.4 | différent | `theme.ts:7` et `index.html:6,19` valeurs v3 | Mettre à jour aux deux endroits |
-| v4 Mona Sans seule, variable largeur 75–125 et graisse 200–900, woff2 auto-hébergé | DESIGN §3 | absent | `public/fonts/` ne contient que `instrument-sans-*.woff2` ; `fonts.css:3-20` Instrument Sans ; `rg 'Mona' src index.html` : 0 résultat | Ajouter `mona-sans.woff2` (variable `wdth`/`wght`), réécrire `fonts.css`, ajouter la licence OFL |
+| `THEME_COLOR` aux valeurs v4 (`#0D0A08` / `#F7EEDC`) | DESIGN §2.4 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 Mona Sans seule, variable largeur 75–125 et graisse 200–900, woff2 auto-hébergé | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Repli `system-ui, sans-serif` | DESIGN §3 | partiel | `tokens.css:27` `system-ui` OK, mais derrière `Instrument Sans Fallback` | Recalculer les métriques du repli pour Mona Sans |
 | Pas de Google Fonts à l'exécution | CLAUDE.md | fait | `rg 'fonts.googleapis' src index.html` : 0 résultat |  |
-| Préchargement de la police | (vite) | différent | `index.html:17` précharge `instrument-sans-latin.woff2` | Précharger Mona Sans |
-| v4 `wdth 125` réservé à la valeur principale et au wordmark | DESIGN §3 | absent | `rg 'wdth\|font-variation' src` : 0 résultat | Poser `'wdth' 125` sur `.chart-card__mg` et le wordmark seulement |
+| Préchargement de la police | (vite) | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 `wdth 125` réservé à la valeur principale et au wordmark | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Chiffres tabulaires partout | DESIGN §3 | fait | `base.css:15` `font-variant-numeric: tabular-nums` sur `body` |  |
 | Ni monospace, ni capitales, ni interlettrage positif | DESIGN §3 | fait | `check-forbidden.ts:11-12` ; `rg 'letter-spacing: [0-9]' src` à vérifier : `NewsSheet.css:48` `letter-spacing: normal` (0) |  |
 | Capitale initiale du titre | (DESIGN §3 « pas de capitales ») | partiel | `Header.css:44` `::first-letter { text-transform: capitalize }` : ni `uppercase` (donc passe le grep), mais c'est une capitale forcée | Vérifier avec la personne si c'est toléré ; sinon passer par `i18n` |
-| v4 Valeur principale : 50 px mobile, 66 / 76 px tablette / desktop | DESIGN §3 | différent | `tokens.css:30,76,81` : 58 px, 76 px (≥ 640), 88 px (≥ 1024) | 50 / 66 / 76 (tablette = 66, desktop = 76) |
-| v4 Valeur principale : −0,025em, `line-height: .92`, graisse 760 | DESIGN §3 | différent | `tokens.css:41` `--ls-value: -0.045em` ; `ChartCard.css:20-22` `font-weight: 500`, `line-height: 1` | Corriger les trois |
-| Wordmark en-tête 20 px, 125, 760, −0,02em | DESIGN §3 | différent | `Header.css:30` 13 px ; `Header.css:68` desktop `--fs-wordmark` = 24 px ; `Logo.css:6-8` 600 | 20 px partout dans l'en-tête, 125 / 760 |
-| Wordmark lancement 44 px | DESIGN §3, §8.1 | différent | `Launch.css:15` 52 px | 44 px |
-| Titre d'écran 24 px mobile, 30 px tablette / desktop, graisse 620, −0,015em | DESIGN §3 | différent | `tokens.css:31` `--fs-title: 28px` ; `Header.css:16` 600 ; `tokens.css:44` −0,02em ; desktop `Header.css:69` 20 px | Corriger : 24 / 30, 620, −0,015em. Voir contradiction § 5.2 (« 28 px ») |
+| v4 Valeur principale : 50 px mobile, 66 / 76 px tablette / desktop | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| v4 Valeur principale : −0,025em, `line-height: .92`, graisse 760 | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| Wordmark en-tête 20 px, 125, 760, −0,02em | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` ; < 375 px : titre sur deux lignes, date et point masqués | Repli à valider (prototype : wordmark 13 px). |
+| Wordmark lancement 44 px | DESIGN §3, §8.1 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
+| Titre d'écran 24 px mobile, 30 px tablette / desktop, graisse 620, −0,015em | DESIGN §3 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | Titre de feuille 20 px, 17 px avec retour, 600, −0,01em | DESIGN §3 | fait | `tokens.css:32-33,46` ; `SheetHost.css:130-131` |  |
 | Corps 15–16 px, secondaire 13–14 px, axes 11–12 px | DESIGN §3 | fait | `tokens.css:35-37` ; `tokens.css:77-78` |  |
 | `mg` plus petit que la valeur, largeur normale, `--muted` | DESIGN §3 | partiel | `ChartCard.css:24` `.chart-card__unit` 20 px, `--muted` OK ; largeur 100 par défaut | Vérifier l'alignement avec la valeur élargie |
@@ -999,22 +1017,22 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Pixel allumé de 0,8 cellule | DESIGN §4.1 | fait | `dither.ts:22` `pixel` (`.1 .1 h.8 v.8`) |  |
 | Un `<path>` SVG par calque, `crispEdges` | DESIGN §4.1 | fait | `DitherChart.tsx:49-57` |  |
 | Axe X de 6h à 2h | DESIGN §4.1 | fait | `Axis.tsx:8` |  |
-| v4 Trame stochastique : cellule allumée si `intensité > nz(col, ligne, graine)` | DESIGN §4.2 | absent | `dither.ts:36` `> (BAYER4[...] + 0.5) / 16` ; `noise.ts` absent | Remplacer le seuil par `nz` (graine 0) |
+| v4 Trame stochastique : cellule allumée si `intensité > nz(col, ligne, graine)` | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Intensité `(0,06 + 0,94·((r+0,5)/h)^1,5)·densité` | DESIGN §4.2 | fait | `dither.ts:19-21` |  |
-| v4 `src/chart/noise.ts` pur, testé : `nz`, `vnz` | DESIGN §4.2 | absent | `ls src/chart` : pas de `noise.ts` ni de test | Créer avec la formule du doc ; `vnz` à écrire (smoothstep des 4 coins) |
+| v4 `src/chart/noise.ts` pur, testé : `nz`, `vnz` | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Passé : densité 1, `--past`, trait continu `--line` | DESIGN §4.2 | fait | `DitherChart.tsx:50-54,57` ; `DitherChart.css:4,9` |  |
 | Projection : densité 0,5, `--fut`, trait pointillé | DESIGN §4.2 | fait | `DitherChart.tsx:57` (`step 2`) ; `dither.ts:58` |  |
 | Aperçu : 0,34, `--ghost`, pointillé | DESIGN §4.2 | fait | `DitherChart.tsx:65-70` | Le seuil est « fixe » : devient `nz` avec graine fixe |
-| v4 Poussière : jusqu'à 5 cellules, `0,13·e^(−(k−1)/1,2)`, ×0,6 en projection | DESIGN §4.2 | absent | `rg 'poussi\|dust\|1\.2\)' src/chart` : 0 résultat | Ajouter à `dither.ts` (calque `dust`), tester |
-| v4 La poussière ne touche jamais le trait `--line` | DESIGN §4.2 | absent | idem | Test unitaire dédié |
+| v4 Poussière : jusqu'à 5 cellules, `0,13·e^(−(k−1)/1,2)`, ×0,6 en projection | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 La poussière ne touche jamais le trait `--line` | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | v4 Frisson : graine `40 + floor(t/70)`, part décroissante 100 % → 0 en 900 ms, `nz(x,y,99) < t/900` | DESIGN §4.2, §8 | absent | `rg 'frisson\|shiver\|shimmer\|99' src/chart` : 0 résultat ; `useAnimatedValues.ts:11` ne gère que la hauteur | Ajouter dans `DitherChart` un état « frisson » écrit en rAF (un attribut `d`), coupé en mouvement réduit |
-| Le grain ne scintille pas quand la courbe change | DESIGN §4.2 | absent | avec Bayer le motif est stable. À re-vérifier avec `nz` à graine fixe | Test : même `d` pour une même hauteur, avec `nz` à graine fixe. |
-| v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | partiel | Barres et carrés tramés par `dither.ts` (Bayer) | `noise.ts` en V4-3. |
+| Le grain ne scintille pas quand la courbe change | DESIGN §4.2 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 Barres de la semaine et carrés du calendrier au même grain | DESIGN §4.2, §5.4 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Échelle `yMax = max(200, ceil((pic+150)/100)×100)` | DESIGN §4.3 | fait | `dither.ts:14-16` ; `dither.test.ts` |  |
 | Graduations tous les 100 mg | DESIGN §4.3 | fait | Décision : pas adaptatif gardé (`dither.ts`) ; DESIGN §4.3 corrigée |  |
 | Échelle calculée sans l'aperçu | DESIGN §4.3 | fait | `ChartCard.tsx:89` `yMax(Math.max(0, ...model.values))` ; l'aperçu est à part (`ChartCard.tsx:145`) |  |
-| v4 Tête de lecture : colonne `--accent` d'une cellule, pixel 0,8, toutes les lignes, aujourd'hui seulement | DESIGN §4.4 | différent | `DitherChart.tsx:58` trait `h.4` large de 0,4 cellule ; `DitherChart.css:10` `--fg` | Colonne de pixels 0,8 en `--accent`, une cellule de large |
-| v4 Étiquette « Maintenant » (11 px 650, fond accent, rayon 6 px) en haut | DESIGN §4.4 | absent | `rg "Maintenant\|read.now" src/chart` : 0 résultat ; `read.now` n'est que le lien de la légende `ChartCard.tsx:134` | Ajouter l'étiquette ; la masquer sous une bulle (heure explorée, ajout, glisser, prise sélectionnée) |
+| v4 Tête de lecture : colonne `--accent` d'une cellule, pixel 0,8, toutes les lignes, aujourd'hui seulement | DESIGN §4.4 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
+| v4 Étiquette « Maintenant » (11 px 650, fond accent, rayon 6 px) en haut | DESIGN §4.4 | fait | `noise.ts`, `dither.ts` (seuil `nz`, poussière, `flat`), `DitherChart.tsx`, `Explore.tsx` (étiquette), `StatsSheet.tsx` ; tests `noise.test.ts`, `dither.test.ts`, `e2e/screen.spec.ts` |  |
 | Coucher : trait pointillé `--muted` | DESIGN §4.4 | fait | `DitherChart.tsx:35,56` ; `DitherChart.css:8` |  |
 | Heure explorée : trait `--fg`, carré 2 × 2, bulle | DESIGN §4.4 | fait | `Explore.css:21` ; `Explore.tsx` (`Bubble`) ; `Explore.css:26-38` | Contrôler le carré 2 × 2 dans `Explore.tsx` |
 | Heure d'ajout : trait pointillé accent, bulle accent, pas de ±15 min | DESIGN §4.4 | fait | `Explore.css:22,41` ; `pick.ts` (`STEP_MS`) |  |
@@ -1025,7 +1043,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Carte 18, feuille 22 haut, groupe 14, bouton 16, puce 16 | DESIGN §5.1 | fait | `tokens.css:31-35` |  |
 | Segmenté 10 / 8, toast 14, rond 999 | DESIGN §5.1 | fait | `tokens.css:36-39` |  |
 | En-tête : grain 14 px + `dose · ven. 4 déc.` à gauche | DESIGN §5.2 | fait | `Header.tsx:25-31` ; `Logo.tsx:15-16` |  |
-| Titre `Aujourd'hui` sous la date, 28 px | DESIGN §5.2 | différent | `tokens.css:31` 28 px ; DESIGN §3 dit 24 px | 24 / 30 px, 620 (DESIGN §3 et prototype v4 : `font-size:24px;font-weight:620`). |
+| Titre `Aujourd'hui` sous la date, 28 px | DESIGN §5.2 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | v4 En-tête à droite : jour −, jour +, **Suivi** (3 barres), Réglages, ronds 36 px dans cibles 44 | DESIGN §5.2 | fait | `Header.tsx` : jour −, jour +, Suivi, Réglages ; ≤ 359 px : titre sur deux lignes à 16 px, wordmark, logo et date masqués (`Header.css`) ; `e2e/screen.spec.ts` « titre long » | Repli 320 px à valider par Andréa. |
 | Carte du graphique, hauteur fixe 322 px | DESIGN §5.2 | partiel | `ChartCard.css:2` `flex: 1 1 322px` (base, pas fixe) ; `ChartCard.css:121` 400 px tablette | Trancher « fixe » ou souple (replis de §7) |
 | Ligne de lecture : valeur + pastille (tendance `▼`, ⓘ ; `+ Ajouter à 17h30` ; Modifier et Supprimer) | DESIGN §5.2 | fait | `ChartCard.tsx:108-127` |  |
@@ -1036,9 +1054,9 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | Prises : 2 dernières + `Tout voir` avec le compte du jour | DESIGN §5.2 | fait | `e2e/screen.spec.ts:23` (2 lignes) ; `RecentIntakes.tsx` |  |
 | Dock : 3 raccourcis + bouton + accent 56 px | DESIGN §5.2 | fait | `Dock.css:15,76-77` |  |
 | Dock : fond `--bg` | DESIGN §5.2 | fait | `Dock.css:6` |  |
-| v4 Dock : filet de pixels en bord haut (pixel `--fut` 2 × 2 px tous les 6 px, `background-image` SVG) | DESIGN §5.2 | différent | `Dock.css:7` `border-top: 1px solid var(--sep)` | Remplacer par un motif SVG en `background-image` (pas de dégradé) |
-| v4 Dock : panache de grain 57 px, cellules 3 px `--fut`, densité `0,5·t^1,7` × `0,35 + 1,1·vnz(x/9, y/6)`, `pointer-events: none` | DESIGN §5.2 | absent | `rg 'panache\|plume' src` : 0 résultat | Composant à créer, rendu une fois (canvas ou `path`), sans animation |
-| v4 Panache : opacité 0 en .2 s `ease-out` quand un bandeau ou un toast passe dessus | DESIGN §5.2 | absent | idem | À la création |
+| v4 Dock : filet de pixels en bord haut (pixel `--fut` 2 × 2 px tous les 6 px, `background-image` SVG) | DESIGN §5.2 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
+| v4 Dock : panache de grain 57 px, cellules 3 px `--fut`, densité `0,5·t^1,7` × `0,35 + 1,1·vnz(x/9, y/6)`, `pointer-events: none` | DESIGN §5.2 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
+| v4 Panache : opacité 0 en .2 s `ease-out` quand un bandeau ou un toast passe dessus | DESIGN §5.2 | fait | `Dock.css` (filet), `DockPlume.tsx`, `dockPlume.ts` ; tests `dockPlume.test.ts`, `e2e/dock-plume.spec.ts` ; panache sous les cartes (décision du 2026-12-10) |  |
 | Bandeau `Ajout à 17h30 · Maintenant` au-dessus du dock | DESIGN §5.2 | fait | `Dock.tsx:36-45` ; `Dock.css:92-108` |  |
 | Compteur de prises 1, 2, 3, puis `9+` | DESIGN §5.2 | fait | `Dock.tsx:20` `badgeLabel` ; `e2e/screen.spec.ts:59` |  |
 | v4 Visite guidée de 5 étapes au premier lancement, passable, relançable depuis Réglages | DESIGN §5.2 bis | fait | `src/screen/Tour.tsx`, `Tour.css`, `store.tsx` (`tourDone`), `SettingsSheet.tsx` ; `e2e/tour.spec.ts` |  |
@@ -1149,7 +1167,7 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 Schéma de Comprendre : image par image, 110 ms | DESIGN §8 | absent | voir §5.4 bis |  |
 | Rien ne bouge au repos (panache, tête, logo, courbe) | DESIGN §8 | fait | pas de boucle au repos (`rg 'infinite\|setInterval' src` : 0 résultat) |  |
 | `prefers-reduced-motion` coupe tout ; la courbe saute | DESIGN §8 | fait | `base.css:26-39` ; `useAnimatedValues.ts:3,22,35` |  |
-| v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) | DESIGN §8.1 | différent | `Launch.tsx:23-27` un `<rect>` par cellule du grain plein (pas 210), animation 620 ms + délai ≤ 320 ms (soit ≈ 940) ; couleur `--accent` (`Launch.css:13`) | 210 pixels et 1 040 ms ; `#F7A928` |
+| v4 0–1 040 ms : 210 pixels dispersés se rassemblent en grain (Bayer, `#F7A928`) | DESIGN §8.1 | partiel | Couleurs : fond espresso et grain `#F7A928` dans les deux thèmes (`tokens.css` `.launch`, `e2e/peau.spec.ts`) | Pixels vers la courbe en V4-4. |
 | Mot `dose` à 900 ms, tagline à 1 100 ms | DESIGN §8.1 | fait | `Launch.css:15-16` (900 ms, 1 100 ms) |  |
 | 1 420–1 640 ms : mot et tagline s'effacent en remontant de 6 px | DESIGN §8.1 | absent | `Launch.css:17-18` fondu seul, pas d'effacement séparé |  |
 | v4 1 480–2 340 ms : chaque pixel va vers une cellule sous la courbe du jour, de gauche à droite, 6 → 2,8 px | DESIGN §8.1, §8.2 | absent | `rg 'launch.*courbe\|curve' src/screen/Launch*` : 0 résultat | À écrire avec le calque de vol |
@@ -1169,5 +1187,5 @@ Seules les lignes de SPEC §15 qui ne sont pas `fait` figurent dans la liste des
 | v4 Seulement au toucher ou au clic (ni clavier, ni feuille Ajouter, ni glisser, ni mouvement réduit) | DESIGN §8.2 | absent | idem |  |
 | v4 Boucle rAF écrivant un seul attribut `d`, nettoyée | DESIGN §8.2, CLAUDE.md | absent | idem |  |
 | `grep` CI : dégradé, ombre, flou, monospace, `uppercase` | CLAUDE.md, DESIGN §0 | fait | `scripts/check-forbidden.ts:9-13` ; CI `pnpm lint` (`.github/workflows/ci.yml:31`) |  |
-| Le `grep` doit aussi refuser `Instrument Sans` / exiger Mona Sans | V4 | absent | `check-forbidden.ts` sans règle de police | Optionnel |
+| Le `grep` doit aussi refuser `Instrument Sans` / exiger Mona Sans | V4 | fait | `fonts.css`, `tokens.css`, `index.html`, `vite.config.ts`, `theme.ts`, `Logo.css`, `ChartCard.css`, `Header.css` ; tests `contrast.test.ts`, `e2e/peau.spec.ts` |  |
 | `noise.ts` et `dither.ts` « purs et testés à 100 % » | CLAUDE.md | partiel | `dither.test.ts` existe ; `noise.test.ts` absent ; pas de seuil de couverture dans `vite.config.ts:57-60` | Ajouter `coverage.thresholds` sur `src/engine`, `src/chart/dither.ts`, `src/chart/noise.ts` |

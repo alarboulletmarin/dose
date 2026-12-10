@@ -4,7 +4,7 @@ export type ThemePref = 'auto' | 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'dose-theme';
 // Recopié dans index.html, qui ne peut rien importer : changer l'un, changer l'autre.
-export const THEME_COLOR = { light: '#F5EFDF', dark: '#11110F' } as const;
+export const THEME_COLOR = { light: '#F7EEDC', dark: '#0D0A08' } as const;
 
 export function resolveTheme(pref: ThemePref, systemDark: boolean): 'light' | 'dark' {
   return pref === 'auto' ? (systemDark ? 'dark' : 'light') : pref;
