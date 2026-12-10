@@ -32,7 +32,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 ### Amélioré
 
 - Les teneurs en caféine des boissons s'appuient désormais sur des sources scientifiques et institutionnelles.
-- Les flèches, les coches et les tendances sont dessinées comme les autres icônes de dose.
+- Les flèches, les coches et les tendances sont dessinées comme toutes les autres icônes.
 - Pour un jour passé, la date ne s'affiche plus qu'une fois, en entier.
 - Quand tu explores la courbe, le résumé lu suit l'heure choisie ; les raccourcis et les valeurs estimées sont mieux annoncés.
 - Tu retrouves les décimales de tes prises importées, avec la virgule en français.
