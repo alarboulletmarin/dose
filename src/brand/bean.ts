@@ -1,4 +1,4 @@
-// Grain de café en pixels (DESIGN.md §1.2), porté de reference/prototype/Mark.dc.html. Pur.
+// Grain de café en pixels (DESIGN.md §1.2), portée du prototype v4 (claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn). Pur.
 
 export type BeanVersion = 'full' | 'diffusion' | 'minimal';
 

@@ -2,7 +2,7 @@ import { IntlMessageFormat } from 'intl-messageformat';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkParity } from '../../scripts/check-i18n-parity';
 import en from './en.json';
-import { formatHour, formatMg, formatNumber, formatTime } from './format';
+import { formatApproxMg, formatHour, formatMg, formatNumber, formatTime } from './format';
 import fr from './fr.json';
 import i18n, { currentLang, setLanguage } from './index';
 import { parseLanguage } from './languages';
@@ -94,5 +94,28 @@ describe('formats', () => {
     expect(formatNumber(3.5, 'fr')).toBe('3,5');
     expect(formatNumber(3.5, 'en')).toBe('3.5');
     expect([-1, 0, 0.4, 0.99, 1, 98.9, 1000].map(formatMg)).toEqual(['< 1', '< 1', '< 1', '< 1', '1', '99', '1000']);
+  });
+});
+
+
+describe('complete interface messages', () => {
+  it.each(['fr', 'en'])('marks modeled deltas and bedtime values as estimates in %s', (lang) => {
+    const t = i18n.getFixedT(lang);
+    for (const [key, params] of [
+      ['chart.dropBubble', { time: '18:00', mg: 12 }],
+      ['add.impact', { mg: '+12' }],
+      ['stats.dayAria', { day: 'Friday', mg: 60, bed: 12 }],
+    ] as const) expect(t(key, params)).toMatch(/estim|≈/i);
+  });
+
+  it.each(['fr', 'en'])('formats complete quantity messages in %s', (lang) => {
+    const t = i18n.getFixedT(lang);
+    expect(t('drink.quantity', { mg: formatNumber(60.5, lang as 'fr' | 'en') }))
+      .toBe(lang === 'fr' ? '60,5 mg' : '60.5 mg');
+    expect(t('dock.quantity', { mg: 120 })).toBe('+120 mg');
+    expect(t('learn.preview', { drink: 'Espresso', mg: 60 })).toBe('Espresso · 60 mg');
+    expect(formatApproxMg(0.5, t)).toBe('< 1 mg');
+    expect(formatApproxMg(12, t)).toBe('≈ 12 mg');
+    expect(t('legal.fontCredit')).toBe('Mona Sans (GitHub), <licence>SIL OFL 1.1</licence>');
   });
 });

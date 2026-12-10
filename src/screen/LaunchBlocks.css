@@ -1,0 +1,28 @@
+/* DESIGN §8.1 : l'app entre par blocs sous le voile, dès 1 520 ms. Sans mouvement réduit seulement. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-launch] .screen .header,
+  [data-launch] .screen .chart-card,
+  [data-launch] .screen .bed-row,
+  [data-launch] .screen .recent,
+  [data-launch] .screen .dock { opacity: 0; transform: translateY(14px); }
+  [data-launch] .screen .chart-card .dither-chart > svg:first-child { clip-path: inset(0 100% 0 0); }
+
+  [data-launch='enter'] .screen .header,
+  [data-launch='enter'] .screen .chart-card,
+  [data-launch='enter'] .screen .bed-row,
+  [data-launch='enter'] .screen .recent,
+  [data-launch='enter'] .screen .dock {
+    opacity: 1;
+    transform: none;
+    transition: opacity .4s ease-out calc(var(--i) * 60ms), transform .45s ease-out calc(var(--i) * 60ms);
+  }
+  [data-launch='enter'] .screen .chart-card .dither-chart > svg:first-child {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path .45s cubic-bezier(.77, 0, .175, 1) 120ms;
+  }
+  .screen .header { --i: 0; }
+  .screen .chart-card { --i: 1; }
+  .screen .bed-row { --i: 2; }
+  .screen .recent { --i: 3; }
+  .screen .dock { --i: 4; }
+}

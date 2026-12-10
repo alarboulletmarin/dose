@@ -25,11 +25,11 @@
   opacity: 0;
   touch-action: none;
   cursor: pointer;
-  transition: opacity var(--dur-scrim) ease;
+  transition: opacity var(--dur-scrim-close) ease-out;
 }
 
 .sheet-host[data-scrim='light'] .sheet-host__scrim { background: var(--scrim-light); }
-.sheet-host[data-open] .sheet-host__scrim { opacity: 1; }
+.sheet-host[data-open] .sheet-host__scrim { opacity: 1; transition-duration: var(--dur-scrim-open); }
 
 .sheet {
   position: relative;
@@ -43,18 +43,14 @@
   background: var(--sheet);
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   transform: translateY(100%);
-  transition:
-    transform var(--dur-sheet-close) var(--ease-sheet),
-    height var(--dur-sheet-close) ease;
+  transition: transform var(--dur-sheet-close) var(--ease-sheet);
 }
 
 .sheet:focus-visible { outline: none; }
 
 .sheet-host[data-open] .sheet {
   transform: none;
-  transition:
-    transform var(--dur-sheet-open) var(--ease-sheet),
-    height var(--dur-sheet-close) ease;
+  transition: transform var(--dur-sheet-open) var(--ease-sheet);
 }
 
 .sheet__header {
@@ -121,7 +117,8 @@
 .sheet__close > span { width: 30px; height: 30px; }
 .sheet__icon { width: 32px; height: 32px; flex: none; }
 
-.sheet__header svg {
+/* icônes en trait ; le pictogramme de Modifier est en pixels pleins */
+.sheet__header svg:not(.pictogram) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -169,8 +166,7 @@
   border-radius: var(--r-sheet);
   opacity: 0;
   transform: none;
-  transition:
-    opacity var(--dur-sheet-close) ease;
+  transition: opacity var(--dur-sheet-close) ease-out;
 }
 
 .sheet-host[data-layout='desktop'][data-open] .sheet {
@@ -180,9 +176,3 @@
 
 .sheet-host[data-layout='desktop'] .sheet__header { padding: 16px 22px 6px; cursor: auto; touch-action: auto; }
 .sheet-host[data-layout='desktop'] .sheet__body { padding: 4px 22px 24px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet-host,
-  .sheet-host__scrim,
-  .sheet-host .sheet { transition: none !important; }
-}

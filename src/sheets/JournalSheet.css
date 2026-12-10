@@ -1,4 +1,4 @@
-.journal__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
+.journal__head { min-height: var(--target); display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
 .journal__head button { flex: none; }
 .journal__row { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .journal__row:focus-visible { outline-offset: -2px; }
@@ -6,15 +6,12 @@
 .journal__row > time { min-width: 46px; color: var(--muted); font-size: var(--fs-secondary); }
 .journal__row > svg { flex: none; }
 .journal__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.journal__check { flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: var(--r-round); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.journal__check { flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: var(--r-round); display: grid; place-items: center; }
 .journal__row[aria-checked='true'] .journal__check { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .journal__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .journal__actions button, .journal__done { min-height: 48px; padding: 8px; border: 1px solid var(--sep); border-radius: var(--r-button); background: none; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .journal__actions button:last-child, .journal__done { border: 0; background: var(--accent); color: var(--on-accent); }
 .journal__actions button:disabled { background: var(--s2); color: var(--muted); cursor: default; }
 .journal__done { flex: none; }
-.journal__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 12px; border-radius: var(--r-group); background: var(--s2); }
-.journal__day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: var(--fs-secondary); color: var(--muted); }
-.journal__pixels { min-height: 118px; display: flex; flex-direction: column-reverse; gap: 2px; }
-.journal__pixels > span { width: 18px; height: 4px; background: var(--accent); }
+.journal__stats { display: flex; align-items: center; gap: 12px; }
 @media (max-width: 359px) { .journal__row { gap: 7px; padding-inline: 8px; font-size: var(--fs-secondary); } }

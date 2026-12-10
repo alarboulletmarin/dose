@@ -7,6 +7,7 @@ import { Group, Note } from './ui/Group';
 import { swapShortcut } from './ui/logic';
 import { Segmented } from './ui/Segmented';
 import './FavSheet.css';
+import { Check } from '@/ui/icons';
 
 export function FavSheet() {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export function FavSheet() {
               <span className="row__meta">
                 {b.mg} {t('read.unit')}
                 <span className="fav__check" aria-hidden="true">
-                  {b.id === current ? '✓' : ''}
+                  {b.id === current && <Check />}
                 </span>
               </span>
             </button>

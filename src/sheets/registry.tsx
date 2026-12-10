@@ -3,6 +3,7 @@ import type { SheetId } from './sheetStack';
 import { AddSheet } from './AddSheet';
 import { EditSheet } from './EditSheet';
 import { JournalSheet } from './JournalSheet';
+import { StatsSheet } from './StatsSheet';
 import { BedSheet } from './BedSheet';
 import { LearnSheet } from './LearnSheet';
 import { SettingsSheet } from './SettingsSheet';
@@ -16,6 +17,7 @@ export const SHEET_CONTENT: Record<SheetId, ComponentType> = {
   add: AddSheet,
   edit: EditSheet,
   journal: JournalSheet,
+  stats: StatsSheet,
   bed: BedSheet,
   learn: LearnSheet,
   settings: SettingsSheet,

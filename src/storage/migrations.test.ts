@@ -5,6 +5,13 @@ import { DEFAULT_SETTINGS } from './types';
 const empty = { settings: DEFAULT_SETTINGS, intakes: [] };
 
 describe('migrate', () => {
+  it('defaults the tour to unseen and preserves only boolean completion', () => {
+    expect(normalizeSettings({}).tourDone).toBe(false);
+    expect(normalizeSettings({ tourDone: true }).tourDone).toBe(true);
+    expect(normalizeSettings({ tourDone: 'true' }).tourDone).toBe(false);
+    expect(normalizeSettings({}, { ...DEFAULT_SETTINGS, tourDone: true }).tourDone).toBe(true);
+  });
+
   it.each([null, undefined, {}, [], 'x', 3])('returns defaults for %j', (raw) => {
     expect(migrate(raw)).toEqual(empty);
   });

@@ -1,6 +1,6 @@
-// Trame du graphique (DESIGN.md §4), portée de reference/prototype/App.dc.html. Pur.
+// Trame du graphique (DESIGN.md §4), portée du prototype v4 (claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn). Pur.
 // Coordonnées en cellules, y vers le bas ; la ligne 0 des données est en bas.
-import { BAYER4 } from '../brand/bean.ts';
+import { nz } from './noise.ts';
 
 export type DitherOpts = {
   rows: number;
@@ -10,7 +10,20 @@ export type DitherOpts = {
   toCol?: number; // exclu
   /** mg déjà dessinés par colonne : seules les cellules au-dessus de ce trait sont remplies (aperçu). */
   base?: readonly number[];
+  /** Poussière au-dessus du sommet (DESIGN §4.2) : calques du graphique seulement. */
+  dust?: boolean;
+  /** Seuil fixe `densité > nz`, sans profil vertical : aperçu (§4.2) et carrés du mois (§5.4). */
+  flat?: boolean;
+  /** Graine du grain par cellule (colonne, ligne de données) : frisson de l'arrivée (§4.2). 0 par défaut. */
+  seed?: (col: number, row: number) => number;
 };
+
+const DUST_SEED = 3;
+const DUST_ROWS = 5;
+
+/** Probabilité d'un grain à la distance k (≥ 1) du sommet. */
+export const dustChance = (k: number, density: number): number =>
+  0.13 * Math.exp(-(k - 1) / 1.2) * (density < 1 ? 0.6 : 1);
 
 export function yMax(peakMg: number): number {
   return Math.max(200, Math.ceil((peakMg + 150) / 100) * 100);
@@ -27,14 +40,27 @@ export function columnTimes(from: number, to: number, cols: number): number[] {
 export const pixel = (x: number, y: number) => `M${x} ${y}m.1 .1h.8v.8h-.8z`;
 
 export function ditherPath(values: readonly number[], opts: DitherOpts): string {
-  const { rows, density, base, fromCol = 0, toCol = values.length } = opts;
+  const { rows, density, base, dust, flat, seed, fromCol = 0, toCol = values.length } = opts;
   let d = '';
   for (let i = Math.max(0, fromCol); i < Math.min(values.length, toCol); i++) {
     const h = (values[i]! / opts.yMax) * rows;
     const first = base ? Math.max(0, Math.floor((base[i]! / opts.yMax) * rows) + 1) : 0;
-    for (let r = first; r < Math.min(Math.floor(h), rows); r++)
-      if (cellIntensity(r, h, density) > (BAYER4[r % 4]![i % 4]! + 0.5) / 16) d += pixel(i, rows - 1 - r);
+    const top = Math.floor(h);
+    for (let r = first; r < Math.min(top, rows); r++)
+      if ((flat ? density : cellIntensity(r, h, density)) > nz(i, r, seed?.(i, r))) d += pixel(i, rows - 1 - r);
+    // les grains restent au-dessus de la ligne du sommet : le trait `--line` n'est jamais touché
+    if (dust && h > 0.3)
+      for (let k = 1; k <= DUST_ROWS && top + k < rows; k++)
+        if (nz(i, top + k, DUST_SEED) < dustChance(k, density)) d += pixel(i, rows - 1 - (top + k));
   }
+  return d;
+}
+
+/** Tête de lecture (DESIGN §4.4) : une colonne de pixels, toutes les lignes, dans la cellule de l'heure. */
+export function nowColumn(nowCol: number, cols: number, rows: number): string {
+  const x = Math.min(cols - 1, Math.floor(nowCol));
+  let d = '';
+  for (let y = 0; y < rows; y++) d += pixel(x, y);
   return d;
 }
 
@@ -56,7 +82,6 @@ export function topLinePath(
   return d;
 }
 
-/** Graduations tous les 100 mg, une colonne sur deux. `y` est la ligne SVG. */
 /** Graduations tous les 100 mg (DESIGN §4.3) ; au-delà, 200, 500 ou 1000 mg pour garder au moins 8 lignes entre deux. */
 export function gridLines(rows: number, max: number): { mg: number; y: number }[] {
   const step = [100, 200, 500, 1000].find((s) => (s / max) * rows >= 8) ?? 1000;

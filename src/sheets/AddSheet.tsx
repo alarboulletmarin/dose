@@ -1,9 +1,8 @@
-import { useLayoutEffect, useState, type CSSProperties } from 'react';
+import { useLayoutEffect } from 'react';
 import { useTranslation, currentLang } from '@/i18n';
 import { formatMg, formatTime, formatApproxMg } from '@/i18n/format';
-import { Pictogram } from '@/brand/Pictogram';
-import { BEVERAGES, drinkName, getBeverage, type Category } from '@/data/beverages';
-import { bedtimeOn } from '@/engine/daily';
+import { drinkName, getBeverage } from '@/data/beverages';
+import { bedtimeOn, dailyIntake, doseDayOf } from '@/engine/daily';
 import { amountAt, peakOf } from '@/engine/model';
 import { simulate } from '@/engine/series';
 import { pickBounds, stepTime, STEP_MS } from '@/chart/pick';
@@ -11,10 +10,10 @@ import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { useDose } from '@/state/store';
 import { setDraft, useAddDraft } from '@/state/addDraft';
 import { useAddDrink } from '@/state/useAddDrink';
-import { Plus } from '@/ui/icons';
+import { Plus, ArrowRight } from '@/ui/icons';
+import { DrinkPicker } from './ui/DrinkPicker';
+import { efsaNoticeKeys } from './ui/logic';
 import './AddSheet.css';
-
-const CATEGORIES: readonly Category[] = ['coffee', 'tea', 'energy'];
 
 export function AddSheet() {
   return <AddForm />;
@@ -27,7 +26,6 @@ export function AddForm() {
   const add = useAddDrink();
   const { at, drinkId } = useAddDraft();
   const { handlers, swallowsClick } = useDrinkDrag();
-  const [category, setCategory] = useState<Category>('coffee');
   // chaque ouverture repart sans boisson choisie
   useLayoutEffect(() => setDraft({ drinkId: null }), []);
 
@@ -58,6 +56,8 @@ export function AddForm() {
     peak = { mg: `≈ ${formatMg(total)}`, time: formatTime(Math.round(peakAt / STEP_MS) * STEP_MS, lang) };
   }
 
+  const efsa = drink ? efsaNoticeKeys(drink.mg, dailyIntake(intakes, doseDayOf(time)) + drink.mg) : [];
+
   const cta = !drink
     ? t('add.pick')
     : at === null
@@ -66,41 +66,7 @@ export function AddForm() {
 
   return (
     <>
-      <div className="add__cats" role="group" aria-label={t('add.cat.label')} style={{ '--cat': CATEGORIES.indexOf(category) } as CSSProperties}>
-        <span className="add__thumb" aria-hidden="true" />
-        {CATEGORIES.map((c) => (
-          <button key={c} type="button" className="add__cat" aria-pressed={c === category} onClick={() => setCategory(c)}>
-            {t(`add.cat.${c}`)}
-          </button>
-        ))}
-      </div>
-      <div key={category} className="add__drinks" role="group" aria-label={t('add.drinks')}>
-        {BEVERAGES.filter((b) => b.category === category).map((b) => {
-          const on = b.id === drinkId;
-          const name = t(`drink.${b.id}`);
-          return (
-            <button
-              key={b.id}
-              type="button"
-              className="add__drink"
-              aria-pressed={on}
-              data-drink={b.id}
-              {...handlers}
-              onClick={(e) => {
-                if (!swallowsClick(e)) setDraft({ drinkId: on ? null : b.id });
-              }}
-              onContextMenu={(e) => e.preventDefault()}
-            >
-              <Pictogram id={b.id} size={20} />
-              <span className="add__name">
-                {on && <span aria-hidden="true">✓ </span>}
-                {t(`drink.${b.id}Short`, { defaultValue: name })}
-              </span>
-              <span className="add__mg">{b.mg} {t('read.unit')}</span>
-            </button>
-          );
-        })}
-      </div>
+      <DrinkPicker value={drinkId} onPick={(id) => setDraft({ drinkId: id })} drag={{ handlers, swallowsClick }} />
       <div className="add__time">
         <span className="add__time-label">{t('add.time')}</span>
         <div className="add__stepper">
@@ -129,7 +95,7 @@ export function AddForm() {
             {formatApproxMg(sim ? sim.without : amountAt(intakes, bedAt, params), t)}
             {sim && (
               <>
-                <span aria-hidden="true"> → </span>
+                <span className="add__arrow" aria-hidden="true"><ArrowRight size={12} /></span>
                 <strong>{formatApproxMg(sim.with, t)}</strong>
               </>
             )}
@@ -145,6 +111,9 @@ export function AddForm() {
             <span>{t('add.pickHint')}</span>
           )}
         </p>
+        {efsa.map((k) => (
+          <p key={k} className="add__efsa">{t(k)}</p>
+        ))}
       </div>
       <button
         type="button"

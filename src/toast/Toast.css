@@ -1,0 +1,137 @@
+.toaster {
+  --toast-h: 48px;
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(104px + max(12px, env(safe-area-inset-bottom)));
+  height: var(--toast-h);
+  z-index: 20;
+}
+
+/* bandeau d'heure du dock sous le toast : il monte d'autant */
+.toaster--raised { bottom: calc(140px + max(12px, env(safe-area-inset-bottom))); }
+.toaster--open { height: calc(var(--toast-h) + (var(--n) - 1) * (var(--toast-h) + 8px)); }
+.toaster--empty { pointer-events: none; }
+.toaster--hidden { pointer-events: none; }
+
+.toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--toast-h);
+  border-radius: var(--r-toast);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 500;
+  touch-action: none;
+  transform-origin: bottom center;
+  transform: var(--t);
+  opacity: 1;
+  transition: transform 0.4s ease, opacity 0.3s ease;
+}
+
+/* entrée : part du bas, posée par data-mounted après le premier rendu */
+.toast:not([data-mounted]) { transform: translateY(140%); opacity: 0; }
+.toast--leaving { transform: translateY(12px) var(--t); opacity: 0; pointer-events: none; }
+.toast--swiped { transform: translateY(140%); }
+.toaster--hidden .toast { opacity: 0; }
+
+.toast__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 16px;
+  transition: opacity 0.3s ease;
+}
+/* contenu des toasts de derrière (et pile cachée) : masqué, hors tabulation (inert) */
+.toast__inner[inert] { opacity: 0; }
+
+.toast__body { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.toast__lines { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* repère EFSA après un ajout : deux lignes en plus, toute la pile à la même hauteur (DESIGN §5.4) */
+.toaster.toaster--note { --toast-h: 74px; }
+.toast__note { font-size: 13px; font-weight: 400; line-height: 1.25; white-space: normal; }
+.toast__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* action en pastille inversée (DESIGN §6) : cible de 44 px, pastille de 32 px */
+.toast__action {
+  flex: none;
+  height: var(--target);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.toast__action > span {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-round);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* variante mise à jour : marges de 12 px, texte 14 px */
+.toast--update { left: -4px; right: -4px; font-size: 14px; }
+.toast--update .toast__inner { padding: 0 2px 0 14px; }
+.toast__text--wrap { flex: 1; min-width: 0; overflow: visible; white-space: normal; line-height: 1.25; }
+.toast__text b { font-weight: 600; }
+
+.toast--update button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.toast__pill > span {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-round);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toast--update .toast__link {
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.toast--update .toast__later { width: var(--target); opacity: 0.7; }
+.toast__later svg { fill: none; stroke: currentColor; stroke-linecap: round; }
+
+@media (min-width: 640px) {
+  .toaster { left: 50%; right: auto; width: 420px; margin-left: -210px; }
+  .toast--update { left: 0; right: 0; }
+}
+@media (min-width: 1024px) {
+  .toaster { --toast-h: 50px; }
+}
+
+/* mouvement réduit : seul le fondu reste, les déplacements sont coupés */
+@media (prefers-reduced-motion: reduce) {
+  /* !important : base.css coupe toutes les transitions ; ici le fondu reste (DESIGN §5.4) */
+  .toast { transition: opacity 0.3s ease !important; }
+  .toast__inner { transition: opacity 0.3s ease !important; }
+  .toast:not([data-mounted]),
+  .toast--leaving,
+  .toast--swiped { transform: var(--t); }
+}

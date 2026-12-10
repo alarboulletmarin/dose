@@ -4,12 +4,12 @@ import { formatMg, formatTime } from '@/i18n/format';
 import { DitherChart, FOOT_ROWS } from '@/chart/DitherChart';
 import { Axis } from '@/chart/Axis';
 import { yMax } from '@/chart/dither';
-import { useAnimatedValues } from '@/chart/useAnimatedValues';
-import { Info, Plus, Pencil, Trash } from '@/ui/icons';
-import { Bubble, DragFollower, ExploreMarks, Scrubber } from '@/chart/Explore';
+import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
+import { Info, Plus, Pencil, Trash, TrendUp, TrendDown, Peak, Rest } from '@/ui/icons';
+import { Bubble, DragFollower, NowTag, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
 import { drinkName, getBeverage } from '@/data/beverages';
-import { amountAt } from '@/engine/model';
+import { amountAt, trendAt } from '@/engine/model';
 import { simulate } from '@/engine/series';
 import { useDose } from '@/state/store';
 import { setDraft, useAddDraft } from '@/state/addDraft';
@@ -20,13 +20,14 @@ import { Marks } from '@/chart/Marks';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import './ChartCard.css';
 import { useLayout } from '@/ui/useLayout';
+import { dismissAll } from '@/toast';
 
-const TREND: Record<Trend, { key: string; glyph: string }> = {
-  rising: { key: 'read.trend.up', glyph: '▲' },
-  falling: { key: 'read.trend.down', glyph: '▼' },
+const TREND: Record<Trend, { key: string; Glyph: typeof TrendUp }> = {
+  rising: { key: 'read.trend.up', Glyph: TrendUp },
+  falling: { key: 'read.trend.down', Glyph: TrendDown },
   // dQ/dt ≈ 0 au-dessus de 1 mg : on est au pic
-  stable: { key: 'read.trend.peak', glyph: '○' },
-  rest: { key: 'read.trend.rest', glyph: '○' },
+  stable: { key: 'read.trend.peak', Glyph: Peak },
+  rest: { key: 'read.trend.rest', Glyph: Rest },
 };
 
 type Props = { model: DayModel; cols: number; rows: number; onLearn: () => void; onNow: () => void; onAdd: () => void };
@@ -60,9 +61,27 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
   const desktop = useLayout() === 'desktop';
   const adding = dose.sheets.at(-1) === 'add' || (desktop && dose.sheets.length === 0 && drinkId !== null);
 
-  const [read] = useAnimatedValues([picked === null ? model.readMg : amountAt(intakes, picked, params)], picked === null ? 450 : 0);
-  const trend = TREND[model.trend];
-  const readTime = formatTime(model.readAt, lang);
+  // le chiffre suit la courbe par la même boucle : le nœud texte est écrit par ref, sans rendu
+  const mgNode = useRef<HTMLSpanElement>(null);
+  const prefix = useRef('');
+  const write = (v: number) => {
+    if (mgNode.current) {
+      mgNode.current.textContent = prefix.current + formatMg(v);
+      // quatre chiffres : la valeur cède de la place sur les écrans étroits (ChartCard.css)
+      mgNode.current.toggleAttribute('data-long', v >= 999.5);
+    }
+  };
+  const readAt = picked ?? model.readAt;
+  const readMg = picked === null ? model.readMg : amountAt(intakes, picked, params);
+  const read = useAnimatedValues([readMg], (v) => write(v[0] ?? 0), { ms: picked === null ? MORPH_MS : 0 });
+  // le préfixe « ≈ » (prise sélectionnée) change sans animation
+  const approx = Boolean(selected);
+  useLayoutEffect(() => {
+    prefix.current = approx ? '≈ ' : '';
+    write(read.current[0] ?? 0);
+  }, [approx, read]);
+  const trend = TREND[picked === null ? model.trend : trendAt(intakes, readAt, params)];
+  const readTime = formatTime(readAt, lang);
   const caption =
     selected && selectedParams
       ? t(selectedMg < 1 ? 'mark.captionGone' : 'mark.caption', { ...selectedParams, mg: `≈ ${formatMg(selectedMg)}` })
@@ -72,7 +91,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
           ? t('read.estimateNow', { time: readTime })
           : t('read.estimateBed', { time: readTime });
   const summary = t('chart.summary', {
-    mg: formatMg(model.readMg),
+    mg: formatMg(readMg),
     time: readTime,
     trend: t(trend.key),
     bedMg: formatMg(model.bedMg),
@@ -104,7 +123,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
     <section className="chart-card card" aria-label={t('chart.label', { summary: '' }).trim()}>
       <div className="chart-card__read">
         <p className="chart-card__value">
-          <span className="chart-card__mg">{selected ? `≈ ${formatMg(read ?? 0)}` : formatMg(read ?? 0)}</span>
+          <span className="chart-card__mg" ref={mgNode}></span>
           <span className="chart-card__unit">{t('read.unit')}</span>
         </p>
         {selected && selectedParams ? (
@@ -115,7 +134,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
         ) : picked === null ? (
           <button type="button" className="chart-card__trend" onClick={onLearn}>
             <span className="chart-card__trend-label">
-              <span className="chart-card__glyph" aria-hidden="true">{trend.glyph}</span>
+              <span className="chart-card__glyph" aria-hidden="true"><trend.Glyph /></span>
               {t(trend.key)}
             </span>
             <Info />
@@ -130,7 +149,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
       <div className="chart-card__caption">
         <span className="chart-card__caption-text">{selected && <Pictogram id={selected.drinkId} size={14} />}<span>{caption}</span></span>
         {(selected || !model.isToday || picked !== null) && (
-          <button type="button" className="link-button chart-card__link" data-mark-actions onClick={selected ? () => dose.selectIntake(null) : onNow}>
+          <button type="button" className="text-action text-action--small" data-mark-actions onClick={selected ? () => dose.selectIntake(null) : onNow}>
             {t(selected ? 'read.close' : 'read.now')}
           </button>
         )}
@@ -169,7 +188,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
               onDeselect={selected ? () => dose.selectIntake(null) : undefined}
               onPick={(time) => {
                 dose.selectIntake(null);
-                dose.dismissToast();
+                dismissAll();
                 setDraft({ at: time });
               }}
             />
@@ -178,6 +197,9 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
               <Bubble ratio={ratio(picked)} accent={adding}>
                 {formatTime(picked, lang)}
               </Bubble>
+            )}
+            {model.nowCol !== null && picked === null && !selected && !drag && (
+              <NowTag nowCol={model.nowCol} cols={cols}>{t('chart.nowTag')}</NowTag>
             )}
             {drag && <div className="explore__zone" aria-hidden="true" />}
             {drag && drag.at !== null && sim && (

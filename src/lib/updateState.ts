@@ -6,6 +6,7 @@ export type PendingUpdate = {
   /** null : le worker en attente n'a pas répondu */
   version: string | null;
   releases: Release[] | null;
+  releasesEn?: Release[] | null;
   apply: () => void;
 };
 
@@ -24,19 +25,28 @@ const subscribe = (listener: () => void) => {
 
 export const usePendingUpdate = (): PendingUpdate | null => useSyncExternalStore(subscribe, () => pending);
 
-export type WorkerInfo = { version: string; releases: Release[] };
+export type WorkerInfo = { version: string; releases: Release[]; releasesEn?: Release[] };
 
-/** Demande sa version au worker en attente ; null s'il se tait. */
-export function askVersion(worker: Pick<ServiceWorker, 'postMessage'>, timeoutMs = 1500): Promise<WorkerInfo | null> {
+/** Demande sa version au worker en attente ; null s'il se tait. Une réponse tardive arrive ensuite par onLate. */
+export function askVersion(
+  worker: Pick<ServiceWorker, 'postMessage'>,
+  timeoutMs = 1500,
+  onLate?: (info: WorkerInfo) => void,
+): Promise<WorkerInfo | null> {
   return new Promise((resolve) => {
     const channel = new MessageChannel();
-    const done = (info: WorkerInfo | null) => {
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      resolve(null);
+      if (!onLate) channel.port1.close();
+    }, timeoutMs);
+    channel.port1.onmessage = (e: MessageEvent<WorkerInfo>) => {
       clearTimeout(timer);
       channel.port1.close();
-      resolve(info);
+      if (late) onLate?.(e.data);
+      else resolve(e.data);
     };
-    const timer = setTimeout(() => done(null), timeoutMs);
-    channel.port1.onmessage = (e: MessageEvent<WorkerInfo>) => done(e.data);
     worker.postMessage({ type: 'DOSE_VERSION' }, [channel.port2]);
   });
 }

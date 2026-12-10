@@ -14,7 +14,7 @@ async function storeSettings(page: import('@playwright/test').Page, patch: Recor
       r.onerror = () => ko(r.error);
     });
     const tx = db.transaction('keyval', 'readwrite');
-    tx.objectStore('keyval').put({ halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'], ...p }, 'dose:v1:settings');
+    tx.objectStore('keyval').put({ tourDone: true, halfLifeH: 5, bedtime: '23:00', theme: 'auto', lang: 'auto', shortcuts: ['esp', 'dbl', 'noi'], ...p }, 'dose:v1:settings');
     await new Promise((ok) => (tx.oncomplete = ok));
   }, patch);
 }
@@ -28,7 +28,7 @@ test('installable : manifeste en PNG et aucune erreur d’installabilité', asyn
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
-  expect(manifest.name).toBe('dose');
+  expect(manifest.name).toBe('tadose');
   expect(manifest.icons.map((i: { src: string }) => i.src)).toEqual(['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']);
   for (const i of manifest.icons) expect((await page.request.get('/' + i.src)).headers()['content-type']).toBe('image/png');
   const cdp = await page.context().newCDPSession(page);
@@ -45,17 +45,17 @@ test('hors ligne après la première visite', async ({ page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aujourd’hui');
-  const font = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Instrument Sans"')));
+  const font = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Mona Sans"')));
   expect(font).toBe(true);
 });
 
 test.describe('thème', () => {
   for (const [scheme, stored, bg, meta] of [
-    ['dark', null, 'rgb(17, 17, 15)', '#11110F'],
-    ['light', null, 'rgb(245, 239, 223)', '#F5EFDF'],
-    ['dark', 'light', 'rgb(245, 239, 223)', '#F5EFDF'],
-    ['light', 'dark', 'rgb(17, 17, 15)', '#11110F'],
-    ['dark', 'nimporte', 'rgb(17, 17, 15)', '#11110F'],
+    ['dark', null, 'rgb(13, 10, 8)', '#0D0A08'],
+    ['light', null, 'rgb(247, 238, 220)', '#F7EEDC'],
+    ['dark', 'light', 'rgb(247, 238, 220)', '#F7EEDC'],
+    ['light', 'dark', 'rgb(13, 10, 8)', '#0D0A08'],
+    ['dark', 'nimporte', 'rgb(13, 10, 8)', '#0D0A08'],
   ] as const) {
     test(`système ${scheme}, réglage ${stored ?? 'absent'}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
@@ -74,16 +74,16 @@ test('un thème choisi résiste au changement du système', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 239, 223)');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F5EFDF');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 238, 220)');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F7EEDC');
 });
 
 test('Auto suit le changement du système', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 17, 15)');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#11110F');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 10, 8)');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0D0A08');
 });
 
 test.describe('langue', () => {

@@ -4,23 +4,10 @@
 .learn__text { margin: 0; padding: 0 4px; font-size: 16px; line-height: 1.5; }
 
 .learn__phases { margin: 0; padding: 0; list-style: none; }
-.learn__phases li { display: flex; gap: 12px; padding: 12px 14px; }
+.learn__phases li { position: relative; display: flex; gap: 12px; padding: 12px 14px; }
 .learn__phases li > span:last-child { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .learn__phases strong { font-size: 16px; font-weight: 600; color: var(--fg); }
 
-.learn__num {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid var(--muted);
-  border-radius: var(--r-round);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-}
+.learn__column-space { width: 22px; flex: none; }
 
-.learn__phases [aria-current] .learn__num { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .learn__limits { margin: 0; padding: 0 4px 0 22px; font-size: var(--fs-body); line-height: 1.5; }

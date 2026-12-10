@@ -31,5 +31,5 @@ export function formatMg(mg: number): string {
 
 /** « ≈ 77 mg », mais « < 1 mg » sans « ≈ » : « < 1 » dit déjà l'à-peu-près. */
 export function formatApproxMg(mg: number, t: TFunction): string {
-  return mg < 1 ? `${formatMg(mg)} ${t('read.unit')}` : t('bed.value', { mg: formatMg(mg) });
+  return mg < 1 ? t('bed.lessThanOne') : t('bed.value', { mg: formatMg(mg) });
 }

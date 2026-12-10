@@ -9,7 +9,7 @@ const intake = (i: number): Intake => ({
   mg: 60,
   takenAt: 1_790_000_000_000 + i * 60_000,
 });
-const current: Settings = { halfLifeH: 7, bedtime: '00:30', theme: 'dark', lang: 'en', shortcuts: ['col', 'mat', 'fil'] };
+const current: Settings = { tourDone: true, halfLifeH: 7, bedtime: '00:30', theme: 'dark', lang: 'en', shortcuts: ['col', 'mat', 'fil'] };
 const file = (over: object = {}) =>
   JSON.stringify({ app: 'dose', format: 1, settings: current, intakes: [intake(1)], ...over });
 const one = (over: object) => parseImport(file({ intakes: [{ ...intake(1), ...over }] }));
@@ -27,9 +27,16 @@ describe('export', () => {
     expect(parseImport(JSON.stringify(out))).toEqual({ ok: true, settings: current, intakes });
   });
 
+  it('marks the file tadose and still reads files exported as dose', () => {
+    expect(buildExport(current, [], new Date()).app).toBe('tadose');
+    expect(parseImport(file({ app: 'tadose' })).ok).toBe(true);
+    expect(parseImport(file({ app: 'dose' })).ok).toBe(true);
+    expect(parseImport(file({ app: 'autre' })).ok).toBe(false);
+  });
+
   it('names the file after the local date', () => {
-    expect(exportFileName(new Date(2026, 0, 5, 0, 0))).toBe('dose-2026-01-05.json');
-    expect(exportFileName(new Date(2026, 11, 31, 23, 59))).toBe('dose-2026-12-31.json');
+    expect(exportFileName(new Date(2026, 0, 5, 0, 0))).toBe('tadose-2026-01-05.json');
+    expect(exportFileName(new Date(2026, 11, 31, 23, 59))).toBe('tadose-2026-12-31.json');
   });
 });
 

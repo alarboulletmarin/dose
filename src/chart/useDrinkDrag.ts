@@ -4,6 +4,7 @@ import { useDose } from '@/state/store';
 import { getDraft, setDraft } from '@/state/addDraft';
 import { useAddDrink } from '@/state/useAddDrink';
 import { dropTime, exploreBounds } from './pick';
+import { dismissAll } from '@/toast';
 
 const THRESHOLD = 8;
 
@@ -51,7 +52,7 @@ export function useDrinkDrag() {
         if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < THRESHOLD) return false;
         p.on = true;
         dragged.current = true;
-        dose.dismissToast();
+        dismissAll();
         // Échap ou perte de focus : le geste est abandonné
         const onKey = (k: KeyboardEvent) => {
           if (k.key !== 'Escape') return;
@@ -71,7 +72,7 @@ export function useDrinkDrag() {
       const prev = getDraft().drag;
       const follower = document.querySelector<HTMLElement>('.explore__follower');
       if (follower && prev && prev.drinkId === drinkId && prev.at === at) {
-        follower.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        follower.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
         prev.x = e.clientX;
         prev.y = e.clientY;
       } else setDraft({ drag: { drinkId, x: e.clientX, y: e.clientY, at } });

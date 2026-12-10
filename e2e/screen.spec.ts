@@ -8,22 +8,22 @@ async function scenario(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(10, 30));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(14, 20));
   await page.clock.runFor(31_000);
 }
 
-test('scénario de la maquette : 99 mg à 14h20, ≈ 30 mg au coucher', async ({ page }) => {
+test('scénario de la maquette : 107 mg à 14h20, ≈ 32 mg au coucher', async ({ page }) => {
   await scenario(page);
   await page.clock.runFor(1000); // fin de l'animation du chiffre
-  await expect(page.locator('.chart-card__mg')).toHaveText('99');
+  await expect(page.locator('.chart-card__mg')).toHaveText('107');
   await expect(page.getByText('Estimation à 14h20, maintenant')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toContainText('≈ 30 mg');
+  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toContainText('≈ 32 mg');
   await expect(page.getByText('sous le repère de 100 mg')).toBeVisible();
   await expect(page.locator('.recent__row')).toHaveCount(2);
   await expect(page.locator('.recent__row').first()).toContainText('10h30');
   await expect(page.locator('.recent__count')).toHaveText('2');
-  await expect(page.getByRole('img', { name: /Caféine estimée 99 mg à 14h20/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Caféine estimée 107 mg à 14h20/ })).toBeVisible();
 });
 
 test('ajout rapide : toast, puis Annuler retire la prise', async ({ page }) => {
@@ -129,3 +129,67 @@ for (const [w, h] of SIZES) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/screen-${w}x${h}.png` });
   });
 }
+
+// Le titre le plus long reste lisible en entier, sans chevaucher les 4 ronds
+for (const [locale, name] of [['fr-FR', 'Jour précédent'], ['en-US', 'Previous day']] as const) {
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844]] as const) {
+    test.describe(`${w} × ${h}, ${locale}`, () => {
+    test.use({ locale, viewport: { width: w, height: h } });
+    test(`titre long entier en ${w} × ${h}, ${locale}`, async ({ page }) => {
+      await page.clock.install({ time: new Date(2026, 9, 3, 10) });
+      await page.goto('/');
+      for (let i = 0; i < 3; i++) await page.getByRole('button', { name }).click();
+      const m = await page.evaluate(() => {
+        const t = document.querySelector('.header__title')!;
+        const r = t.getBoundingClientRect();
+        const acts = document.querySelector('.header__actions')!.getBoundingClientRect();
+        const rounds = [...document.querySelectorAll('.header .round-button')].map((b) => b.getBoundingClientRect());
+        return { text: t.textContent, cutX: t.scrollWidth > t.clientWidth, cutY: t.scrollHeight - t.clientHeight > 1, right: r.right, actsLeft: acts.left, n: rounds.length, doc: document.documentElement.scrollHeight, vh: innerHeight, hdr: document.querySelector('.header')!.getBoundingClientRect().height, th: r.height, dateShown: !!document.querySelector('.header__date'), tw: r.width, sw: t.scrollWidth };
+      });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/title-${locale}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: 120 } });
+      expect(m.text).toMatch(/30/);
+      if (w < 375) {
+        expect(m.cutX).toBe(false); // le titre porte le jour, en entier
+        expect(m.cutY).toBe(false);
+        expect(m.th).toBeLessThanOrEqual(44.5); // deux lignes au plus, dans la hauteur des ronds
+      } else {
+        expect(m.cutX).toBe(false); // jour et mois abrégés : le titre tient en entier
+        expect(m.dateShown).toBe(false); // et la date n'est pas répétée au-dessus
+      }
+      expect(m.right).toBeLessThanOrEqual(m.actsLeft + 0.5);
+      expect(m.doc).toBeLessThanOrEqual(m.vh);
+    });
+    });
+  }
+}
+
+test('tête de lecture : colonne accent de pixels et étiquette « Maintenant », masquée sous une autre bulle', async ({ page }) => {
+  await scenario(page);
+  const tag = page.locator('.explore__now-tag');
+  await expect(tag).toHaveText('Maintenant');
+  // colonne : un pixel par ligne, une seule colonne, en --accent
+  const now = page.locator('.dither-chart__now');
+  const [cells, xs, fill] = await now.evaluate((el) => {
+    const d = el.getAttribute('d')!;
+    const x = [...d.matchAll(/M([\d.]+) /g)].map((m) => m[1]);
+    return [x.length, new Set(x).size, getComputedStyle(el).fill];
+  });
+  expect(cells).toBeGreaterThan(40);
+  expect(xs).toBe(1);
+  const accent = await page.evaluate(() => { const s = document.createElement('i'); s.style.color = 'var(--accent)'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; });
+  expect(fill).toBe(accent);
+  // une heure explorée prend le haut : l'étiquette part, la colonne reste
+  const box = (await page.locator('.dither-chart').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.4);
+  await expect(tag).toHaveCount(0);
+  await expect(now).toHaveCount(1);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/grain-explore.png` });
+});
+
+test('le grain ne bouge pas quand la courbe ne change pas', async ({ page }) => {
+  await scenario(page);
+  const d = () => page.locator('.dither-chart__past').getAttribute('d');
+  const a = await d();
+  await page.clock.runFor(2000);
+  expect(await d()).toBe(a);
+});

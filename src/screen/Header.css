@@ -18,13 +18,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 16px;
+  height: 20px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.header__caption .logo__wordmark { font-size: 13px; letter-spacing: var(--ls-title); }
 
 .header__sep,
 .header__date {
@@ -35,7 +34,7 @@
 .header__title {
   margin: 0;
   font-size: var(--fs-title);
-  font-weight: 600;
+  font-weight: 620;
   letter-spacing: var(--ls-title);
   line-height: 1.1;
   white-space: nowrap;
@@ -60,15 +59,27 @@
   .header__title { font-size: 22px; }
 }
 
-@media (max-height: 640px) and (max-width: 360px) {
+/* quatre ronds de 44 px : le wordmark, puis le logo, cèdent la place au titre */
+@media (max-height: 640px) and (max-width: 400px) {
   .header__caption .logo__wordmark { display: none; }
+}
+@media (max-width: 399px) {
+  .header { gap: 0; } /* les ronds de 44 px ont 4 px de marge : le titre gagne 8 px */
+}
+@media (max-width: 374px) {
+  /* repli : le jour reste lisible en entier, sur deux lignes de 16 px (taille du texte courant, DESIGN §3), sans ellipse.
+     Le wordmark de 20 px (§3) laisse trop peu de place au titre en dessous de 375 px : la date courte cède. */
+  .header__title { font-size: 16px; line-height: 1.2; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+  .header__caption .header__date, .header__caption .header__sep { display: none; }
+}
+@media (max-height: 640px) and (max-width: 374px) {
+  .header__caption { display: none; }
 }
 .header__days { display: flex; align-items: center; }
 @media (min-width: 1024px) {
   .header { position: relative; align-items: center; border-bottom: var(--hairline) solid var(--sep); }
   .header__caption { font-size: 15px; }
-  .header__caption .logo__wordmark { font-size: var(--fs-wordmark); }
   .header__days { position: absolute; left: 50%; transform: translateX(-50%); }
-  .header__days .header__title { font-size: 20px; min-width: 150px; max-width: 210px; text-align: center; }
+  .header__days .header__title { font-size: var(--fs-title); min-width: 150px; max-width: 320px; text-align: center; }
   .header__learn { padding: 0 16px; border-radius: var(--r-round); background: var(--s2); }
 }

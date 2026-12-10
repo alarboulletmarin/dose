@@ -1,10 +1,16 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation, currentLang } from '@/i18n';
-import { formatTime } from '@/i18n/format';
+import { formatNumber, formatTime } from '@/i18n/format';
 import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { Pictogram } from '@/brand/Pictogram';
 import { getBeverage } from '@/data/beverages';
 import { Clock, Plus } from '@/ui/icons';
+import { usePop } from '@/ui/usePop';
+import { useLayout } from '@/ui/useLayout';
+import { useDose } from '@/state/store';
+import { useToasts } from '@/toast/store';
+import { armFlight } from '@/fx/arrival';
+import { DockPlume } from './DockPlume';
 import './Dock.css';
 
 type Props = {
@@ -23,6 +29,10 @@ export const badgeLabel = (n: number) => (n > 9 ? '9+' : String(n));
 
 export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pickedAt, onNow }: Props) {
   const { t } = useTranslation();
+  const desktop = useLayout() === 'desktop';
+  const dose = useDose();
+  const toasts = useToasts();
+  const toastVisible = dose.sheets.length === 0 && dose.tourStep === null && toasts.length > 0;
   const timer = useRef<number | null>(null);
   const longPressed = useRef(false);
   const { handlers, abort, swallowsClick } = useDrinkDrag();
@@ -31,8 +41,12 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
     timer.current = null;
   };
 
+  // minuteur d'appui long nettoyé au démontage
+  useEffect(() => cancel, []);
+
   return (
     <nav className="dock" aria-label={t('dock.label')}>
+      {!desktop && <DockPlume hidden={pickedAt !== null || toastVisible} />}
       {pickedAt !== null && (
         <div className="dock__band">
           <Clock />
@@ -53,7 +67,7 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
             key={slot}
             type="button"
             className="dock__shortcut"
-            aria-label={t('dock.shortcutAria', { drink: name, mg: drink.mg })}
+            aria-label={t('dock.shortcutAria', { short, n, mg: formatNumber(drink.mg, currentLang()) })}
             data-drink={id}
             {...handlers}
             onPointerMove={(e) => {
@@ -83,16 +97,16 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
             onContextMenu={(e) => e.preventDefault()}
             onClick={(e) => {
               if (longPressed.current || swallowsClick(e)) return;
+              // toucher ou clic seulement : au clavier (detail 0), pas de vol
+              if (e.detail > 0) armFlight(id, e.currentTarget);
               onAdd(id);
             }}
           >
             <Pictogram id={id} size={16} />
             <span className="dock__name">{short}</span>
-            <span className="dock__mg">+{drink.mg} {t('read.unit')}</span>
+            <span className="dock__mg">{t('dock.quantity', { mg: formatNumber(drink.mg, currentLang()) })}</span>
             {n > 0 && (
-              <span className={bump === id ? 'dock__badge dock__badge--pop' : 'dock__badge'} aria-label={t('dock.badge', { n })}>
-                {badgeLabel(n)}
-              </span>
+              <Badge n={n} pop={bump === id} label={t('dock.badge', { n })} />
             )}
           </button>
         );
@@ -101,5 +115,15 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
         <Plus />
       </button>
     </nav>
+  );
+}
+
+function Badge({ n, pop, label }: { n: number; pop: boolean; label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  usePop(ref, pop, n);
+  return (
+    <span ref={ref} className="dock__badge" aria-label={label}>
+      {badgeLabel(n)}
+    </span>
   );
 }

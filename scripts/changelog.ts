@@ -11,6 +11,7 @@ export type Release = { version: string; date: string | null; sections: Partial<
 // Interne, Dépendances et le reste n'entrent pas dans l'app.
 const SECTIONS: Record<string, SectionId> = {
   'première version': 'first',
+  'first version': 'first',
   nouveau: 'added',
   added: 'added',
   amélioré: 'changed',
@@ -43,25 +44,30 @@ export function parseChangelog(markdown: string): Release[] {
 }
 
 /** Le worker en attente répond à la page : sa version et ses notes (SPEC §9.4). */
-export function swSnippet(version: string, releases: Release[]): string {
-  const answer = JSON.stringify({ version, releases });
+export function swSnippet(version: string, releases: Release[], releasesEn: Release[] = []): string {
+  const answer = JSON.stringify({ version, releases, releasesEn });
   return `\n;self.addEventListener('message',(e)=>{if(e.data&&e.data.type==='DOSE_VERSION'&&e.ports[0])e.ports[0].postMessage(${answer})});\n`;
 }
 
 if (import.meta.main) {
-  const releases = parseChangelog(readFileSync('CHANGELOG.md', 'utf-8'));
-  const json = `${JSON.stringify(releases, null, 2)}\n`;
-  const out = 'src/data/changelog.json';
+  // le français fait foi ; CHANGELOG.en.md porte les mêmes versions (SPEC §9.5)
+  const read = (f: string) => parseChangelog(readFileSync(f, 'utf-8'));
+  const json = (r: Release[]) => `${JSON.stringify(r, null, 2)}\n`;
+  const outs = [
+    ['src/data/changelog.json', json(read('CHANGELOG.md'))],
+    ['src/data/changelog.en.json', json(read('CHANGELOG.en.md'))],
+  ] as const;
   if (process.argv.includes('--sw')) {
     const { version } = JSON.parse(readFileSync('package.json', 'utf-8')) as { version: string };
-    appendFileSync('dist/sw.js', swSnippet(version, releases));
+    appendFileSync('dist/sw.js', swSnippet(version, read('CHANGELOG.md'), read('CHANGELOG.en.md')));
   } else if (process.argv.includes('--check')) {
-    if (readFileSync(out, 'utf-8') !== json) {
-      console.error(`${out} périmé : node scripts/changelog.ts`);
+    const stale = outs.filter(([f, content]) => readFileSync(f, 'utf-8') !== content);
+    if (stale.length) {
+      console.error(`${stale.map(([f]) => f).join(', ')} périmé : node scripts/changelog.ts`);
       process.exit(1);
     }
     console.log('changelog.json à jour');
   } else {
-    writeFileSync(out, json);
+    for (const [f, content] of outs) writeFileSync(f, content);
   }
 }

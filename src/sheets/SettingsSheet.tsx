@@ -11,6 +11,7 @@ import { ChevronSmall, ExternalArrow } from '@/ui/icons';
 import { BedtimeStepper } from './ui/BedtimeStepper';
 import { Group, Heading, Note, Row } from './ui/Group';
 import { Segmented } from './ui/Segmented';
+import { toast } from '@/toast';
 import './SettingsSheet.css';
 
 export const KOFI_URL = 'https://ko-fi.com/andrealarboulletmarin';
@@ -32,11 +33,11 @@ export function SettingsSheet() {
     const result = parseImport(text, settings);
     dose.closeSheets();
     if (!result.ok) {
-      dose.showToast({ text: t('toast.importError'), action: 'ok', ms: 8000 });
+      toast({ text: t('toast.importError'), action: 'ok', ms: 8000 });
       return;
     }
     const previous = dose.replaceAll(result.settings, result.intakes);
-    dose.showToast({
+    toast({
       // i18n.t et non t : le fichier a pu changer la langue
       text: i18n.t('toast.imported', { n: result.intakes.length }),
       action: 'undo',
@@ -69,6 +70,7 @@ export function SettingsSheet() {
           }
           onClick={() => pushSheet('news')}
         />
+        <Row label={t('tour.again')} onClick={dose.startTour} />
         <Row label={t('settings.method')} onClick={() => pushSheet('sources')} />
         <Row label={t('settings.legal')} onClick={() => pushSheet('legal')} />
         <a className="row" href={KOFI_URL} target="_blank" rel="noopener noreferrer" aria-label={t('settings.supportAria')}>

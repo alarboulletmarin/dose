@@ -7,15 +7,6 @@ import { applyTheme } from '@/lib/theme';
 import type { SheetId } from '@/sheets/sheetStack';
 import { stepDay } from './dayModel';
 
-export type ToastState = {
-  key: number;
-  text: string;
-  drinkId?: string;
-  action: 'undo' | 'ok';
-  ms: number;
-  undo?: () => void;
-};
-
 /** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav)… */
 export type SheetArg = string | number | null;
 
@@ -23,6 +14,10 @@ type Ctx = {
   selectedIntakeId: string | null;
   selectIntake: (id: string | null) => void;
   restoreIntakes: (intakes: Intake[]) => void;
+  tourStep: number | null;
+  startTour: () => void;
+  setTourStep: (step: number) => void;
+  finishTour: () => void;
   ready: boolean;
   persistent: boolean;
   settings: Settings;
@@ -32,7 +27,6 @@ type Ctx = {
   sheets: SheetId[];
   sheetArg: SheetArg;
   sheetOrigin: React.MutableRefObject<HTMLElement | null>;
-  toast: ToastState | null;
   setDay: (day: Date) => void;
   stepDay: (delta: number) => void;
   goToday: () => void;
@@ -46,8 +40,6 @@ type Ctx = {
   pushSheet: (id: SheetId, arg?: SheetArg) => void;
   backSheet: () => void;
   closeSheets: () => void;
-  showToast: (toast: Omit<ToastState, 'key'>) => void;
-  dismissToast: () => void;
 };
 
 const DoseContext = createContext<Ctx | null>(null);
@@ -76,6 +68,7 @@ function useNow(): number {
 export function DoseProvider({ children }: { children: ReactNode }) {
   const now = useNow();
   const [selectedIntakeId, selectIntake] = useState<string | null>(null);
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -83,9 +76,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
   const [day, setDay] = useState(() => doseDayOf(Date.now()));
   const [sheets, setSheets] = useState<SheetId[]>([]);
   const [sheetArg, setSheetArg] = useState<SheetArg>(null);
-  const [toast, setToast] = useState<ToastState | null>(null);
   const sheetOrigin = useRef<HTMLElement | null>(null);
-  const toastKey = useRef(0);
   const intakesRef = useRef(intakes);
   const settingsRef = useRef(settings);
 
@@ -96,6 +87,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       settingsRef.current = s.settings;
       intakesRef.current = s.intakes;
       setSettings(s.settings);
+      setTourStep(s.settings.tourDone ? null : 0);
       setIntakesState(s.intakes);
       setPersistent(s.persistent);
       applyTheme(s.settings.theme);
@@ -117,23 +109,37 @@ export function DoseProvider({ children }: { children: ReactNode }) {
     }
   }, [today]);
 
+  // une écriture qui échoue = les données ne seront pas conservées (bandeau)
+  const keepFlag = useCallback((ok: boolean) => { if (!ok) setPersistent(false); }, []);
+
   const commitIntakes = useCallback((next: Intake[]) => {
     intakesRef.current = next;
     setIntakesState(next);
-    void saveIntakes(next);
-  }, []);
+    void saveIntakes(next).then(keepFlag);
+  }, [keepFlag]);
 
   const commitSettings = useCallback((next: Settings) => {
     settingsRef.current = next;
     setSettings(next);
-    void saveSettings(next);
-  }, []);
+    void saveSettings(next).then(keepFlag);
+  }, [keepFlag]);
 
   const value = useMemo<Ctx>(
     () => ({
       selectedIntakeId,
       selectIntake,
       restoreIntakes: (restored) => commitIntakes([...intakesRef.current.filter((i) => !restored.some((r) => r.id === i.id)), ...restored]),
+      tourStep,
+      setTourStep,
+      startTour: () => {
+        setSheets([]);
+        selectIntake(null);
+        setTourStep(0);
+      },
+      finishTour: () => {
+        setTourStep(null);
+        commitSettings({ ...settingsRef.current, tourDone: true });
+      },
       ready,
       persistent,
       settings,
@@ -143,7 +149,6 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       sheets,
       sheetArg,
       sheetOrigin,
-      toast,
       setDay: (next) => { selectIntake(null); setDay(next); },
       stepDay: (delta) => { selectIntake(null); setDay((d) => stepDay(d, delta, Date.now())); },
       goToday: () => { selectIntake(null); setDay(doseDayOf(Date.now())); },
@@ -186,10 +191,8 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       },
       backSheet: () => setSheets((s) => s.slice(0, -1)),
       closeSheets: () => setSheets([]),
-      showToast: (t) => setToast({ ...t, key: ++toastKey.current }),
-      dismissToast: () => setToast(null),
     }),
-    [selectedIntakeId, ready, persistent, settings, intakes, now, day, sheets, sheetArg, toast, commitIntakes, commitSettings],
+    [selectedIntakeId, tourStep, ready, persistent, settings, intakes, now, day, sheets, sheetArg, commitIntakes, commitSettings],
   );
 
   return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;

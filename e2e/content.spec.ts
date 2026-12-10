@@ -16,7 +16,7 @@ async function scenario(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /^Ajouter Espresso/ }).click();
   await page.clock.setSystemTime(at(10, 30));
-  await page.getByRole('button', { name: /^Ajouter Double espresso/ }).click();
+  await page.getByRole('button', { name: /^Ajouter Double \+130 mg/ }).click();
   await page.clock.setSystemTime(at(14, 20));
   await page.clock.runFor(31_000);
 }
@@ -32,17 +32,17 @@ test('Coucher : valeur estimée, jauge, encore un café, note EFSA', async ({ pa
   await scenario(page);
   await page.locator('.bed-row').click();
   await expect(title(page)).toHaveText('Au coucher, 23h00');
-  await expect(page.locator('.bed-sheet__value')).toHaveText('≈ 30 mg');
+  await expect(page.locator('.bed-sheet__value')).toHaveText('≈ 32 mg');
   await expect(page.locator('.bed-sheet__text')).toContainText('la moitié d’un espresso');
   await expect(page.locator('.bed-sheet__text')).toContainText('Tu es sous le repère de 100 mg.');
-  await expect(dialog(page).getByRole('img', { name: /≈ 30 mg au coucher/ })).toBeVisible();
-  await expect(page.locator('.gauge__cells [data-on]')).toHaveCount(6);
+  await expect(dialog(page).getByRole('img', { name: /≈ 32 mg au coucher/ })).toBeVisible();
+  await expect(page.locator('.gauge__cells [data-on]')).toHaveCount(7);
   await expect(page.locator('.bed-sheet__drink strong')).toHaveCount(2);
   await expect(dialog(page)).toContainText('c’est un repère, pas une limite');
   // le coucher change la valeur, ici et sur l'écran
   await row(page, '30 minutes plus tôt').click();
   await expect(page.locator('.stepper__value')).toHaveText('22h30');
-  await expect(page.locator('.bed-sheet__value')).not.toHaveText('≈ 30 mg');
+  await expect(page.locator('.bed-sheet__value')).not.toHaveText('≈ 32 mg');
 });
 
 test('Comprendre : la première section suit l’état, puis les sources s’empilent', async ({ page }) => {
@@ -73,7 +73,11 @@ test('Réglages, Mentions, Sources : la pile et ses retours', async ({ page }) =
   await row(page, 'Retour : Réglages').click();
   await row(page, /Mentions/).click();
   await expect(title(page)).toHaveText('Mentions légales et crédits');
-  await expect(dialog(page).locator('.legal__todo').first()).toHaveText('à compléter');
+  // SPEC §11 : plus aucun champ à compléter, hébergeur et date renseignés
+  await expect(dialog(page)).not.toContainText('à compléter');
+  await expect(dialog(page)).toContainText('Vercel Inc.');
+  await expect(dialog(page)).toContainText('Covina, CA 91723');
+  await expect(dialog(page)).toContainText('Dernière mise à jour : 10 décembre 2026');
   await row(page, /Méthode/).click();
   await expect(row(page, 'Retour : Mentions')).toBeVisible();
   await row(page, 'Retour : Mentions').click();
@@ -83,7 +87,7 @@ test('Réglages, Mentions, Sources : la pile et ses retours', async ({ page }) =
 
 test('thème, langue, demi-vie et coucher : appliqués puis gardés au rechargement', async ({ page }) => {
   await scenario(page);
-  await expect(bedRow(page)).toHaveText('≈ 30 mg');
+  await expect(bedRow(page)).toHaveText('≈ 32 mg');
   await openSettings(page);
   await dialog(page).getByRole('radio', { name: 'Lente' }).check();
   await expect(dialog(page)).toContainText('en 7 h environ');
@@ -92,7 +96,7 @@ test('thème, langue, demi-vie et coucher : appliqués puis gardés au rechargem
   await dialog(page).getByRole('radio', { name: 'English' }).check();
   await expect(title(page)).toHaveText('Settings');
   await close(page);
-  await expect(bedRow(page)).not.toHaveText('≈ 30 mg');
+  await expect(bedRow(page)).not.toHaveText('≈ 32 mg');
   const slow = await bedRow(page).textContent();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -123,14 +127,14 @@ async function exportData(page: Page) {
 }
 
 const pick = (page: Page, content: string) =>
-  page.getByLabel('Importer un fichier dose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+  page.getByLabel('Importer un fichier tadose (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(content) });
 
 test('export puis import à l’identique ; Annuler restaure ; un fichier invalide ne change rien', async ({ page }) => {
   await scenario(page);
   await openSettings(page);
   await expect(row(page, /Exporter/)).toContainText('2 prises · JSON');
   const first = await exportData(page);
-  expect(first.name).toBe('dose-2026-12-04.json');
+  expect(first.name).toBe('tadose-2026-12-04.json');
   await expect(dialog(page)).toContainText('Fichier enregistré dans tes téléchargements.');
 
   // invalide : rien ne bouge
@@ -297,21 +301,21 @@ for (const [width, height] of SIZES) {
       await page.reload();
       site.publish();
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()).then(() => {}));
-      const toast = page.locator('.update-prompt--on');
+      const toast = page.locator('.toast--update.toast--on');
       await expect(toast).toContainText('est prête');
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-toast-${width}.png` });
-      await expect(toast.locator('b')).toHaveText('dose 1.1');
+      await expect(toast.locator('b')).toHaveText('tadose 1.1');
 
       await toast.getByRole('button', { name: 'Nouveautés' }).click();
-      await expect(page.locator('.news__ready')).toContainText('dose 1.1 est prête');
+      await expect(page.locator('.news__ready')).toContainText('tadose 1.1 est prête');
       await expect(page.locator('.news__release')).toContainText(['Prête à installer']);
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/update-news-${width}.png` });
       await close(page);
       await expect(toast).toBeVisible();
 
       await toast.getByRole('button', { name: 'Plus tard' }).click();
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
       await openSettings(page);
       await expect(row(page, /^Nouveautés/)).toContainText('1.1 prête');
       await expect(page.locator('.settings__dot')).toBeVisible();
@@ -322,9 +326,22 @@ for (const [width, height] of SIZES) {
       await row(page, 'Recharger').click();
       await reloaded;
       await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting))).toBe(false);
-      await expect(page.locator('.update-prompt--on')).toHaveCount(0);
+      await expect(page.locator('.toast--update.toast--on')).toHaveCount(0);
     } finally {
       site.stop();
     }
   });
 }
+
+test('partage social : balises Open Graph et image de 1200 × 630', async ({ page, request }) => {
+  await page.goto('/');
+  const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+  expect(await meta('og:title')).toBe('tadose : vois ce que tu bois');
+  const image = (await meta('og:image'))!;
+  expect(image).toMatch(/^https:\/\/[^/]+\/og\.png$/);
+  expect(await meta('og:url')).toBe(image.replace('og.png', ''));
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
+  const png = await (await request.get('/og.png')).body();
+  // en-tête IHDR : largeur puis hauteur sur 4 octets
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});

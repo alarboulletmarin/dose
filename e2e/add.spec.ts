@@ -13,7 +13,7 @@ async function open(page: Page, now = at(19)) {
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Choisir une heure sur la courbe' });
 const rows = (page: Page) => page.locator('.recent__row');
-const toast = (page: Page) => page.locator('.toast--on .toast__text');
+const toast = (page: Page) => page.locator('.toast--on .toast__text').last(); // le toast de devant
 const shortcut = (page: Page) => page.getByRole('button', { name: /^Ajouter Espresso/ });
 const ghost = (page: Page) => page.locator('.dither-chart__ghost');
 
@@ -49,7 +49,7 @@ test('explorer au clavier, puis revenir à maintenant', async ({ page }) => {
   // le clavier explore aussi le futur
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', /^19h45/);
-  await page.locator('.chart-card__link').click();
+  await page.locator('.chart-card__caption .text-action').click();
   await expect(page.locator('.dock__band')).toHaveCount(0);
   await expect(page.getByText('Estimation à 19h00, maintenant')).toBeVisible();
 });
@@ -81,8 +81,8 @@ test('ajout à 17h30 par le + : l’heure reste visible pendant l’ajout', asyn
   await dialog.getByRole('button', { name: /Double/ }).click();
   await expect(ghost(page).first()).toBeAttached();
   await expect(page.getByText('Pointillés : effet estimé de la boisson choisie')).toBeVisible();
-  const delta = Math.round(amountAt([{ mg: 120, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
-  await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg au coucher`);
+  const delta = Math.round(amountAt([{ mg: 130, takenAt: at(17, 30).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(dialog.locator('.add__detail')).toContainText(`+${delta} mg estimés au coucher`);
   await expect(dialog.locator('.add__bed strong')).toHaveText(`≈ ${delta} mg`);
   await expect(dialog.locator('.add__detail')).toContainText(/pic ≈ \d+ mg vers 18h/);
 
@@ -128,7 +128,8 @@ test('raccourci à l’heure choisie : toast daté, heure gardée, Annuler', asy
   await expect(page.locator('.dock__band')).toContainText('9h00');
   // le toast passe au-dessus du bandeau
   await page.clock.runFor(1000);
-  const t = (await page.locator('.toast--on').boundingBox())!;
+  await page.waitForTimeout(500); // la transition d'entrée (.4 s) tourne en temps réel
+  const t = (await page.locator('.toast--on').last().boundingBox())!;
   const band = (await page.locator('.dock__band').boundingBox())!;
   expect(t.y + t.height).toBeLessThanOrEqual(band.y);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/scrub-toast-390.png` });
@@ -141,8 +142,8 @@ test('glisser un raccourci jusqu’à une heure', async ({ page }) => {
   await drag(page, shortcut(page), await chartPoint(page, 10), false);
   await expect(page.locator('.explore__zone')).toBeVisible();
   await expect(page.locator('.explore__follower')).toBeAttached();
-  const delta = Math.round(amountAt([{ mg: 60, takenAt: at(10).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
-  await expect(page.locator('.explore__bubble--accent')).toHaveText(`10h00 · +${delta} mg au coucher`);
+  const delta = Math.round(amountAt([{ mg: 65, takenAt: at(10).getTime() }], at(23).getTime(), { halfLifeH: 5 }));
+  await expect(page.locator('.explore__bubble--accent')).toHaveText(`10h00 · +${delta} mg estimés au coucher`);
   await expect(page.locator('.chart-card__hint')).toHaveText('Lâche pour ajouter Espresso à 10h00');
   if (SHOTS) {
     await page.clock.runFor(1000);
@@ -167,7 +168,7 @@ test('lâcher hors du graphique, Échap, et dans le futur', async ({ page }) => 
   await page.mouse.up();
   await expect(rows(page)).toHaveCount(0);
 
-  // on peut prévoir : un lâcher à 22h ajoute à 22h
+  // dans le futur aussi : un lâcher à 22h prévoit la boisson à 22h (décision d'Andréa, 2026-12-10)
   await drag(page, shortcut(page), await chartPoint(page, 22));
   await expect(rows(page).first()).toContainText('22h00');
   await expect(rows(page)).toHaveCount(1);
@@ -250,20 +251,24 @@ for (const [width, height] of [[390, 844], [320, 568]] as const) {
   }
 }
 
-test.describe('anglais, 320 px, grandes valeurs', () => {
-  test.use({ locale: 'en-US', viewport: { width: 320, height: 568 } });
+for (const width of [320, 360, 375] as const) test.describe(`anglais, ${width} px, grandes valeurs`, () => {
+  test.use({ locale: 'en-US', viewport: { width, height: 568 } });
 
   test('rien ne déborde avec quatre chiffres', async ({ page }) => {
     await open(page, at(14, 20));
     const esp = page.locator('.dock__shortcut').nth(1);
     for (let i = 0; i < 12; i++) await esp.click();
     await page.clock.runFor(2 * 3_600_000);
+    // la pastille de tendance tient aussi à côté de quatre chiffres
+    const trend = (await page.locator('.chart-card__trend').boundingBox())!;
+    const box = (await page.locator('.chart-card').boundingBox())!;
+    expect(trend.x + trend.width).toBeLessThanOrEqual(box.x + box.width);
     await explore(page, 15.5);
     await page.clock.runFor(1000);
     const card = (await page.locator('.chart-card').boundingBox())!;
     const pill = (await page.locator('.chart-card__trend--add').boundingBox())!;
     expect(pill.x + pill.width).toBeLessThanOrEqual(card.x + card.width);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-scrub.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-scrub-${width}.png` });
     await page.locator('.chart-card__trend--add').click();
     const dialog = page.getByRole('dialog');
     await dialog.locator('.add__drink').nth(1).click();
@@ -272,6 +277,6 @@ test.describe('anglais, 320 px, grandes valeurs', () => {
     for (const sel of ['.add__bed', '.add__detail', '.add__cats']) {
       expect(await dialog.locator(sel).evaluate((el) => el.scrollWidth <= el.clientWidth), sel).toBe(true);
     }
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add-${width}.png` });
   });
 });

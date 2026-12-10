@@ -3,40 +3,40 @@
   color-scheme: light dark;
 
   /* §2.2 couleurs : light-dark(clair, sombre) */
-  --bg: light-dark(#F5EFDF, #11110F);
-  --s1: light-dark(#EDE6D4, #1A1916);
-  --s2: light-dark(#E3DBC6, #25231F);
-  --sheet: light-dark(#F5EFDF, #1A1916);
-  --sep: light-dark(#D2C8B1, #36332C);
-  --grabber: light-dark(#B9AE96, #4A463E);
-  --fg: light-dark(#11110F, #F5EFDF);
-  --muted: light-dark(#575146, #ABA391);
-  --grid: light-dark(#D2C8B1, #36332C);
-  --past: light-dark(#A65D27, #E8AC43);
-  --fut: light-dark(#C48A4A, #A65D27);
-  --line: light-dark(#11110F, #F4D58A);
-  --ghost: light-dark(#11110F, #F5EFDF);
-  --accent: light-dark(#8A4A1C, #E8AC43);
-  --on-accent: light-dark(#F5EFDF, #11110F);
-  --seg-on: light-dark(#F5EFDF, #36332C);
+  --bg: light-dark(#F7EEDC, #0D0A08);
+  --s1: light-dark(#EEE1C6, #1A1410);
+  --s2: light-dark(#E3D2B2, #2A211A);
+  --sheet: light-dark(#F7EEDC, #1A1410);
+  --sep: light-dark(#D2BF9C, #3A2E24);
+  --grabber: light-dark(#B7A27E, #55463A);
+  --fg: light-dark(#120D09, #F8EEDB);
+  --muted: light-dark(#54473A, #B8A88D);
+  --grid: light-dark(#D2BF9C, #3A2E24);
+  --past: light-dark(#B4560E, #F7A928);
+  --fut: light-dark(#C77A33, #B9661C);
+  --line: light-dark(#120D09, #FFD68A);
+  --ghost: light-dark(#120D09, #F8EEDB);
+  --accent: light-dark(#9B4A0C, #F7A928);
+  --on-accent: light-dark(#F7EEDC, #0D0A08);
+  --seg-on: light-dark(#F7EEDC, #3A2E24);
   /* voiles : léger derrière Ajouter et Modifier, plein derrière les autres feuilles */
-  --scrim-light: rgba(17, 17, 15, 0.25);
-  --scrim: rgba(17, 17, 15, 0.55);
+  --scrim-light: rgba(13, 10, 8, 0.25);
+  --scrim: rgba(13, 10, 8, 0.55);
 
   /* §3 typographie */
-  --font: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
-  --fs-value: 58px;
-  --fs-title: 28px;
+  --font: 'Mona Sans', 'Mona Sans Fallback', system-ui, sans-serif;
+  --fs-value: 50px;
+  --fs-title: 24px;
   --fs-sheet-title: 20px;
   --fs-sheet-title-back: 17px;
-  --fs-wordmark: 24px;
+  --fs-wordmark: 20px;
   --fs-body: 15px;
   --fs-secondary: 13px;
   --fs-axis: 11px;
-  --ls-value: -0.045em;
-  --ls-title: -0.02em;
+  --ls-value: -0.025em;
+  --ls-title: -0.015em;
   --ls-sheet-title: -0.01em;
-  --ls-wordmark: -0.035em;
+  --ls-wordmark: -0.02em;
 
   /* §5.1 rayons (natifs) */
   --r-card: 18px;
@@ -57,27 +57,31 @@
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-sheet-open: 0.38s;
   --dur-sheet-close: 0.3s;
-  --dur-scrim: 0.3s;
-  --dur-curve: 450ms;
+  --dur-scrim-open: 0.3s;
+  --dur-scrim-close: 0.24s;
+  --dur-curve: 350ms;
   --dur-toast-fade: 0.2s;
   --dur-toast-rise: 0.32s;
-  --dur-press: 0.14s;
-  --dur-seg: 0.26s;
-  --press-scale: 0.95;
-  --press-scale-add: 0.92;
+  --dur-press: 0.12s;
+  --dur-seg: 0.24s;
+  --dur-color: 0.18s;
+  --press-scale: 0.97;
 }
 
 :root[data-theme='light'] { color-scheme: light; }
+/* lancement (DESIGN §8.1) : fond espresso et grain ambre dans les deux thèmes, valeurs sombres de §2.2 */
+.launch { --bg: #0D0A08; --fg: #F8EEDB; --muted: #B8A88D; --accent: #F7A928; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
 @media (min-width: 640px) {
   :root {
-    --fs-value: 76px;
+    --fs-value: 66px;
+    --fs-title: 30px;
     --fs-secondary: 14px;
     --fs-axis: 12px;
   }
 }
 
 @media (min-width: 1024px) {
-  :root { --fs-value: 88px; }
+  :root { --fs-value: 76px; }
 }

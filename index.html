@@ -4,11 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Une seule theme-color, sans media : le script ci-dessous et src/lib/theme.ts l'écrivent selon le thème choisi. -->
-    <meta name="theme-color" content="#11110F" />
+    <meta name="theme-color" content="#0D0A08" />
     <meta name="description" content="Vois ce que tu bois." />
+    <!-- partage social : image produite par promo/render.mjs ; adresses absolues -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="tadose" />
+    <meta property="og:title" content="tadose : vois ce que tu bois" />
+    <meta property="og:description" content="La caféine estimée dans ton corps, heure par heure. Gratuit, sans compte." />
+    <meta property="og:url" content="https://tadose.app/" />
+    <meta property="og:image" content="https://tadose.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Le logo tadose à côté de la courbe de caféine estimée d'une journée, à 107 mg à 14h20." />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="application-name" content="dose" />
-    <meta name="apple-mobile-web-app-title" content="dose" />
+    <meta name="application-name" content="tadose" />
+    <meta name="apple-mobile-web-app-title" content="tadose" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,15 +28,15 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <title>dose</title>
+    <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>tadose</title>
     <script>
       (function () {
         try {
           var p = localStorage.getItem('dose-theme');
           if (p === 'light' || p === 'dark') document.documentElement.dataset.theme = p;
           var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#11110F' : '#F5EFDF');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0D0A08' : '#F7EEDC');
         } catch (e) {}
       })();
     </script>

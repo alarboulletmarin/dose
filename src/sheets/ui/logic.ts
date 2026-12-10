@@ -67,3 +67,11 @@ export function swapShortcut(shortcuts: Settings['shortcuts'], slot: number, id:
   next[slot] = id;
   return next;
 }
+
+export const EFSA_INTAKE_MG = 200;
+export const EFSA_DAY_MG = 400;
+
+/** Mentions neutres au-delà d'un repère EFSA (SPEC §9) : des seuils, jamais une alerte. */
+export function efsaNoticeKeys(intakeMg: number, dayMg: number): ('efsa.beyondIntake' | 'efsa.beyondDay')[] {
+  return [...(intakeMg > EFSA_INTAKE_MG ? (['efsa.beyondIntake'] as const) : []), ...(dayMg > EFSA_DAY_MG ? (['efsa.beyondDay'] as const) : [])];
+}

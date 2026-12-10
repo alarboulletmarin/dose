@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from '@/i18n';
+import { Trans } from 'react-i18next';
+import { currentLang, useTranslation } from '@/i18n';
 import { shortVersion } from '@/lib/updateState';
 import { useDose } from '@/state/store';
 import { KOFI_URL } from './SettingsSheet';
 import { Group, Heading, Note, Row } from './ui/Group';
 import './LegalSheet.css';
+import { ExternalArrow } from '@/ui/icons';
 
 const OWNER = 'Andréa';
+const REPO = 'https://github.com/alarboulletmarin/tadose';
+// date de la dernière révision de ces mentions (SPEC §11)
+const UPDATED = new Date(2026, 11, 10);
 
 const List = ({ rows }: { rows: [string, ReactNode][] }) => (
   <dl className="group legal__list">
@@ -21,32 +26,29 @@ const List = ({ rows }: { rows: [string, ReactNode][] }) => (
 
 const External = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">
-    {children} ↗
+    {children} <ExternalArrow size={10} />
   </a>
 );
 
 export function LegalSheet() {
   const { t } = useTranslation();
   const { pushSheet } = useDose();
-  // à remplir avant la mise en ligne (SPEC §11)
-  const todo = <mark className="legal__todo">{t('legal.todo')}</mark>;
   return (
     <>
-      <Note>{t('legal.draft')}</Note>
       <Heading>{t('legal.publisher')}</Heading>
       <List
         rows={[
-          [t('legal.owner'), todo],
+          [t('legal.owner'), OWNER],
           [t('legal.status'), t('legal.statusValue')],
-          [t('legal.contact'), todo],
+          [t('legal.contact'), <External href={`${REPO}/issues`}>{t('legal.contactValue')}</External>],
           [t('legal.director'), OWNER],
         ]}
       />
       <Heading>{t('legal.hosting')}</Heading>
       <List
         rows={[
-          [t('legal.host'), todo],
-          [t('legal.hostAddress'), todo],
+          [t('legal.host'), <External href="https://vercel.com">Vercel Inc.</External>],
+          [t('legal.hostAddress'), <>440 N Barranca Ave #4133<br />Covina, CA 91723<br />{t('legal.hostCountry')}</>],
         ]}
       />
       <Heading>{t('legal.data')}</Heading>
@@ -60,7 +62,7 @@ export function LegalSheet() {
       <List
         rows={[
           [t('legal.source'), 'AGPL-3.0'],
-          [t('legal.repo'), todo],
+          [t('legal.repo'), <External href={REPO}>GitHub</External>],
         ]}
       />
       <Heading>{t('legal.credits')}</Heading>
@@ -69,16 +71,14 @@ export function LegalSheet() {
           [t('legal.design'), OWNER],
           [
             t('legal.font'),
-            <>
-              Instrument Sans, <External href="https://openfontlicense.org">SIL OFL 1.1</External>
-            </>,
+            <Trans i18nKey="legal.fontCredit" components={{ licence: <External href="https://openfontlicense.org">SIL OFL 1.1</External> }} />,
           ],
           [t('legal.art'), t('legal.artValue')],
           [t('legal.model'), t('legal.modelValue')],
           [t('legal.support'), <External href={KOFI_URL}>Ko-fi</External>],
         ]}
       />
-      <Note>{t('legal.footer', { version: shortVersion(__APP_VERSION__), date: t('legal.todo') })}</Note>
+      <Note>{t('legal.footer', { version: shortVersion(__APP_VERSION__), date: new Intl.DateTimeFormat(currentLang(), { dateStyle: 'long' }).format(UPDATED) })}</Note>
     </>
   );
 }
