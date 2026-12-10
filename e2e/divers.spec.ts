@@ -1,4 +1,5 @@
 import releases from '../src/data/changelog.json' with { type: 'json' };
+import releasesEn from '../src/data/changelog.en.json' with { type: 'json' };
 import { expect, test, type Page } from './test';
 
 const SHOTS = process.env.SHOTS_DIR;
@@ -123,7 +124,7 @@ test.describe('anglais', () => {
     const list = page.locator('.news__release ul').first();
     await expect(list).toHaveAttribute('lang', 'en');
     await expect(page.locator('.news__release li').first()).not.toContainText(/Les |La |Dans /);
-    await expect(page.locator('.news__release').first()).toContainText('The estimated caffeine curve');
+    await expect(page.locator('.news__release').first()).toContainText(Object.values(releasesEn[0].sections)[0][0]);
   });
 });
 
